@@ -1,0 +1,402 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class L10nEn extends L10n {
+  L10nEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'USTARA';
+
+  @override
+  String get tagline => 'Sharp. Every time.';
+
+  @override
+  String get chooseLanguage => 'Choose your language';
+
+  @override
+  String get phoneNumber => 'Phone number';
+
+  @override
+  String get yourName => 'Your name';
+
+  @override
+  String get sendCode => 'Send code';
+
+  @override
+  String get enterCode => 'Enter the 6-digit code';
+
+  @override
+  String get verify => 'Continue';
+
+  @override
+  String get demoMode => 'Demo mode: sample data, nothing is saved online';
+
+  @override
+  String get tryAs => 'Try the app as';
+
+  @override
+  String get roleCustomer => 'Customer';
+
+  @override
+  String get roleBarber => 'Barber';
+
+  @override
+  String get rolePartner => 'Partner';
+
+  @override
+  String get roleAdmin => 'Owner';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navBook => 'Book';
+
+  @override
+  String get navQueue => 'Queue';
+
+  @override
+  String get navRewards => 'Rewards';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get navToday => 'Today';
+
+  @override
+  String get navEarnings => 'Earnings';
+
+  @override
+  String get navMe => 'Me';
+
+  @override
+  String get navFloor => 'Floor';
+
+  @override
+  String get navCounter => 'Counter';
+
+  @override
+  String get navCash => 'Cash';
+
+  @override
+  String get navApprovals => 'Approvals';
+
+  @override
+  String get navAlerts => 'Alerts';
+
+  @override
+  String hello(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get bookAgain => 'Book again';
+
+  @override
+  String bookAgainHint(String services, String barber) {
+    return '$services with $barber';
+  }
+
+  @override
+  String nextFreeSlot(String time) {
+    return 'Next free slot: $time';
+  }
+
+  @override
+  String get noPastVisits => 'Book your first visit';
+
+  @override
+  String get liveWait => 'Live wait time';
+
+  @override
+  String minutes(int n) {
+    return '$n min';
+  }
+
+  @override
+  String get joinQueue => 'Join the queue';
+
+  @override
+  String inQueue(int n) {
+    return 'You are number $n in the queue';
+  }
+
+  @override
+  String get upcoming => 'Upcoming';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get chooseServices => '1. Choose services';
+
+  @override
+  String get chooseBarber => '2. Choose barber';
+
+  @override
+  String get anyBarber => 'Any barber, fastest';
+
+  @override
+  String get chooseTime => '3. Choose time';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get tomorrow => 'Tomorrow';
+
+  @override
+  String get noSlots => 'No free slots this day';
+
+  @override
+  String get confirmBooking => 'Confirm booking';
+
+  @override
+  String bookingConfirmed(String time) {
+    return 'Booked for $time';
+  }
+
+  @override
+  String get forFamily => 'Booking for a family member (optional)';
+
+  @override
+  String get stampCard => 'Stamp card';
+
+  @override
+  String stampsLeft(int n) {
+    return '$n more visits to a free cut';
+  }
+
+  @override
+  String freeCutsReady(int n) {
+    return '$n free cut ready';
+  }
+
+  @override
+  String get visits => 'Visits';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get receipt => 'Receipt';
+
+  @override
+  String get rateVisit => 'How was your visit?';
+
+  @override
+  String get rateLowPrompt => 'Sorry. Tell us what went wrong; it goes straight to the owner.';
+
+  @override
+  String get rateHighPrompt => 'Thank you! Would you leave us a Google review?';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get promotions => 'Offers and promotions (max 2 a month)';
+
+  @override
+  String get bookingMessages => 'Booking messages and receipts are always on';
+
+  @override
+  String get helpWhatsApp => 'Help on WhatsApp';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get myClients => 'My clients today';
+
+  @override
+  String get nextClient => 'Next client';
+
+  @override
+  String get inChair => 'In chair';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get noClients => 'No clients waiting';
+
+  @override
+  String get holdToSpeak => 'Tap and speak';
+
+  @override
+  String get listening => 'Listening… tap to stop';
+
+  @override
+  String get orType => 'Or type what you would say';
+
+  @override
+  String get confirmTitle => 'Save this?';
+
+  @override
+  String get notUnderstood => 'Sorry, I did not understand. Please try again.';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get todayEarnings => 'Today';
+
+  @override
+  String get weekEarnings => 'This week';
+
+  @override
+  String get monthEarnings => 'This month';
+
+  @override
+  String get cuts => 'Cuts';
+
+  @override
+  String get tips => 'Tips';
+
+  @override
+  String get onBreak => 'On break';
+
+  @override
+  String get backToWork => 'Back to work';
+
+  @override
+  String get rating => 'Rating';
+
+  @override
+  String chair(int n) {
+    return 'Chair $n';
+  }
+
+  @override
+  String get free => 'Free';
+
+  @override
+  String busyLeft(int n) {
+    return 'Busy, $n min left';
+  }
+
+  @override
+  String get walkIn => 'Add walk-in';
+
+  @override
+  String get noShow => 'No-show';
+
+  @override
+  String get moveTo => 'Move to';
+
+  @override
+  String get openBills => 'Ready to bill';
+
+  @override
+  String get takePayment => 'Take payment';
+
+  @override
+  String get discount => 'Discount (Rs)';
+
+  @override
+  String get discountReason => 'Reason for discount';
+
+  @override
+  String get useFreeCut => 'Use free cut from stamp card';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get paymentMethod => 'Payment';
+
+  @override
+  String get todaysBills => 'Today\'s bills';
+
+  @override
+  String get deleteBill => 'Delete bill';
+
+  @override
+  String get openingCash => 'Opening cash';
+
+  @override
+  String get openDrawer => 'Open drawer';
+
+  @override
+  String get expectedCash => 'Expected in drawer';
+
+  @override
+  String get countedCash => 'Cash counted';
+
+  @override
+  String get closeDrawer => 'Close the day';
+
+  @override
+  String get difference => 'Difference';
+
+  @override
+  String drawerClosed(String name) {
+    return 'Day closed by $name';
+  }
+
+  @override
+  String get sales => 'Sales';
+
+  @override
+  String get chairsBusy => 'Chairs busy';
+
+  @override
+  String get cashInDrawer => 'Cash in drawer';
+
+  @override
+  String get newCustomers => 'New customers';
+
+  @override
+  String get waitingForYou => 'Waiting for you';
+
+  @override
+  String get approve => 'Approve';
+
+  @override
+  String get reject => 'Reject';
+
+  @override
+  String get nothingPending => 'Nothing waiting';
+
+  @override
+  String get noAlerts => 'No alerts';
+
+  @override
+  String get dailySummary => 'Today so far';
+
+  @override
+  String get byBarber => 'By barber';
+
+  @override
+  String get byPayment => 'By payment';
+
+  @override
+  String get requestSent => 'Request sent to the owner';
+
+  @override
+  String get reason => 'Reason';
+
+  @override
+  String get customerName => 'Customer name';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get queueEmpty => 'Queue is empty';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get freeCutsLabel => 'Free cuts';
+}

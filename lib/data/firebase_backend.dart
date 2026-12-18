@@ -1,0 +1,325 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import '../domain/models.dart';
+import '../domain/voice_action.dart';
+import 'backend.dart';
+
+/// Firebase implementation. Reads use live Firestore streams; anything that
+/// moves money, stamps or limits goes through a Cloud Function so the server
+/// checks the caller's role (see functions/src).
+class FirebaseBackend implements Backend {
+  FirebaseBackend({FirebaseAuth? auth, FirebaseFirestore? db, FirebaseFunctions? functions})
+    : _auth = auth ?? FirebaseAuth.instance,
+      _db = db ?? FirebaseFirestore.instance,
+      _fn = functions ?? FirebaseFunctions.instanceFor(region: 'asia-south1');
+
+  final FirebaseAuth _auth;
+  final FirebaseFirestore _db;
+  final FirebaseFunctions _fn;
+  String? _verificationId;
+
+  @override
+  bool get isDemo => false;
+
+  static DateTime? _date(Object? o) => switch (o) {
+    Timestamp t => t.toDate(),
+    DateTime d => d,
+    String s => DateTime.tryParse(s),
+    _ => null,
+  };
+
+  Future<Map<String, Object?>> _call(String name, Map<String, Object?> data) async {
+    try {
+      final r = await _fn.httpsCallable(name).call<Object?>(data);
+      return (r.data as Map?)?.cast<String, Object?>() ?? const {};
+    } on FirebaseFunctionsException catch (e) {
+      throw BackendException(e.message ?? e.code);
+    }
+  }
+
+  DateTime _startOfDay(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  // Session ------------------------------------------------------------------
+  @override
+  Stream<AppUser?> watchSession() => _auth.idTokenChanges().asyncExpand((user) {
+    if (user == null) return Stream.value(null);
+    return _db.doc('users/${user.uid}').snapshots().map((s) {
+      final data = s.data();
+      if (data == null) {
+        return AppUser(id: user.uid, name: '', phone: user.phoneNumber ?? '', role: Role.customer);
+      }
+      return AppUser.fromMap(user.uid, data);
+    });
+  });
+
+  @override
+  Future<void> requestOtp(String phone) async {
+    final done = <Object?>[];
+    await _auth.verifyPhoneNumber(
+      phoneNumber: phone,
+      verificationCompleted: (cred) async => _auth.signInWithCredential(cred),
+      verificationFailed: (e) => done.add(BackendException(e.message ?? e.code)),
+      codeSent: (id, _) => _verificationId = id,
+      codeAutoRetrievalTimeout: (id) => _verificationId = id,
+    );
+    if (done.isNotEmpty) throw done.first!;
+  }
+
+  @override
+  Future<void> verifyOtp(String code, {String? name}) async {
+    final id = _verificationId ?? (throw BackendException('Request a code first'));
+    await _auth.signInWithCredential(PhoneAuthProvider.credential(verificationId: id, smsCode: code));
+    // Creates the profile on first sign-in and links staff invites by phone.
+    await _call('onboard', {'name': name});
+    await _auth.currentUser?.getIdToken(true);
+  }
+
+  @override
+  Future<void> demoSignIn(Role role) => throw BackendException('Demo sign-in is only available in demo mode');
+
+  @override
+  Future<void> signOut() => _auth.signOut();
+
+  @override
+  Future<void> updateProfile({String? name, String? language, bool? promotionsOptIn}) async {
+    final uid = _auth.currentUser!.uid;
+    await _db.doc('users/$uid').set({
+      'name': ?name,
+      'language': ?language,
+      'promotionsOptIn': ?promotionsOptIn,
+    }, SetOptions(merge: true));
+  }
+
+  // Catalogue ----------------------------------------------------------------
+  @override
+  Stream<List<Service>> watchServices() => _db
+      .collection('services')
+      .where('active', isEqualTo: true)
+      .snapshots()
+      .map(
+        (q) => q.docs.map((d) => Service.fromMap(d.id, d.data())).toList()..sort((a, b) => a.price.compareTo(b.price)),
+      );
+
+  @override
+  Stream<List<Barber>> watchBarbers() => _db
+      .collection('barbers')
+      .where('active', isEqualTo: true)
+      .snapshots()
+      .map(
+        (q) => q.docs.map((d) => Barber.fromMap(d.id, d.data())).toList()..sort((a, b) => a.chair.compareTo(b.chair)),
+      );
+
+  @override
+  Stream<ShopSettings> watchSettings() =>
+      _db.doc('settings/shop').snapshots().map((s) => ShopSettings.fromMap(s.data() ?? const {}));
+
+  @override
+  Future<void> setBarberBreak(String barberId, bool onBreak) =>
+      _db.doc('barbers/$barberId').update({'onBreak': onBreak});
+
+  // Bookings -----------------------------------------------------------------
+  @override
+  Stream<List<Booking>> watchBookingsForDay(DateTime day) {
+    final from = _startOfDay(day);
+    return _db
+        .collection('bookings')
+        .where('start', isGreaterThanOrEqualTo: from)
+        .where('start', isLessThan: from.add(const Duration(days: 1)))
+        .orderBy('start')
+        .snapshots()
+        .map((q) => q.docs.map((d) => Booking.fromMap(d.id, d.data(), _date)).toList());
+  }
+
+  @override
+  Stream<List<Booking>> watchCustomerBookings(String customerId) => _db
+      .collection('bookings')
+      .where('customerId', isEqualTo: customerId)
+      .orderBy('start', descending: true)
+      .limit(50)
+      .snapshots()
+      .map((q) => q.docs.map((d) => Booking.fromMap(d.id, d.data(), _date)).toList());
+
+  Future<Booking> _bookingById(String id) async {
+    final s = await _db.doc('bookings/$id').get();
+    return Booking.fromMap(s.id, s.data()!, _date);
+  }
+
+  @override
+  Future<Booking> createBooking({
+    required List<String> serviceIds,
+    required DateTime start,
+    String? barberId,
+    String? forFamilyMember,
+    String notes = '',
+  }) async {
+    final r = await _call('createBooking', {
+      'serviceIds': serviceIds,
+      'start': start.toUtc().toIso8601String(),
+      'barberId': barberId,
+      'forFamilyMember': forFamilyMember,
+      'notes': notes,
+    });
+    return _bookingById(r['id']! as String);
+  }
+
+  @override
+  Future<Booking> joinQueue({
+    required List<String> serviceIds,
+    String? barberId,
+    String? customerName,
+    String? customerPhone,
+  }) async {
+    final r = await _call('joinQueue', {
+      'serviceIds': serviceIds,
+      'barberId': barberId,
+      'customerName': customerName,
+      'customerPhone': customerPhone,
+    });
+    return _bookingById(r['id']! as String);
+  }
+
+  @override
+  Future<void> setBookingStatus(String bookingId, BookingStatus status) =>
+      _call('setBookingStatus', {'bookingId': bookingId, 'status': status.name});
+
+  @override
+  Future<void> moveBooking(String bookingId, String barberId) =>
+      _call('moveBooking', {'bookingId': bookingId, 'barberId': barberId});
+
+  // Billing ------------------------------------------------------------------
+  @override
+  Stream<List<Bill>> watchBillsForDay(DateTime day) {
+    final from = _startOfDay(day);
+    return _db
+        .collection('bills')
+        .where('createdAt', isGreaterThanOrEqualTo: from)
+        .where('createdAt', isLessThan: from.add(const Duration(days: 1)))
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((q) => q.docs.map((d) => Bill.fromMap(d.id, d.data(), _date)).toList());
+  }
+
+  @override
+  Stream<List<Bill>> watchCustomerBills(String customerId) => _db
+      .collection('bills')
+      .where('customerId', isEqualTo: customerId)
+      .orderBy('createdAt', descending: true)
+      .limit(50)
+      .snapshots()
+      .map((q) => q.docs.map((d) => Bill.fromMap(d.id, d.data(), _date)).toList());
+
+  @override
+  Stream<List<Bill>> watchBills(DateTime from, DateTime to, {String? barberId}) {
+    Query<Map<String, dynamic>> q = _db.collection('bills');
+    if (barberId != null) q = q.where('barberId', isEqualTo: barberId);
+    return q
+        .where('createdAt', isGreaterThanOrEqualTo: from)
+        .where('createdAt', isLessThan: to)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map((s) => s.docs.map((d) => Bill.fromMap(d.id, d.data(), _date)).toList());
+  }
+
+  @override
+  Future<Bill> completeService({
+    required String bookingId,
+    required List<String> serviceIds,
+    required PaymentMethod method,
+    int discount = 0,
+    int tip = 0,
+    bool useFreeCut = false,
+    String discountReason = '',
+  }) async {
+    final r = await _call('completeService', {
+      'bookingId': bookingId,
+      'serviceIds': serviceIds,
+      'method': method.name,
+      'discount': discount,
+      'tip': tip,
+      'useFreeCut': useFreeCut,
+      'discountReason': discountReason,
+    });
+    final s = await _db.doc('bills/${r['id']}').get();
+    return Bill.fromMap(s.id, s.data()!, _date);
+  }
+
+  @override
+  Future<void> voidBill(String billId, String reason) => _call('voidBill', {'billId': billId, 'reason': reason});
+
+  @override
+  Stream<LoyaltyCard> watchLoyalty(String customerId) =>
+      _db.doc('loyalty/$customerId').snapshots().map((s) => LoyaltyCard.fromMap(customerId, s.data() ?? const {}));
+
+  @override
+  Future<void> rateVisit(String bookingId, int stars, String comment) =>
+      _call('rateVisit', {'bookingId': bookingId, 'stars': stars, 'comment': comment});
+
+  // Cash drawer --------------------------------------------------------------
+  @override
+  Stream<CashSession?> watchCashSession(DateTime day) => _db
+      .doc('cash/${dayKey(day)}')
+      .snapshots()
+      .map((s) => s.exists ? CashSession.fromMap(s.id, s.data()!, _date) : null);
+
+  @override
+  Future<void> openDrawer(int openingCash) => _call('openDrawer', {'openingCash': openingCash});
+
+  @override
+  Future<CashSession> closeDrawer(int countedCash, {String? photoPath}) async {
+    String? photo;
+    if (photoPath != null) photo = base64Encode(await File(photoPath).readAsBytes());
+    await _call('closeDrawer', {'countedCash': countedCash, 'photoBase64': photo});
+    final s = await _db.doc('cash/${dayKey(DateTime.now())}').get();
+    return CashSession.fromMap(s.id, s.data()!, _date);
+  }
+
+  // Approvals and alerts -----------------------------------------------------
+  @override
+  Stream<List<ApprovalRequest>> watchApprovals() => _db
+      .collection('approvals')
+      .orderBy('createdAt', descending: true)
+      .limit(100)
+      .snapshots()
+      .map((q) => q.docs.map((d) => ApprovalRequest.fromMap(d.id, d.data(), _date)).toList());
+
+  @override
+  Future<void> decideApproval(String id, bool approve) => _call('decideApproval', {'id': id, 'approve': approve});
+
+  @override
+  Stream<List<ShopAlert>> watchAlerts() => _db
+      .collection('alerts')
+      .orderBy('createdAt', descending: true)
+      .limit(100)
+      .snapshots()
+      .map((q) => q.docs.map((d) => ShopAlert.fromMap(d.id, d.data(), _date)).toList());
+
+  // Staff requests -----------------------------------------------------------
+  @override
+  Future<void> reportLowStock(String item) => _call('staffRequest', {'kind': 'lowStock', 'item': item});
+
+  @override
+  Future<void> requestLeave(String when) => _call('staffRequest', {'kind': 'leave', 'when': when});
+
+  @override
+  Future<void> recordExpense(int amount, String note) =>
+      _call('staffRequest', {'kind': 'expense', 'amount': amount, 'note': note});
+
+  // Voice --------------------------------------------------------------------
+  @override
+  Future<VoiceAction> interpretVoice({String? audioPath, String? text, required String language}) async {
+    String? audio;
+    if (audioPath != null) audio = base64Encode(await File(audioPath).readAsBytes());
+    final r = await _call('interpretVoice', {
+      'audioBase64': audio,
+      'mimeType': 'audio/mp4',
+      'text': text,
+      'language': language,
+    });
+    return VoiceAction.fromMap(r);
+  }
+}

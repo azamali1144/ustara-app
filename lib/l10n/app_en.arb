@@ -1,0 +1,206 @@
+{
+  "@@locale": "en",
+  "appName": "USTARA",
+  "tagline": "Sharp. Every time.",
+  "chooseLanguage": "Choose your language",
+  "phoneNumber": "Phone number",
+  "yourName": "Your name",
+  "sendCode": "Send code",
+  "enterCode": "Enter the 6-digit code",
+  "verify": "Continue",
+  "demoMode": "Demo mode: sample data, nothing is saved online",
+  "tryAs": "Try the app as",
+  "roleCustomer": "Customer",
+  "roleBarber": "Barber",
+  "rolePartner": "Partner",
+  "roleAdmin": "Owner",
+  "navHome": "Home",
+  "navBook": "Book",
+  "navQueue": "Queue",
+  "navRewards": "Rewards",
+  "navProfile": "Profile",
+  "navToday": "Today",
+  "navEarnings": "Earnings",
+  "navMe": "Me",
+  "navFloor": "Floor",
+  "navCounter": "Counter",
+  "navCash": "Cash",
+  "navApprovals": "Approvals",
+  "navAlerts": "Alerts",
+  "hello": "Hello, {name}",
+  "@hello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "bookAgain": "Book again",
+  "bookAgainHint": "{services} with {barber}",
+  "@bookAgainHint": {
+    "placeholders": {
+      "services": {
+        "type": "String"
+      },
+      "barber": {
+        "type": "String"
+      }
+    }
+  },
+  "nextFreeSlot": "Next free slot: {time}",
+  "@nextFreeSlot": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noPastVisits": "Book your first visit",
+  "liveWait": "Live wait time",
+  "minutes": "{n} min",
+  "@minutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "joinQueue": "Join the queue",
+  "inQueue": "You are number {n} in the queue",
+  "@inQueue": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "upcoming": "Upcoming",
+  "cancel": "Cancel",
+  "chooseServices": "1. Choose services",
+  "chooseBarber": "2. Choose barber",
+  "anyBarber": "Any barber, fastest",
+  "chooseTime": "3. Choose time",
+  "today": "Today",
+  "tomorrow": "Tomorrow",
+  "noSlots": "No free slots this day",
+  "confirmBooking": "Confirm booking",
+  "bookingConfirmed": "Booked for {time}",
+  "@bookingConfirmed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "forFamily": "Booking for a family member (optional)",
+  "stampCard": "Stamp card",
+  "stampsLeft": "{n} more visits to a free cut",
+  "@stampsLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "freeCutsReady": "{n} free cut ready",
+  "@freeCutsReady": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "visits": "Visits",
+  "history": "History",
+  "receipt": "Receipt",
+  "rateVisit": "How was your visit?",
+  "rateLowPrompt": "Sorry. Tell us what went wrong; it goes straight to the owner.",
+  "rateHighPrompt": "Thank you! Would you leave us a Google review?",
+  "send": "Send",
+  "language": "Language",
+  "promotions": "Offers and promotions (max 2 a month)",
+  "bookingMessages": "Booking messages and receipts are always on",
+  "helpWhatsApp": "Help on WhatsApp",
+  "signOut": "Sign out",
+  "myClients": "My clients today",
+  "nextClient": "Next client",
+  "inChair": "In chair",
+  "done": "Done",
+  "noClients": "No clients waiting",
+  "holdToSpeak": "Tap and speak",
+  "listening": "Listening… tap to stop",
+  "orType": "Or type what you would say",
+  "confirmTitle": "Save this?",
+  "notUnderstood": "Sorry, I did not understand. Please try again.",
+  "saved": "Saved",
+  "todayEarnings": "Today",
+  "weekEarnings": "This week",
+  "monthEarnings": "This month",
+  "cuts": "Cuts",
+  "tips": "Tips",
+  "onBreak": "On break",
+  "backToWork": "Back to work",
+  "rating": "Rating",
+  "chair": "Chair {n}",
+  "@chair": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "free": "Free",
+  "busyLeft": "Busy, {n} min left",
+  "@busyLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "walkIn": "Add walk-in",
+  "noShow": "No-show",
+  "moveTo": "Move to",
+  "openBills": "Ready to bill",
+  "takePayment": "Take payment",
+  "discount": "Discount (Rs)",
+  "discountReason": "Reason for discount",
+  "useFreeCut": "Use free cut from stamp card",
+  "total": "Total",
+  "paymentMethod": "Payment",
+  "todaysBills": "Today's bills",
+  "deleteBill": "Delete bill",
+  "openingCash": "Opening cash",
+  "openDrawer": "Open drawer",
+  "expectedCash": "Expected in drawer",
+  "countedCash": "Cash counted",
+  "closeDrawer": "Close the day",
+  "difference": "Difference",
+  "drawerClosed": "Day closed by {name}",
+  "@drawerClosed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sales": "Sales",
+  "chairsBusy": "Chairs busy",
+  "cashInDrawer": "Cash in drawer",
+  "newCustomers": "New customers",
+  "waitingForYou": "Waiting for you",
+  "approve": "Approve",
+  "reject": "Reject",
+  "nothingPending": "Nothing waiting",
+  "noAlerts": "No alerts",
+  "dailySummary": "Today so far",
+  "byBarber": "By barber",
+  "byPayment": "By payment",
+  "requestSent": "Request sent to the owner",
+  "reason": "Reason",
+  "customerName": "Customer name",
+  "add": "Add",
+  "queueEmpty": "Queue is empty",
+  "close": "Close",
+  "freeCutsLabel": "Free cuts"
+}

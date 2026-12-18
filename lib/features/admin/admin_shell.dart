@@ -1,0 +1,232 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/providers.dart';
+import '../../domain/billing.dart';
+import '../../domain/models.dart';
+import '../../theme/ustara_theme.dart';
+import '../common/widgets.dart';
+import '../customer/customer_shell.dart' show ProfileScreen;
+import '../partner/partner_shell.dart' show FloorBoard;
+
+/// Built for checking in for a few minutes a day: numbers first, then what
+/// is waiting.
+class AdminShell extends ConsumerWidget {
+  const AdminShell({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final pending = (ref.watch(approvalsProvider).value ?? const [])
+        .where((a) => a.status == ApprovalStatus.pending)
+        .length;
+    return RoleShell(
+      tabs: [
+        (Icons.insights, l.navHome, const AdminDashboard()),
+        (Icons.grid_view, l.navFloor, const FloorBoard()),
+        (
+          pending > 0 ? Icons.mark_email_unread : Icons.inbox_outlined,
+          '${l.navApprovals}${pending > 0 ? ' ($pending)' : ''}',
+          const ApprovalsScreen(),
+        ),
+        (Icons.notifications_outlined, l.navAlerts, const AlertsScreen()),
+        (Icons.person_outline, l.navMe, const ProfileScreen()),
+      ],
+    );
+  }
+}
+
+class AdminDashboard extends ConsumerWidget {
+  const AdminDashboard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final bills = ref.watch(todayBillsProvider).value ?? const <Bill>[];
+    final bookings = ref.watch(todayBookingsProvider).value ?? const <Booking>[];
+    final barbers = ref.watch(barberMapProvider);
+    final cash = ref.watch(todayCashProvider).value;
+    final summary = summarizeDay(bills);
+    final busy = bookings.where((b) => b.status == BookingStatus.inChair).length;
+    final queued = bookings.where((b) => b.status == BookingStatus.queued).length;
+    final pending = (ref.watch(approvalsProvider).value ?? const <ApprovalRequest>[])
+        .where((a) => a.status == ApprovalStatus.pending)
+        .toList();
+    final alerts = ref.watch(alertsProvider).value ?? const <ShopAlert>[];
+    final drawer = cash == null
+        ? null
+        : (cash.isClosed ? cash.countedCash : expectedCash(openingCash: cash.openingCash, bills: bills));
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(l.dailySummary, style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: 12),
+        StatGrid(
+          children: [
+            StatTile(label: l.sales, value: formatRs(summary.sales), icon: Icons.payments_outlined),
+            StatTile(label: l.cuts, value: '${summary.cuts}', icon: Icons.content_cut),
+            StatTile(
+              label: l.chairsBusy,
+              value: '$busy / ${barbers.length} · ${l.navQueue} $queued',
+              icon: Icons.chair_outlined,
+            ),
+            StatTile(
+              label: l.cashInDrawer,
+              value: drawer == null ? '-' : formatRs(drawer),
+              icon: Icons.account_balance_wallet_outlined,
+            ),
+          ],
+        ),
+        if (pending.isNotEmpty) ...[
+          SectionTitle('${l.waitingForYou} (${pending.length})'),
+          for (final a in pending.take(3)) ApprovalCard(request: a),
+        ],
+        if (alerts.isNotEmpty) ...[SectionTitle(l.navAlerts), for (final a in alerts.take(3)) AlertTile(alert: a)],
+        SectionTitle(l.byBarber),
+        Card(
+          child: Column(
+            children: [
+              for (final e in summary.byBarber.entries)
+                ListTile(
+                  leading: Avatar(barbers[e.key]?.name ?? e.key),
+                  title: Text(barbers[e.key]?.name ?? e.key),
+                  trailing: Text('${e.value} ${l.cuts}'),
+                ),
+            ],
+          ),
+        ),
+        SectionTitle(l.byPayment),
+        Card(
+          child: Column(
+            children: [
+              for (final e in summary.byMethod.entries)
+                ListTile(title: Text(e.key.name), trailing: Text(formatRs(e.value))),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class ApprovalsScreen extends ConsumerWidget {
+  const ApprovalsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => AsyncView(
+    value: ref.watch(approvalsProvider),
+    builder: (all) {
+      final pending = all.where((a) => a.status == ApprovalStatus.pending).toList();
+      final done = all.where((a) => a.status != ApprovalStatus.pending).take(20);
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (pending.isEmpty) EmptyNote(context.l10n.nothingPending),
+          for (final a in pending) ApprovalCard(request: a),
+          if (done.isNotEmpty) SectionTitle(context.l10n.history),
+          for (final a in done)
+            ListTile(
+              title: Text(a.summary),
+              trailing: Icon(
+                a.status == ApprovalStatus.approved ? Icons.check : Icons.close,
+                color: a.status == ApprovalStatus.approved ? UstaraColors.ok : UstaraColors.danger,
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+class ApprovalCard extends ConsumerWidget {
+  const ApprovalCard({super.key, required this.request});
+  final ApprovalRequest request;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final backend = ref.read(backendProvider);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(request.summary, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              if (request.reason.isNotEmpty)
+                Text('${l.reason}: ${request.reason}', style: const TextStyle(color: UstaraColors.ivoryMuted)),
+              Text(
+                DateFormat.jm(context.lang).format(request.createdAt),
+                style: const TextStyle(color: UstaraColors.ivoryMuted, fontSize: 12),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => runAction(context, () => backend.decideApproval(request.id, false)),
+                      child: Text(l.reject),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton(
+                      key: Key('approve-${request.id}'),
+                      onPressed: () => runAction(context, () => backend.decideApproval(request.id, true)),
+                      child: Text(l.approve),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AlertsScreen extends ConsumerWidget {
+  const AlertsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => AsyncView(
+    value: ref.watch(alertsProvider),
+    builder: (alerts) => ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (alerts.isEmpty) EmptyNote(context.l10n.noAlerts),
+        for (final a in alerts) AlertTile(alert: a),
+      ],
+    ),
+  );
+}
+
+class AlertTile extends StatelessWidget {
+  const AlertTile({super.key, required this.alert});
+  final ShopAlert alert;
+
+  static const _icons = {
+    AlertKind.lowRating: Icons.star_half,
+    AlertKind.cashDifference: Icons.money_off,
+    AlertKind.discountOverLimit: Icons.local_offer_outlined,
+    AlertKind.billDeleted: Icons.delete_outline,
+    AlertKind.lowStock: Icons.inventory_2_outlined,
+    AlertKind.lateOpening: Icons.schedule,
+  };
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Card(
+      child: ListTile(
+        leading: Icon(_icons[alert.kind], color: UstaraColors.warn),
+        title: Text(alert.message),
+        subtitle: Text(DateFormat.MMMd(context.lang).add_jm().format(alert.createdAt)),
+      ),
+    ),
+  );
+}

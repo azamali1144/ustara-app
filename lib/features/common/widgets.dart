@@ -1,0 +1,177 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/backend.dart';
+import '../../l10n/app_localizations.dart';
+import '../../theme/ustara_theme.dart';
+
+extension L10nX on BuildContext {
+  L10n get l10n => L10n.of(this);
+  String get lang => Localizations.localeOf(this).languageCode;
+}
+
+String formatTime(BuildContext context, DateTime t) => DateFormat.jm(context.lang).format(t);
+
+/// Shows loading and error states for an [AsyncValue] with one line.
+class AsyncView<T> extends StatelessWidget {
+  const AsyncView({super.key, required this.value, required this.builder});
+  final AsyncValue<T> value;
+  final Widget Function(T data) builder;
+
+  @override
+  Widget build(BuildContext context) => value.when(
+    data: builder,
+    loading: () => const Center(
+      child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()),
+    ),
+    error: (e, _) => Center(
+      child: Padding(padding: const EdgeInsets.all(24), child: Text('$e')),
+    ),
+  );
+}
+
+class SectionTitle extends StatelessWidget {
+  const SectionTitle(this.text, {super.key, this.trailing});
+  final String text;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 20, 4, 10),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: UstaraColors.brass)),
+        ),
+        ?trailing,
+      ],
+    ),
+  );
+}
+
+class StatTile extends StatelessWidget {
+  const StatTile({super.key, required this.label, required this.value, this.icon});
+  final String label;
+  final String value;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (icon != null) ...[Icon(icon, size: 16, color: UstaraColors.ivoryMuted), const SizedBox(width: 6)],
+              Flexible(
+                child: Text(label, style: const TextStyle(color: UstaraColors.ivoryMuted, fontSize: 13)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+        ],
+      ),
+    ),
+  );
+}
+
+class StatGrid extends StatelessWidget {
+  const StatGrid({super.key, required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, c) {
+      final w = (c.maxWidth - 10) / 2;
+      return Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [for (final ch in children) SizedBox(width: w, child: ch)],
+      );
+    },
+  );
+}
+
+class EmptyNote extends StatelessWidget {
+  const EmptyNote(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 24),
+    child: Center(
+      child: Text(text, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+    ),
+  );
+}
+
+/// Runs a backend call, shows errors as a snackbar, and returns success.
+Future<bool> runAction(BuildContext context, Future<void> Function() action, {String? success}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    await action();
+    if (success != null) messenger.showSnackBar(SnackBar(content: Text(success)));
+    return true;
+  } on BackendException catch (e) {
+    messenger.showSnackBar(SnackBar(content: Text(e.message), backgroundColor: UstaraColors.danger));
+    return false;
+  }
+}
+
+class Avatar extends StatelessWidget {
+  const Avatar(this.name, {super.key, this.radius = 22});
+  final String name;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => CircleAvatar(
+    radius: radius,
+    backgroundColor: UstaraColors.darkBrass,
+    foregroundColor: UstaraColors.ivory,
+    child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: TextStyle(fontSize: radius * 0.8)),
+  );
+}
+
+/// Bottom-tab scaffold shared by every role.
+class RoleShell extends StatefulWidget {
+  const RoleShell({super.key, required this.tabs, this.floatingAction, this.title});
+  final List<(IconData, String, Widget)> tabs;
+  final Widget? floatingAction;
+  final String? title;
+
+  @override
+  State<RoleShell> createState() => _RoleShellState();
+}
+
+class _RoleShellState extends State<RoleShell> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(widget.title ?? context.l10n.appName)),
+    body: IndexedStack(index: _index, children: [for (final t in widget.tabs) t.$3]),
+    floatingActionButton: widget.floatingAction,
+    floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: _index,
+      onDestinationSelected: (i) => setState(() => _index = i),
+      destinations: [for (final t in widget.tabs) NavigationDestination(icon: Icon(t.$1), label: t.$2)],
+    ),
+  );
+}
+
+class DemoBanner extends ConsumerWidget {
+  const DemoBanner({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Container(
+    width: double.infinity,
+    color: UstaraColors.darkBrass,
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    child: Text(context.l10n.demoMode, style: const TextStyle(fontSize: 12, color: UstaraColors.ivory)),
+  );
+}

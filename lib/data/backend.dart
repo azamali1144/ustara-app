@@ -1,0 +1,94 @@
+import '../domain/models.dart';
+import '../domain/voice_action.dart';
+
+/// Everything the screens need from the server. Two implementations:
+/// [DemoBackend] (in memory, used until Firebase is configured) and
+/// [FirebaseBackend] (Firestore, Auth, Storage and Cloud Functions).
+abstract class Backend {
+  bool get isDemo;
+
+  // Session
+  Stream<AppUser?> watchSession();
+  Future<void> requestOtp(String phone);
+  Future<void> verifyOtp(String code, {String? name});
+  Future<void> demoSignIn(Role role);
+  Future<void> signOut();
+  Future<void> updateProfile({String? name, String? language, bool? promotionsOptIn});
+
+  // Catalogue and settings
+  Stream<List<Service>> watchServices();
+  Stream<List<Barber>> watchBarbers();
+  Stream<ShopSettings> watchSettings();
+  Future<void> setBarberBreak(String barberId, bool onBreak);
+
+  // Bookings and queue
+  Stream<List<Booking>> watchBookingsForDay(DateTime day);
+  Stream<List<Booking>> watchCustomerBookings(String customerId);
+
+  /// Creates a booking at [start]. When [barberId] is null the server picks
+  /// the fastest free barber.
+  Future<Booking> createBooking({
+    required List<String> serviceIds,
+    required DateTime start,
+    String? barberId,
+    String? forFamilyMember,
+    String notes = '',
+  });
+
+  /// Joins today's walk-in queue (customer) or registers a walk-in at the
+  /// counter (partner, with [customerName] and [customerPhone]).
+  Future<Booking> joinQueue({
+    required List<String> serviceIds,
+    String? barberId,
+    String? customerName,
+    String? customerPhone,
+  });
+
+  Future<void> setBookingStatus(String bookingId, BookingStatus status);
+  Future<void> moveBooking(String bookingId, String barberId);
+
+  // Billing (server-checked: discounts, stamps, receipts)
+  Stream<List<Bill>> watchBillsForDay(DateTime day);
+  Stream<List<Bill>> watchCustomerBills(String customerId);
+
+  /// Bills in [from, to). Barbers must pass their own [barberId].
+  Stream<List<Bill>> watchBills(DateTime from, DateTime to, {String? barberId});
+  Future<Bill> completeService({
+    required String bookingId,
+    required List<String> serviceIds,
+    required PaymentMethod method,
+    int discount = 0,
+    int tip = 0,
+    bool useFreeCut = false,
+    String discountReason = '',
+  });
+  Future<void> voidBill(String billId, String reason);
+
+  Stream<LoyaltyCard> watchLoyalty(String customerId);
+  Future<void> rateVisit(String bookingId, int stars, String comment);
+
+  // Cash drawer
+  Stream<CashSession?> watchCashSession(DateTime day);
+  Future<void> openDrawer(int openingCash);
+  Future<CashSession> closeDrawer(int countedCash, {String? photoPath});
+
+  // Approvals and alerts
+  Stream<List<ApprovalRequest>> watchApprovals();
+  Future<void> decideApproval(String id, bool approve);
+  Stream<List<ShopAlert>> watchAlerts();
+
+  // Requests from staff
+  Future<void> reportLowStock(String item);
+  Future<void> requestLeave(String when);
+  Future<void> recordExpense(int amount, String note);
+
+  // Voice
+  Future<VoiceAction> interpretVoice({String? audioPath, String? text, required String language});
+}
+
+class BackendException implements Exception {
+  BackendException(this.message);
+  final String message;
+  @override
+  String toString() => message;
+}
