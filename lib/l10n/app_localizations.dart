@@ -826,6 +826,36 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Free cuts'**
   String get freeCutsLabel;
+
+  /// No description provided for @staff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get staff;
+
+  /// No description provided for @inviteStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Add staff member'**
+  String get inviteStaff;
+
+  /// No description provided for @inviteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They get access when they sign in with this phone number.'**
+  String get inviteHint;
+
+  /// No description provided for @staffAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff member added'**
+  String get staffAdded;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

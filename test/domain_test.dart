@@ -11,25 +11,28 @@ const services = [
   Service(id: 'beard', nameEn: 'Beard trim', nameUr: '', price: 400, minutes: 15),
 ];
 final serviceMap = {for (final s in services) s.id: s};
-const barbers = [
-  Barber(id: 'ali', name: 'Ali', chair: 1),
-  Barber(id: 'bilal', name: 'Bilal', chair: 2),
-];
+const barbers = [Barber(id: 'ali', name: 'Ali', chair: 1), Barber(id: 'bilal', name: 'Bilal', chair: 2)];
 
-Booking booking(String id, String? barber, DateTime start, int minutes,
-        {BookingStatus status = BookingStatus.booked, DateTime? queuedAt, DateTime? startedAt}) =>
-    Booking(
-      id: id,
-      customerId: 'c',
-      customerName: id,
-      serviceIds: const ['haircut'],
-      start: start,
-      minutes: minutes,
-      barberId: barber,
-      status: status,
-      queuedAt: queuedAt,
-      startedAt: startedAt,
-    );
+Booking booking(
+  String id,
+  String? barber,
+  DateTime start,
+  int minutes, {
+  BookingStatus status = BookingStatus.booked,
+  DateTime? queuedAt,
+  DateTime? startedAt,
+}) => Booking(
+  id: id,
+  customerId: 'c',
+  customerName: id,
+  serviceIds: const ['haircut'],
+  start: start,
+  minutes: minutes,
+  barberId: barber,
+  status: status,
+  queuedAt: queuedAt,
+  startedAt: startedAt,
+);
 
 void main() {
   final day = DateTime(2027, 1, 10);
@@ -53,12 +56,26 @@ void main() {
     test('slots for one barber ignore the other barber being free', () {
       final bookings = [booking('a', 'ali', at(10), 60)];
       final slots = freeSlots(
-          day: day, minutes: 30, barbers: barbers, bookings: bookings, settings: const ShopSettings(), now: at(9), barberId: 'ali');
+        day: day,
+        minutes: 30,
+        barbers: barbers,
+        bookings: bookings,
+        settings: const ShopSettings(),
+        now: at(9),
+        barberId: 'ali',
+      );
       expect(slots.first, at(11));
     });
 
     test('past times are not offered', () {
-      final slots = freeSlots(day: day, minutes: 30, barbers: barbers, bookings: const [], settings: const ShopSettings(), now: at(15, 5));
+      final slots = freeSlots(
+        day: day,
+        minutes: 30,
+        barbers: barbers,
+        bookings: const [],
+        settings: const ShopSettings(),
+        now: at(15, 5),
+      );
       expect(slots.first, at(15, 15));
     });
 
@@ -71,10 +88,7 @@ void main() {
       final bookings = [booking('a', 'ali', at(12), 60)];
       expect(fastestBarber(start: at(10), minutes: 30, barbers: barbers, bookings: bookings), 'bilal');
       expect(fastestBarber(start: at(12), minutes: 30, barbers: barbers, bookings: bookings), 'bilal');
-      expect(
-        fastestBarber(start: at(12), minutes: 30, barbers: [barbers.first], bookings: bookings),
-        isNull,
-      );
+      expect(fastestBarber(start: at(12), minutes: 30, barbers: [barbers.first], bookings: bookings), isNull);
     });
 
     test('queue is ordered by join time and wait accounts for chairs', () {
@@ -115,18 +129,18 @@ void main() {
     });
 
     Bill bill(int price, PaymentMethod m, {int discount = 0, int tip = 0, bool voided = false}) => Bill(
-          id: '$price$m',
-          customerId: 'c',
-          customerName: 'c',
-          barberId: 'ali',
-          lines: [BillLine(serviceId: 'haircut', name: 'Haircut', price: price)],
-          discount: discount,
-          method: m,
-          createdAt: at(12),
-          createdBy: 'p',
-          tip: tip,
-          voided: voided,
-        );
+      id: '$price$m',
+      customerId: 'c',
+      customerName: 'c',
+      barberId: 'ali',
+      lines: [BillLine(serviceId: 'haircut', name: 'Haircut', price: price)],
+      discount: discount,
+      method: m,
+      createdAt: at(12),
+      createdBy: 'p',
+      tip: tip,
+      voided: voided,
+    );
 
     test('expected cash counts only live cash bills and cash tips', () {
       final bills = [

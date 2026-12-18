@@ -15,10 +15,12 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final backend = DemoBackend(clock: () => now);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [backendProvider.overrideWithValue(backend), clockProvider.overrideWithValue(() => now)],
-      child: const UstaraApp(),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [backendProvider.overrideWithValue(backend), clockProvider.overrideWithValue(() => now)],
+        child: const UstaraApp(),
+      ),
+    );
     await tester.pumpAndSettle();
     return backend;
   }
@@ -41,7 +43,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Counter'));
     await tester.pumpAndSettle();
-    final payButtons = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('pay-'));
+    final payButtons = find.byWidgetPredicate(
+      (w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('pay-'),
+    );
     expect(payButtons, findsWidgets);
     final billsBefore = (await backend.watchBillsForDay(now).first).length;
     await tester.tap(payButtons.first);

@@ -399,4 +399,19 @@ class L10nEn extends L10n {
 
   @override
   String get freeCutsLabel => 'Free cuts';
+
+  @override
+  String get staff => 'Staff';
+
+  @override
+  String get inviteStaff => 'Add staff member';
+
+  @override
+  String get inviteHint => 'They get access when they sign in with this phone number.';
+
+  @override
+  String get staffAdded => 'Staff member added';
+
+  @override
+  String get name => 'Name';
 }

@@ -399,4 +399,19 @@ class L10nUr extends L10n {
 
   @override
   String get freeCutsLabel => 'مفت کٹس';
+
+  @override
+  String get staff => 'اسٹاف';
+
+  @override
+  String get inviteStaff => 'اسٹاف شامل کریں';
+
+  @override
+  String get inviteHint => 'وہ اس فون نمبر سے سائن اِن کر کے رسائی حاصل کریں گے۔';
+
+  @override
+  String get staffAdded => 'اسٹاف شامل ہو گیا';
+
+  @override
+  String get name => 'نام';
 }

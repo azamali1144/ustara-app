@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
 import '../domain/models.dart';
 import '../domain/voice_action.dart';
@@ -77,6 +78,26 @@ class FirebaseBackend implements Backend {
     // Creates the profile on first sign-in and links staff invites by phone.
     await _call('onboard', {'name': name});
     await _auth.currentUser?.getIdToken(true);
+    await _registerPushToken();
+  }
+
+  /// Saves this phone's push token so booking and queue alerts arrive.
+  Future<void> _registerPushToken() async {
+    try {
+      final messaging = FirebaseMessaging.instance;
+      await messaging.requestPermission();
+      // FID registration (register/onRegistered) is off by default on mobile and the
+      // Admin SDK still sends to tokens, so the token API is the right one today.
+      // ignore: deprecated_member_use
+      final token = await messaging.getToken();
+      final uid = _auth.currentUser?.uid;
+      if (token == null || uid == null) return;
+      await _db.doc('users/$uid').update({
+        'fcmTokens': FieldValue.arrayUnion([token]),
+      });
+    } catch (_) {
+      // Push is optional; WhatsApp still carries key messages.
+    }
   }
 
   @override
@@ -308,6 +329,10 @@ class FirebaseBackend implements Backend {
   @override
   Future<void> recordExpense(int amount, String note) =>
       _call('staffRequest', {'kind': 'expense', 'amount': amount, 'note': note});
+
+  @override
+  Future<void> inviteStaff({required String name, required String phone, required Role role, int chair = 0}) =>
+      _call('inviteStaff', {'name': name, 'phone': phone, 'role': role.name, 'chair': chair});
 
   // Voice --------------------------------------------------------------------
   @override

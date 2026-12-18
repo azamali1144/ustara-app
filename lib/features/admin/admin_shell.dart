@@ -31,7 +31,7 @@ class AdminShell extends ConsumerWidget {
           const ApprovalsScreen(),
         ),
         (Icons.notifications_outlined, l.navAlerts, const AlertsScreen()),
-        (Icons.person_outline, l.navMe, const ProfileScreen()),
+        (Icons.person_outline, l.navMe, const AdminMe()),
       ],
     );
   }
@@ -229,4 +229,92 @@ class AlertTile extends StatelessWidget {
       ),
     ),
   );
+}
+
+class AdminMe extends StatelessWidget {
+  const AdminMe({super.key});
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    children: const [
+      Padding(padding: EdgeInsets.all(16), child: InviteStaffCard()),
+      SizedBox(height: 420, child: ProfileScreen()),
+    ],
+  );
+}
+
+/// Adding a staff member takes under a minute: name, phone, role.
+class InviteStaffCard extends ConsumerStatefulWidget {
+  const InviteStaffCard({super.key});
+
+  @override
+  ConsumerState<InviteStaffCard> createState() => _InviteStaffCardState();
+}
+
+class _InviteStaffCardState extends ConsumerState<InviteStaffCard> {
+  final _name = TextEditingController();
+  final _phone = TextEditingController(text: '+92');
+  Role _role = Role.barber;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.inviteStaff, style: Theme.of(context).textTheme.titleLarge?.copyWith(color: UstaraColors.brass)),
+            Text(l.inviteHint, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _name,
+              decoration: InputDecoration(labelText: l.name),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _phone,
+              keyboardType: TextInputType.phone,
+              decoration: InputDecoration(labelText: l.phoneNumber),
+            ),
+            const SizedBox(height: 10),
+            SegmentedButton<Role>(
+              segments: [
+                ButtonSegment(value: Role.barber, label: Text(l.roleBarber)),
+                ButtonSegment(value: Role.partner, label: Text(l.rolePartner)),
+                ButtonSegment(value: Role.admin, label: Text(l.roleAdmin)),
+              ],
+              selected: {_role},
+              onSelectionChanged: (s) => setState(() => _role = s.first),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () async {
+                final ok = await runAction(
+                  context,
+                  () => ref
+                      .read(backendProvider)
+                      .inviteStaff(name: _name.text.trim(), phone: _phone.text.replaceAll(' ', ''), role: _role),
+                  success: l.staffAdded,
+                );
+                if (ok) {
+                  _name.clear();
+                  _phone.text = '+92';
+                }
+              },
+              child: Text(l.add),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

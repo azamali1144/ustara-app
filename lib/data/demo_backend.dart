@@ -641,6 +641,21 @@ class DemoBackend implements Backend {
     }
   }
 
+  @override
+  Future<void> inviteStaff({required String name, required String phone, required Role role, int chair = 0}) async {
+    final me = _me;
+    _require(me.role == Role.admin || (me.role == Role.partner && role == Role.barber));
+    if (!RegExp(r'^\+92\d{10}$').hasMatch(phone)) throw BackendException('Phone must look like +923001234567');
+    String? barberId;
+    if (role == Role.barber) {
+      barberId = _uuid.v4();
+      _barbers.add(Barber(id: barberId, name: name, chair: chair));
+    }
+    final id = _uuid.v4();
+    _users[id] = AppUser(id: id, name: name, phone: phone, role: role, barberId: barberId);
+    _emit();
+  }
+
   // Voice --------------------------------------------------------------------
   @override
   Future<VoiceAction> interpretVoice({String? audioPath, String? text, required String language}) async {

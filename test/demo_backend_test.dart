@@ -34,7 +34,12 @@ void main() {
   test('partner discount over the limit is saved and sent to the owner', () async {
     await backend.demoSignIn(Role.partner);
     final b = await backend.joinQueue(serviceIds: const ['fade'], customerName: 'Test', customerPhone: '+923000000000');
-    final bill = await backend.completeService(bookingId: b.id, serviceIds: const ['fade'], method: PaymentMethod.cash, discount: 500);
+    final bill = await backend.completeService(
+      bookingId: b.id,
+      serviceIds: const ['fade'],
+      method: PaymentMethod.cash,
+      discount: 500,
+    );
     expect(bill.total, 500);
     final approvals = await backend.watchApprovals().first;
     expect(approvals.where((a) => a.type == ApprovalType.discount && a.status == ApprovalStatus.pending), hasLength(1));
@@ -44,7 +49,11 @@ void main() {
 
   test('paying adds a stamp and closing the drawer flags a cash gap', () async {
     await backend.demoSignIn(Role.partner);
-    final b = await backend.joinQueue(serviceIds: const ['haircut'], customerName: 'Walk', customerPhone: '+923009999999');
+    final b = await backend.joinQueue(
+      serviceIds: const ['haircut'],
+      customerName: 'Walk',
+      customerPhone: '+923009999999',
+    );
     await backend.completeService(bookingId: b.id, serviceIds: const ['haircut'], method: PaymentMethod.cash);
     final card = await backend.watchLoyalty(b.customerId).first;
     expect(card.stamps, 1);

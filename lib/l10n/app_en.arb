@@ -202,5 +202,10 @@
   "add": "Add",
   "queueEmpty": "Queue is empty",
   "close": "Close",
-  "freeCutsLabel": "Free cuts"
+  "freeCutsLabel": "Free cuts",
+  "staff": "Staff",
+  "inviteStaff": "Add staff member",
+  "inviteHint": "They get access when they sign in with this phone number.",
+  "staffAdded": "Staff member added",
+  "name": "Name"
 }

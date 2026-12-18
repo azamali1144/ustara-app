@@ -1,0 +1,76 @@
+rules_version = '2';
+
+// Clients only read, plus a few profile fields. Every write that touches
+// money, stamps, bookings, limits or roles goes through Cloud Functions,
+// which check the caller's role (custom claim "role").
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function role() { return signedIn() && request.auth.token.role != null ? request.auth.token.role : 'customer'; }
+    function isAdmin() { return role() == 'admin'; }
+    function isPartner() { return role() == 'partner'; }
+    function isBarber() { return role() == 'barber'; }
+    function isStaff() { return isAdmin() || isPartner() || isBarber(); }
+    function manager() { return isAdmin() || isPartner(); }
+    function onlyChanges(fields) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields); }
+
+    match /users/{uid} {
+      // Barbers cannot see customer phone numbers, so they cannot read profiles.
+      allow read: if request.auth.uid == uid || manager();
+      allow update: if request.auth.uid == uid && onlyChanges(['name', 'language', 'promotionsOptIn', 'fcmTokens']);
+    }
+
+    match /services/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /settings/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /barbers/{id} {
+      allow read: if signedIn();
+      allow update: if isAdmin()
+        || (isPartner() && onlyChanges(['onBreak', 'chair']))
+        || (isBarber() && request.auth.token.barberId == id && onlyChanges(['onBreak']));
+      allow create, delete: if isAdmin();
+    }
+
+    match /bookings/{id} {
+      allow read: if isStaff() || resource.data.customerId == request.auth.uid;
+    }
+
+    match /bills/{id} {
+      allow read: if manager()
+        || (isBarber() && resource.data.barberId == request.auth.token.barberId)
+        || resource.data.customerId == request.auth.uid;
+    }
+
+    match /loyalty/{customerId} {
+      allow read: if request.auth.uid == customerId || isStaff();
+    }
+
+    match /cash/{day} {
+      allow read: if manager();
+    }
+
+    match /approvals/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.requestedByUid == request.auth.uid);
+    }
+
+    match /expenses/{id} {
+      allow read: if manager();
+    }
+
+    // Alerts, ratings, summaries and logs are for the owner only.
+    match /alerts/{id} { allow read: if isAdmin(); }
+    match /ratings/{id} { allow read: if isAdmin(); }
+    match /summaries/{id} { allow read: if isAdmin(); }
+    match /stockReports/{id} { allow read: if manager(); }
+    match /voiceLog/{id} { allow read: if isAdmin(); }
+
+    // messageState, outbox, staffInvites: server only.
+  }
+}

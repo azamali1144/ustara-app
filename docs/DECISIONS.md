@@ -1,0 +1,23 @@
+# Defaults used in Stage 1
+
+The plan's 7 open decisions were not answered yet, so the app uses these defaults. Each one is a setting or a small change.
+
+| Open decision | Default in the app | Where to change |
+| --- | --- | --- |
+| Opening date | Not needed by the app | – |
+| Does Rs 5 to 6 lakh cover equipment and marketing | Not needed by the app | – |
+| Launch offer | No offer is built in; the partner can give discounts up to the limit | Stage 2 adds offers and coupons |
+| Do all barbers and the partner have Android phones | Built for Android first; voice entry also has a type-instead box | – |
+| Android only at launch, or iPhone too | Both are built; only Android is installable until an Apple Developer account exists | docs/SETUP.md step 7 |
+| Barber pay model | Earnings screen shows cuts, sales and tips only, no commission maths yet | Stage 2 payroll |
+| Partner limits | Discount Rs 300, advance Rs 5,000, purchase Rs 3,000; cash gap alert above Rs 500 | `settings/shop` in Firestore |
+
+Other choices made while building:
+
+- **Opening hours** 10 am to 10 pm, 15-minute slots, 3 chairs.
+- **Prices** (from the seed file, please confirm): haircut Rs 800, fade Rs 1,000, beard Rs 400, straight-razor shave Rs 500, kids cut Rs 600, hot towel Rs 200.
+- **Discount above the partner's limit** is saved so the customer isn't kept waiting, and goes to the owner's approvals and alerts at once. Rejecting it is recorded against the bill.
+- **Barber "Done"** marks the service finished and the bill is taken at the counter. A barber can also complete and record payment in one voice note.
+- **Free cut** covers the most expensive haircut on the bill (haircut, fade or kids cut); extras are paid.
+- **Friday prayer quiet time** 12:30 to 2:30 pm, plus no messages 10 pm to 10 am.
+- **Server region** asia-south1 (Mumbai), the closest Firebase region to Pakistan.

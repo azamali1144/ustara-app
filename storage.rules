@@ -1,0 +1,9 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Cash photos are written by the server and seen by the owner only.
+    match /cash/{file} {
+      allow read: if request.auth != null && request.auth.token.role == 'admin';
+    }
+  }
+}

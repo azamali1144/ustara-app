@@ -82,6 +82,9 @@ abstract class Backend {
   Future<void> requestLeave(String when);
   Future<void> recordExpense(int amount, String note);
 
+  /// Owner adds any staff; partner adds barbers. They sign in with that phone.
+  Future<void> inviteStaff({required String name, required String phone, required Role role, int chair = 0});
+
   // Voice
   Future<VoiceAction> interpretVoice({String? audioPath, String? text, required String language});
 }
