@@ -564,4 +564,122 @@ class L10nEn extends L10n {
 
   @override
   String get copy => 'Copy';
+
+  @override
+  String get membership => 'Membership';
+
+  @override
+  String perMonth(String amount) {
+    return '$amount a month';
+  }
+
+  @override
+  String planCuts(int n) {
+    return '$n cuts a month and unlimited beard trims';
+  }
+
+  @override
+  String get join => 'Join';
+
+  @override
+  String get membershipRequested => 'Requested. Pay at the counter to start it.';
+
+  @override
+  String membershipActive(int n, String date) {
+    return '$n cuts left this month, until $date';
+  }
+
+  @override
+  String get membershipRequests => 'Membership requests';
+
+  @override
+  String get activate => 'Paid, start it';
+
+  @override
+  String depositDue(String amount) {
+    return 'Deposit $amount needed to hold this booking';
+  }
+
+  @override
+  String get depositNote =>
+      'Because of missed bookings, send the deposit on JazzCash or Easypaisa. It comes off your bill.';
+
+  @override
+  String get depositsToConfirm => 'Deposits to confirm';
+
+  @override
+  String get depositReceived => 'Received';
+
+  @override
+  String get depositPaidLabel => 'Deposit paid';
+
+  @override
+  String get packages => 'Groom and event packages';
+
+  @override
+  String get requestQuote => 'Request a quote';
+
+  @override
+  String get people => 'People';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String get pickDate => 'Pick a date';
+
+  @override
+  String get packageRequests => 'Package requests';
+
+  @override
+  String quoteSent(String amount) {
+    return 'Quote: $amount';
+  }
+
+  @override
+  String get sendQuote => 'Send quote';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get decline => 'Decline';
+
+  @override
+  String get statusRequested => 'Waiting for a quote';
+
+  @override
+  String get statusConfirmed => 'Confirmed';
+
+  @override
+  String get statusDeclined => 'Declined';
+
+  @override
+  String get askShop => 'Ask the shop';
+
+  @override
+  String get askHint => 'e.g. Which barber has the most repeat customers?';
+
+  @override
+  String get ask => 'Ask';
+
+  @override
+  String get cameIn => 'Came in (door camera)';
+
+  @override
+  String footfallGap(int n) {
+    return '$n more people came in than were billed. Worth checking the cameras.';
+  }
+
+  @override
+  String get branches => 'Branches';
+
+  @override
+  String get addBranch => 'Add branch';
+
+  @override
+  String get allBranches => 'All branches today';
+
+  @override
+  String get address => 'Address';
 }

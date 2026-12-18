@@ -1,5 +1,6 @@
 import '../domain/growth.dart';
 import '../domain/models.dart';
+import '../domain/scale.dart';
 import '../domain/voice_action.dart';
 
 /// Everything the screens need from the server. Two implementations:
@@ -102,6 +103,41 @@ abstract class Backend {
   Future<String> draftReviewReply(String review, {required String language});
   Stream<List<ChatHandover>> watchHandovers();
   Future<void> resolveHandover(String id);
+
+  // Stage 3: scale
+  Stream<List<MembershipPlan>> watchMembershipPlans();
+  Stream<Membership?> watchMembership(String customerId);
+
+  /// Customer asks to join; the partner activates it when paid at the counter.
+  Future<void> requestMembership(String planId);
+  Future<void> activateMembership(String customerId, {required PaymentMethod method});
+  Stream<List<Membership>> watchMembershipRequests();
+
+  /// Partner confirms a no-show deposit was received (JazzCash, Easypaisa or cash).
+  /// Recorded as a small bill of its own and taken off the final bill.
+  Future<void> markDepositPaid(String bookingId, {PaymentMethod method = PaymentMethod.jazzCash});
+
+  /// Owner's free question; answered from the shop's own numbers.
+  Future<String> askShop(String question, {required String language});
+
+  Stream<List<ServicePackage>> watchPackages();
+  Future<void> requestPackage({
+    required String packageId,
+    required DateTime date,
+    required int people,
+    String notes = '',
+  });
+
+  /// The customer's own requests, or all of them for the partner and owner.
+  Stream<List<PackageRequest>> watchPackageRequests();
+  Future<void> quotePackage(String requestId, int quote);
+  Future<void> answerPackageQuote(String requestId, {required bool accept});
+
+  /// People counted by the door camera on [day].
+  Stream<int?> watchFootfall(DateTime day);
+
+  Stream<List<Branch>> watchBranches();
+  Future<void> addBranch(String name, {String address = ''});
 
   // Voice
   Future<VoiceAction> interpretVoice({String? audioPath, String? text, required String language});

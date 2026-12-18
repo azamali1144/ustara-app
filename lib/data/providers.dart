@@ -12,7 +12,12 @@ final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 final sessionProvider = StreamProvider<AppUser?>((ref) => ref.watch(backendProvider).watchSession());
 
 final servicesProvider = StreamProvider<List<Service>>((ref) => ref.watch(backendProvider).watchServices());
-final barbersProvider = StreamProvider<List<Barber>>((ref) => ref.watch(backendProvider).watchBarbers());
+
+/// Barbers at the current branch.
+final barbersProvider = StreamProvider<List<Barber>>((ref) {
+  final branch = ref.watch(currentBranchProvider);
+  return ref.watch(backendProvider).watchBarbers().map((l) => l.where((b) => b.branchId == branch).toList());
+});
 final settingsProvider = StreamProvider<ShopSettings>((ref) => ref.watch(backendProvider).watchSettings());
 
 DateTime _today(Ref ref) {
@@ -24,11 +29,24 @@ final bookingsForDayProvider = StreamProvider.family<List<Booking>, DateTime>(
   (ref, day) => ref.watch(backendProvider).watchBookingsForDay(day),
 );
 
-final todayBookingsProvider = StreamProvider<List<Booking>>(
-  (ref) => ref.watch(backendProvider).watchBookingsForDay(_today(ref)),
-);
+final todayBookingsProvider = StreamProvider<List<Booking>>((ref) {
+  final branch = ref.watch(currentBranchProvider);
+  return ref
+      .watch(backendProvider)
+      .watchBookingsForDay(_today(ref))
+      .map((l) => l.where((b) => b.branchId == branch).toList());
+});
 
-final todayBillsProvider = StreamProvider<List<Bill>>(
+final todayBillsProvider = StreamProvider<List<Bill>>((ref) {
+  final branch = ref.watch(currentBranchProvider);
+  return ref
+      .watch(backendProvider)
+      .watchBillsForDay(_today(ref))
+      .map((l) => l.where((b) => b.branchId == branch).toList());
+});
+
+/// Every branch's bills today, for the owner's comparison.
+final allBranchBillsTodayProvider = StreamProvider<List<Bill>>(
   (ref) => ref.watch(backendProvider).watchBillsForDay(_today(ref)),
 );
 
@@ -90,3 +108,29 @@ final expensesProvider = StreamProvider.family(
 final paidPayslipsProvider = StreamProvider.family(
   (ref, String month) => ref.watch(backendProvider).watchPaidPayslips(month),
 );
+
+// Stage 3
+final membershipPlansProvider = StreamProvider((ref) => ref.watch(backendProvider).watchMembershipPlans());
+final membershipProvider = StreamProvider.family(
+  (ref, String customerId) => ref.watch(backendProvider).watchMembership(customerId),
+);
+final membershipRequestsProvider = StreamProvider((ref) => ref.watch(backendProvider).watchMembershipRequests());
+final packagesProvider = StreamProvider((ref) => ref.watch(backendProvider).watchPackages());
+final packageRequestsProvider = StreamProvider((ref) => ref.watch(backendProvider).watchPackageRequests());
+final branchesProvider = StreamProvider((ref) => ref.watch(backendProvider).watchBranches());
+final todayFootfallProvider = StreamProvider<int?>((ref) => ref.watch(backendProvider).watchFootfall(_today(ref)));
+
+/// Branch the screens show. Staff see their own; the owner can switch.
+class BranchController extends Notifier<String?> {
+  @override
+  String? build() => null;
+  void select(String? id) => state = id;
+}
+
+final selectedBranchProvider = NotifierProvider<BranchController, String?>(BranchController.new);
+
+final currentBranchProvider = Provider<String>((ref) {
+  final user = ref.watch(sessionProvider).value;
+  if (user?.role == Role.admin) return ref.watch(selectedBranchProvider) ?? 'main';
+  return user?.branchId ?? 'main';
+});

@@ -9,6 +9,7 @@ import '../../domain/scheduling.dart';
 import '../../theme/ustara_theme.dart';
 import '../common/widgets.dart';
 import '../growth/rewards_extras.dart';
+import '../scale/customer_scale.dart';
 import 'book_screen.dart';
 
 class CustomerShell extends ConsumerWidget {
@@ -89,6 +90,8 @@ class CustomerHome extends ConsumerWidget {
         ],
         SectionTitle(l.stampCard),
         StampCard(customerId: me.id),
+        const SizedBox(height: 12),
+        const PackagesCard(),
       ],
     );
   }
@@ -176,6 +179,9 @@ class UpcomingTile extends ConsumerWidget {
             [
               b.serviceIds.map((s) => services[s]?.name(context.lang) ?? s).join(' + '),
               if (barbers[b.barberId] != null) barbers[b.barberId]!.name,
+              if (b.deposit > 0 && !b.depositPaid)
+                '\n${context.l10n.depositDue(formatRs(b.deposit))}. ${context.l10n.depositNote}',
+              if (b.depositPaid) '\n${context.l10n.depositPaidLabel}',
             ].join(' · '),
           ),
           trailing: b.status == BookingStatus.booked || b.status == BookingStatus.queued
@@ -382,6 +388,8 @@ class RewardsScreen extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       children: [
         StampCard(customerId: me.id),
+        const SizedBox(height: 12),
+        MembershipCard(customerId: me.id),
         const SizedBox(height: 12),
         if (card != null) ...[
           TierCard(card: card),

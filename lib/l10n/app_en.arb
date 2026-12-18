@@ -276,5 +276,85 @@
   "tvWait": "Wait now",
   "tvScan": "Scan to book or join the queue",
   "credit": "Credit",
-  "copy": "Copy"
+  "copy": "Copy",
+  "membership": "Membership",
+  "perMonth": "{amount} a month",
+  "@perMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planCuts": "{n} cuts a month and unlimited beard trims",
+  "@planCuts": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "join": "Join",
+  "membershipRequested": "Requested. Pay at the counter to start it.",
+  "membershipActive": "{n} cuts left this month, until {date}",
+  "@membershipActive": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "membershipRequests": "Membership requests",
+  "activate": "Paid, start it",
+  "depositDue": "Deposit {amount} needed to hold this booking",
+  "@depositDue": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "depositNote": "Because of missed bookings, send the deposit on JazzCash or Easypaisa. It comes off your bill.",
+  "depositsToConfirm": "Deposits to confirm",
+  "depositReceived": "Received",
+  "depositPaidLabel": "Deposit paid",
+  "packages": "Groom and event packages",
+  "requestQuote": "Request a quote",
+  "people": "People",
+  "date": "Date",
+  "pickDate": "Pick a date",
+  "packageRequests": "Package requests",
+  "quoteSent": "Quote: {amount}",
+  "@quoteSent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sendQuote": "Send quote",
+  "accept": "Accept",
+  "decline": "Decline",
+  "statusRequested": "Waiting for a quote",
+  "statusConfirmed": "Confirmed",
+  "statusDeclined": "Declined",
+  "askShop": "Ask the shop",
+  "askHint": "e.g. Which barber has the most repeat customers?",
+  "ask": "Ask",
+  "cameIn": "Came in (door camera)",
+  "footfallGap": "{n} more people came in than were billed. Worth checking the cameras.",
+  "@footfallGap": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "branches": "Branches",
+  "addBranch": "Add branch",
+  "allBranches": "All branches today",
+  "address": "Address"
 }

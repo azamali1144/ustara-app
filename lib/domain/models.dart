@@ -32,6 +32,8 @@ class AppUser {
     this.barberId,
     this.promotionsOptIn = true,
     this.referralCode,
+    this.noShows = 0,
+    this.branchId = 'main',
   });
 
   final String id;
@@ -47,6 +49,12 @@ class AppUser {
   /// Stored on first sign-in so it does not change if the name does.
   final String? referralCode;
 
+  /// Missed bookings; repeat no-shows pay a deposit next time.
+  final int noShows;
+
+  /// Branch a staff member works at.
+  final String branchId;
+
   AppUser copyWith({String? name, String? language, bool? promotionsOptIn}) => AppUser(
     id: id,
     name: name ?? this.name,
@@ -56,6 +64,8 @@ class AppUser {
     barberId: barberId,
     promotionsOptIn: promotionsOptIn ?? this.promotionsOptIn,
     referralCode: referralCode,
+    noShows: noShows,
+    branchId: branchId,
   );
 
   Map<String, Object?> toMap() => {
@@ -76,6 +86,8 @@ class AppUser {
     barberId: m['barberId'] as String?,
     promotionsOptIn: (m['promotionsOptIn'] as bool?) ?? true,
     referralCode: m['referralCode'] as String?,
+    noShows: (m['noShows'] as num?)?.toInt() ?? 0,
+    branchId: (m['branchId'] as String?) ?? 'main',
   );
 }
 
@@ -124,6 +136,7 @@ class Barber {
     this.active = true,
     this.onBreak = false,
     this.rating = 0,
+    this.branchId = 'main',
   });
 
   final String id;
@@ -134,6 +147,7 @@ class Barber {
   final bool active;
   final bool onBreak;
   final double rating;
+  final String branchId;
 
   Barber copyWith({bool? onBreak, int? chair}) => Barber(
     id: id,
@@ -142,6 +156,7 @@ class Barber {
     active: active,
     onBreak: onBreak ?? this.onBreak,
     rating: rating,
+    branchId: branchId,
   );
 
   Map<String, Object?> toMap() => {
@@ -150,6 +165,7 @@ class Barber {
     'active': active,
     'onBreak': onBreak,
     'rating': rating,
+    'branchId': branchId,
   };
 
   factory Barber.fromMap(String id, Map<String, Object?> m) => Barber(
@@ -159,6 +175,7 @@ class Barber {
     active: (m['active'] as bool?) ?? true,
     onBreak: (m['onBreak'] as bool?) ?? false,
     rating: (m['rating'] as num?)?.toDouble() ?? 0,
+    branchId: (m['branchId'] as String?) ?? 'main',
   );
 }
 
@@ -177,6 +194,9 @@ class Booking {
     this.forFamilyMember,
     this.queuedAt,
     this.startedAt,
+    this.deposit = 0,
+    this.depositPaid = false,
+    this.branchId = 'main',
   });
 
   final String id;
@@ -197,12 +217,23 @@ class Booking {
   final DateTime? queuedAt;
   final DateTime? startedAt;
 
+  /// Deposit asked from repeat no-shows (rupees), and whether it was paid.
+  final int deposit;
+  final bool depositPaid;
+  final String branchId;
+
   DateTime get end => start.add(Duration(minutes: minutes));
 
   bool get isOpen =>
       status == BookingStatus.booked || status == BookingStatus.queued || status == BookingStatus.inChair;
 
-  Booking copyWith({BookingStatus? status, String? barberId, DateTime? startedAt, DateTime? start}) => Booking(
+  Booking copyWith({
+    BookingStatus? status,
+    String? barberId,
+    DateTime? startedAt,
+    DateTime? start,
+    bool? depositPaid,
+  }) => Booking(
     id: id,
     customerId: customerId,
     customerName: customerName,
@@ -216,6 +247,9 @@ class Booking {
     forFamilyMember: forFamilyMember,
     queuedAt: queuedAt,
     startedAt: startedAt ?? this.startedAt,
+    deposit: deposit,
+    depositPaid: depositPaid ?? this.depositPaid,
+    branchId: branchId,
   );
 
   Map<String, Object?> toMap() => {
@@ -231,6 +265,9 @@ class Booking {
     'forFamilyMember': forFamilyMember,
     'queuedAt': queuedAt,
     'startedAt': startedAt,
+    'deposit': deposit,
+    'depositPaid': depositPaid,
+    'branchId': branchId,
   };
 
   factory Booking.fromMap(String id, Map<String, Object?> m, DateTime? Function(Object?) toDate) => Booking(
@@ -247,6 +284,9 @@ class Booking {
     forFamilyMember: m['forFamilyMember'] as String?,
     queuedAt: toDate(m['queuedAt']),
     startedAt: toDate(m['startedAt']),
+    deposit: (m['deposit'] as num?)?.toInt() ?? 0,
+    depositPaid: (m['depositPaid'] as bool?) ?? false,
+    branchId: (m['branchId'] as String?) ?? 'main',
   );
 }
 
@@ -279,6 +319,8 @@ class Bill {
     this.tip = 0,
     this.freeCutRedeemed = false,
     this.voided = false,
+    this.branchId = 'main',
+    this.membershipCovered = 0,
   });
 
   final String id;
@@ -294,6 +336,10 @@ class Bill {
   final int tip;
   final bool freeCutRedeemed;
   final bool voided;
+  final String branchId;
+
+  /// Part of the discount paid for by the customer's membership.
+  final int membershipCovered;
 
   int get subtotal => lines.fold(0, (sum, l) => sum + l.price);
   int get total => (subtotal - discount).clamp(0, subtotal);
@@ -311,6 +357,8 @@ class Bill {
     'tip': tip,
     'freeCutRedeemed': freeCutRedeemed,
     'voided': voided,
+    'branchId': branchId,
+    'membershipCovered': membershipCovered,
     'subtotal': subtotal,
     'total': total,
   };
@@ -331,6 +379,8 @@ class Bill {
     tip: (m['tip'] as num?)?.toInt() ?? 0,
     freeCutRedeemed: (m['freeCutRedeemed'] as bool?) ?? false,
     voided: (m['voided'] as bool?) ?? false,
+    branchId: (m['branchId'] as String?) ?? 'main',
+    membershipCovered: (m['membershipCovered'] as num?)?.toInt() ?? 0,
   );
 }
 
@@ -492,6 +542,8 @@ class ShopSettings {
     this.cancelCutoffHours = 2,
     this.barberEditWindowMinutes = 10,
     this.referralReward = 200,
+    this.depositAmount = 300,
+    this.noShowsForDeposit = 2,
   });
 
   final int openHour;
@@ -506,6 +558,8 @@ class ShopSettings {
   final int cancelCutoffHours;
   final int barberEditWindowMinutes;
   final int referralReward;
+  final int depositAmount;
+  final int noShowsForDeposit;
 
   factory ShopSettings.fromMap(Map<String, Object?> m) {
     int v(String k, int d) => (m[k] as num?)?.toInt() ?? d;
@@ -523,6 +577,8 @@ class ShopSettings {
       cancelCutoffHours: v('cancelCutoffHours', d.cancelCutoffHours),
       barberEditWindowMinutes: v('barberEditWindowMinutes', d.barberEditWindowMinutes),
       referralReward: v('referralReward', d.referralReward),
+      depositAmount: v('depositAmount', d.depositAmount),
+      noShowsForDeposit: v('noShowsForDeposit', d.noShowsForDeposit),
     );
   }
 }

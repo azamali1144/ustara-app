@@ -10,6 +10,7 @@ import '../common/widgets.dart';
 import '../customer/customer_shell.dart' show ProfileScreen;
 import '../growth/owner_tools.dart';
 import '../growth/tv_screen.dart';
+import '../scale/staff_scale.dart';
 import '../partner/partner_shell.dart' show FloorBoard;
 
 /// Built for checking in for a few minutes a day: numbers first, then what
@@ -62,6 +63,10 @@ class AdminDashboard extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        const BranchesCard(),
+        const SizedBox(height: 12),
+        const AskShopCard(),
+        const SizedBox(height: 16),
         Text(l.dailySummary, style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: 12),
         StatGrid(
@@ -80,6 +85,8 @@ class AdminDashboard extends ConsumerWidget {
             ),
           ],
         ),
+        const SizedBox(height: 10),
+        const FootfallTile(),
         if (pending.isNotEmpty) ...[
           SectionTitle('${l.waitingForYou} (${pending.length})'),
           for (final a in pending.take(3)) ApprovalCard(request: a),
@@ -243,6 +250,8 @@ class AdminMe extends StatelessWidget {
       const PayrollCard(),
       const SizedBox(height: 12),
       const ReviewHelperCard(),
+      const SizedBox(height: 12),
+      const AddBranchButton(),
       const SizedBox(height: 12),
       const InviteStaffCard(),
       const SizedBox(height: 12),

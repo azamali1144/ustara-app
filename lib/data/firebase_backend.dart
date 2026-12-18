@@ -8,6 +8,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 
 import '../domain/growth.dart';
 import '../domain/models.dart';
+import '../domain/scale.dart';
 import '../domain/voice_action.dart';
 import 'backend.dart';
 
@@ -424,6 +425,104 @@ class FirebaseBackend implements Backend {
 
   @override
   Future<void> resolveHandover(String id) => _db.doc('chats/$id').update({'needsHuman': false});
+
+  // Stage 3 -------------------------------------------------------------------
+  @override
+  Stream<List<MembershipPlan>> watchMembershipPlans() => _db
+      .collection('membershipPlans')
+      .where('active', isEqualTo: true)
+      .snapshots()
+      .map(
+        (q) =>
+            q.docs.map((d) => MembershipPlan.fromMap(d.id, d.data())).toList()
+              ..sort((a, b) => a.price.compareTo(b.price)),
+      );
+
+  @override
+  Stream<Membership?> watchMembership(String customerId) => _db
+      .doc('memberships/$customerId')
+      .snapshots()
+      .map((s) => s.exists ? Membership.fromMap(s.id, s.data()!, _date) : null);
+
+  @override
+  Future<void> requestMembership(String planId) => _call('membership', {'action': 'request', 'planId': planId});
+
+  @override
+  Future<void> activateMembership(String customerId, {required PaymentMethod method}) =>
+      _call('membership', {'action': 'activate', 'customerId': customerId, 'method': method.name});
+
+  @override
+  Stream<List<Membership>> watchMembershipRequests() => _db
+      .collection('memberships')
+      .where('status', isEqualTo: 'requested')
+      .snapshots()
+      .map((q) => q.docs.map((d) => Membership.fromMap(d.id, d.data(), _date)).toList());
+
+  @override
+  Future<void> markDepositPaid(String bookingId, {PaymentMethod method = PaymentMethod.jazzCash}) =>
+      _call('markDepositPaid', {'bookingId': bookingId, 'method': method.name});
+
+  @override
+  Future<String> askShop(String question, {required String language}) async {
+    final r = await _call('askShop', {'question': question, 'language': language});
+    return (r['answer'] as String?) ?? '';
+  }
+
+  @override
+  Stream<List<ServicePackage>> watchPackages() => _db
+      .collection('packages')
+      .where('active', isEqualTo: true)
+      .snapshots()
+      .map((q) => q.docs.map((d) => ServicePackage.fromMap(d.id, d.data())).toList());
+
+  @override
+  Future<void> requestPackage({
+    required String packageId,
+    required DateTime date,
+    required int people,
+    String notes = '',
+  }) => _call('packageRequest', {
+    'action': 'request',
+    'packageId': packageId,
+    'date': date.toUtc().toIso8601String(),
+    'people': people,
+    'notes': notes,
+  });
+
+  @override
+  Stream<List<PackageRequest>> watchPackageRequests() => watchSession().asyncExpand((me) {
+    if (me == null) return Stream.value(const <PackageRequest>[]);
+    Query<Map<String, dynamic>> q = _db.collection('packageRequests');
+    if (me.role == Role.customer) q = q.where('customerId', isEqualTo: me.id);
+    return q.snapshots().map(
+      (s) =>
+          s.docs.map((d) => PackageRequest.fromMap(d.id, d.data(), _date)).toList()
+            ..sort((a, b) => a.date.compareTo(b.date)),
+    );
+  });
+
+  @override
+  Future<void> quotePackage(String requestId, int quote) =>
+      _call('packageRequest', {'action': 'quote', 'id': requestId, 'quote': quote});
+
+  @override
+  Future<void> answerPackageQuote(String requestId, {required bool accept}) =>
+      _call('packageRequest', {'action': accept ? 'accept' : 'decline', 'id': requestId});
+
+  @override
+  Stream<int?> watchFootfall(DateTime day) =>
+      _db.doc('footfall/${dayKey(day)}').snapshots().map((s) => (s.data()?['count'] as num?)?.toInt());
+
+  @override
+  Stream<List<Branch>> watchBranches() => _db.collection('branches').snapshots().map((q) {
+    final list = q.docs.map((d) => Branch.fromMap(d.id, d.data())).toList();
+    if (!list.any((b) => b.id == mainBranchId)) list.insert(0, const Branch(id: mainBranchId, name: 'USTARA'));
+    return list;
+  });
+
+  @override
+  Future<void> addBranch(String name, {String address = ''}) =>
+      _db.collection('branches').add({'name': name, 'address': address, 'createdAt': FieldValue.serverTimestamp()});
 
   // Voice --------------------------------------------------------------------
   @override

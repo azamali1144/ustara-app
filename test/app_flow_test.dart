@@ -7,6 +7,15 @@ import 'package:ustara/data/providers.dart';
 import 'package:ustara/domain/models.dart';
 
 /// End-to-end flows on the demo backend, one per role.
+/// Scrolls the visible tab's list until [finder] is built and on screen.
+Future<void> scrollTo(WidgetTester tester, Finder finder) async {
+  final scrollable = find
+      .byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)
+      .hitTestable();
+  await tester.scrollUntilVisible(finder, 300, scrollable: scrollable.first);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   final now = DateTime(2027, 1, 10, 15, 2);
 
@@ -60,6 +69,7 @@ void main() {
     await tester.tap(find.byKey(const Key('demo-admin')));
     await tester.pumpAndSettle();
     expect(find.text('Today so far'), findsOneWidget);
+    await scrollTo(tester, find.byKey(const Key('approve-ap1')));
     await tester.tap(find.byKey(const Key('approve-ap1')).first);
     await tester.pumpAndSettle();
     final a = (await backend.watchApprovals().first).firstWhere((x) => x.id == 'ap1');
@@ -99,7 +109,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Rewards'));
     await tester.pumpAndSettle();
+    await scrollTo(tester, find.text('Regular'));
     expect(find.text('Regular'), findsOneWidget);
+    await scrollTo(tester, find.byKey(const Key('referral-code')));
     expect(find.byKey(const Key('referral-code')), findsOneWidget);
   });
 

@@ -7,6 +7,7 @@ import '../../domain/growth.dart';
 import '../../domain/models.dart';
 import '../../theme/ustara_theme.dart';
 import '../common/widgets.dart';
+import '../scale/staff_scale.dart';
 
 /// Partner's stock list with reorder flags, today's expenses, and WhatsApp
 /// chats the AI assistant handed over.
@@ -26,6 +27,7 @@ class StockScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
       children: [
+        const ShopRequestsSection(),
         if (chats.isNotEmpty) ...[
           SectionTitle(l.whatsappChats),
           for (final c in chats)

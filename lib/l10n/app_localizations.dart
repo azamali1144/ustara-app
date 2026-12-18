@@ -1144,6 +1144,216 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Copy'**
   String get copy;
+
+  /// No description provided for @membership.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership'**
+  String get membership;
+
+  /// No description provided for @perMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String perMonth(String amount);
+
+  /// No description provided for @planCuts.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} cuts a month and unlimited beard trims'**
+  String planCuts(int n);
+
+  /// No description provided for @join.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get join;
+
+  /// No description provided for @membershipRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested. Pay at the counter to start it.'**
+  String get membershipRequested;
+
+  /// No description provided for @membershipActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} cuts left this month, until {date}'**
+  String membershipActive(int n, String date);
+
+  /// No description provided for @membershipRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Membership requests'**
+  String get membershipRequests;
+
+  /// No description provided for @activate.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid, start it'**
+  String get activate;
+
+  /// No description provided for @depositDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit {amount} needed to hold this booking'**
+  String depositDue(String amount);
+
+  /// No description provided for @depositNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Because of missed bookings, send the deposit on JazzCash or Easypaisa. It comes off your bill.'**
+  String get depositNote;
+
+  /// No description provided for @depositsToConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposits to confirm'**
+  String get depositsToConfirm;
+
+  /// No description provided for @depositReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get depositReceived;
+
+  /// No description provided for @depositPaidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposit paid'**
+  String get depositPaidLabel;
+
+  /// No description provided for @packages.
+  ///
+  /// In en, this message translates to:
+  /// **'Groom and event packages'**
+  String get packages;
+
+  /// No description provided for @requestQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a quote'**
+  String get requestQuote;
+
+  /// No description provided for @people.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get people;
+
+  /// No description provided for @date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get date;
+
+  /// No description provided for @pickDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a date'**
+  String get pickDate;
+
+  /// No description provided for @packageRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Package requests'**
+  String get packageRequests;
+
+  /// No description provided for @quoteSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Quote: {amount}'**
+  String quoteSent(String amount);
+
+  /// No description provided for @sendQuote.
+  ///
+  /// In en, this message translates to:
+  /// **'Send quote'**
+  String get sendQuote;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get decline;
+
+  /// No description provided for @statusRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a quote'**
+  String get statusRequested;
+
+  /// No description provided for @statusConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get statusConfirmed;
+
+  /// No description provided for @statusDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get statusDeclined;
+
+  /// No description provided for @askShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the shop'**
+  String get askShop;
+
+  /// No description provided for @askHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Which barber has the most repeat customers?'**
+  String get askHint;
+
+  /// No description provided for @ask.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get ask;
+
+  /// No description provided for @cameIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Came in (door camera)'**
+  String get cameIn;
+
+  /// No description provided for @footfallGap.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} more people came in than were billed. Worth checking the cameras.'**
+  String footfallGap(int n);
+
+  /// No description provided for @branches.
+  ///
+  /// In en, this message translates to:
+  /// **'Branches'**
+  String get branches;
+
+  /// No description provided for @addBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Add branch'**
+  String get addBranch;
+
+  /// No description provided for @allBranches.
+  ///
+  /// In en, this message translates to:
+  /// **'All branches today'**
+  String get allBranches;
+
+  /// No description provided for @address.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get address;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

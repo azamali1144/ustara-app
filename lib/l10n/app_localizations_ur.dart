@@ -564,4 +564,122 @@ class L10nUr extends L10n {
 
   @override
   String get copy => 'کاپی کریں';
+
+  @override
+  String get membership => 'ممبرشپ';
+
+  @override
+  String perMonth(String amount) {
+    return '$amount ماہانہ';
+  }
+
+  @override
+  String planCuts(int n) {
+    return 'مہینے میں $n کٹ اور بے شمار داڑھی';
+  }
+
+  @override
+  String get join => 'شامل ہوں';
+
+  @override
+  String get membershipRequested => 'درخواست ہو گئی۔ شروع کرنے کے لیے کاؤنٹر پر ادائیگی کریں۔';
+
+  @override
+  String membershipActive(int n, String date) {
+    return 'اس مہینے $n کٹ باقی، $date تک';
+  }
+
+  @override
+  String get membershipRequests => 'ممبرشپ کی درخواستیں';
+
+  @override
+  String get activate => 'ادائیگی ہو گئی، شروع کریں';
+
+  @override
+  String depositDue(String amount) {
+    return 'یہ بکنگ رکھنے کے لیے $amount ڈپازٹ ضروری ہے';
+  }
+
+  @override
+  String get depositNote =>
+      'پچھلی بکنگز چھوٹنے کی وجہ سے JazzCash یا Easypaisa پر ڈپازٹ بھیجیں۔ یہ آپ کے بل سے کم ہو جائے گا۔';
+
+  @override
+  String get depositsToConfirm => 'تصدیق کے لیے ڈپازٹ';
+
+  @override
+  String get depositReceived => 'مل گیا';
+
+  @override
+  String get depositPaidLabel => 'ڈپازٹ ادا';
+
+  @override
+  String get packages => 'دولہا اور تقریب پیکجز';
+
+  @override
+  String get requestQuote => 'قیمت معلوم کریں';
+
+  @override
+  String get people => 'افراد';
+
+  @override
+  String get date => 'تاریخ';
+
+  @override
+  String get pickDate => 'تاریخ منتخب کریں';
+
+  @override
+  String get packageRequests => 'پیکج کی درخواستیں';
+
+  @override
+  String quoteSent(String amount) {
+    return 'قیمت: $amount';
+  }
+
+  @override
+  String get sendQuote => 'قیمت بھیجیں';
+
+  @override
+  String get accept => 'قبول';
+
+  @override
+  String get decline => 'انکار';
+
+  @override
+  String get statusRequested => 'قیمت کا انتظار';
+
+  @override
+  String get statusConfirmed => 'کنفرم';
+
+  @override
+  String get statusDeclined => 'انکار';
+
+  @override
+  String get askShop => 'دکان سے پوچھیں';
+
+  @override
+  String get askHint => 'مثلاً کس باربر کے سب سے زیادہ ریگولر کسٹمر ہیں؟';
+
+  @override
+  String get ask => 'پوچھیں';
+
+  @override
+  String get cameIn => 'آئے (دروازے کا کیمرہ)';
+
+  @override
+  String footfallGap(int n) {
+    return 'بلوں سے $n زیادہ لوگ آئے۔ کیمرے دیکھ لیں۔';
+  }
+
+  @override
+  String get branches => 'برانچز';
+
+  @override
+  String get addBranch => 'برانچ شامل کریں';
+
+  @override
+  String get allBranches => 'آج تمام برانچز';
+
+  @override
+  String get address => 'پتہ';
 }

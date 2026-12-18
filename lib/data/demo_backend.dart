@@ -6,6 +6,7 @@ import '../domain/billing.dart';
 import '../domain/growth.dart';
 import '../domain/models.dart';
 import '../domain/permissions.dart';
+import '../domain/scale.dart';
 import '../domain/scheduling.dart';
 import '../domain/voice_action.dart';
 import 'backend.dart';
@@ -37,6 +38,12 @@ class DemoBackend implements Backend {
   final Map<String, PayRule> _payRules = {};
   final Set<String> _paid = {};
   final Map<String, ChatHandover> _handovers = {};
+  final List<MembershipPlan> _plans = [];
+  final Map<String, Membership> _memberships = {};
+  final List<ServicePackage> _packages = [];
+  final Map<String, PackageRequest> _packageRequests = {};
+  final Map<String, int> _footfall = {};
+  final List<Branch> _branches = [const Branch(id: mainBranchId, name: 'USTARA B1')];
 
   @override
   bool get isDemo => true;
@@ -212,6 +219,36 @@ class DemoBackend implements Backend {
     ]) {
       _stock[id] = StockItem(id: id, name: name, quantity: q, reorderAt: r, unit: unit);
     }
+    _plans.addAll(const [
+      MembershipPlan(id: 'monthly', name: 'USTARA Monthly', price: 2500, cutsPerMonth: 2),
+      MembershipPlan(id: 'monthly_plus', name: 'USTARA Monthly Plus', price: 4500, cutsPerMonth: 4),
+    ]);
+    _packages.addAll(const [
+      ServicePackage(
+        id: 'groom',
+        name: 'Groom package',
+        description: 'Haircut, straight-razor shave, facial, hot towel, styling',
+        pricePerPerson: 6000,
+        minutesPerPerson: 90,
+      ),
+      ServicePackage(
+        id: 'groom_squad',
+        name: 'Groom squad',
+        description: 'Haircut and beard styling for the groom\'s brothers and friends',
+        pricePerPerson: 2000,
+        minutesPerPerson: 45,
+      ),
+    ]);
+    _packageRequests['pr1'] = PackageRequest(
+      id: 'pr1',
+      customerId: 'c9',
+      customerName: 'Rizwan',
+      packageId: 'groom_squad',
+      date: today.add(const Duration(days: 20)),
+      people: 4,
+      notes: 'Mehndi evening, need to finish by 6 pm',
+    );
+    _footfall[dayKey(now)] = 9;
     _payRules['ali'] = const PayRule(monthlySalary: 25000, commissionPercent: 30);
     _payRules['bilal'] = const PayRule(monthlySalary: 22000, commissionPercent: 30);
     _payRules['usman'] = const PayRule(monthlySalary: 20000, commissionPercent: 25);
@@ -332,6 +369,7 @@ class DemoBackend implements Backend {
       barberId: chosen,
       notes: notes,
       forFamilyMember: forFamilyMember,
+      deposit: depositRequired(me.noShows, threshold: _settings.noShowsForDeposit) ? _settings.depositAmount : 0,
     );
     _bookings[b.id] = b;
     _emit();
@@ -390,6 +428,10 @@ class DemoBackend implements Backend {
       }
     } else if (me.role == Role.barber) {
       _require(b.barberId == me.barberId || b.barberId == null);
+    }
+    if (status == BookingStatus.noShow && _users[b.customerId] != null) {
+      final u = _users[b.customerId]!;
+      _users[u.id] = AppUser.fromMap(u.id, {...u.toMap(), 'noShows': u.noShows + 1, 'referralCode': u.referralCode});
     }
     _bookings[bookingId] = b.copyWith(
       status: status,
@@ -463,9 +505,14 @@ class DemoBackend implements Backend {
     final redeem = useFreeCut && card.freeCuts > 0;
     final freeValue = redeem ? freeCutValue(lines, {'haircut', 'fade', 'kids'}) : 0;
     final subtotal = lines.fold<int>(0, (s, l) => s + l.price);
-    final int creditUsed = useCredit
-        ? card.credit.clamp(0, (subtotal - discount - freeValue).clamp(0, subtotal)).toInt()
-        : 0;
+    final membership = _memberships[booking.customerId];
+    final cover = membershipCover(lines, membership, _now());
+    final depositCredit = booking.depositPaid ? booking.deposit : 0;
+    final before = discount + freeValue + cover.covered + depositCredit;
+    final int creditUsed = useCredit ? card.credit.clamp(0, (subtotal - before).clamp(0, subtotal)).toInt() : 0;
+    if (cover.cutsUsed > 0) {
+      _memberships[booking.customerId] = membership!.copyWith(cutsLeft: membership.cutsLeft - cover.cutsUsed);
+    }
     final bill = Bill(
       id: _uuid.v4(),
       bookingId: bookingId,
@@ -473,8 +520,9 @@ class DemoBackend implements Backend {
       customerName: booking.customerName,
       barberId: booking.barberId ?? me.barberId ?? '',
       lines: lines,
-      discount: discount + freeValue + creditUsed,
+      discount: before + creditUsed,
       method: method,
+      membershipCovered: cover.covered,
       createdAt: _now(),
       createdBy: me.id,
       tip: tip,
@@ -801,6 +849,164 @@ class DemoBackend implements Backend {
   Future<void> resolveHandover(String id) async {
     _require(_me.role == Role.partner || _me.role == Role.admin);
     _handovers.remove(id);
+    _emit();
+  }
+
+  // Stage 3 -------------------------------------------------------------------
+  @override
+  Stream<List<MembershipPlan>> watchMembershipPlans() => _watch(() => List.unmodifiable(_plans));
+
+  @override
+  Stream<Membership?> watchMembership(String customerId) => _watch(() => _memberships[customerId]);
+
+  @override
+  Future<void> requestMembership(String planId) async {
+    final me = _me;
+    _require(me.role == Role.customer);
+    final plan = _plans.firstWhere((p) => p.id == planId);
+    _memberships[me.id] = Membership(
+      customerId: me.id,
+      planId: plan.id,
+      status: MembershipStatus.requested,
+      unlimitedBeard: plan.unlimitedBeard,
+      customerName: me.name,
+    );
+    _emit();
+  }
+
+  @override
+  Stream<List<Membership>> watchMembershipRequests() =>
+      _watch(() => _memberships.values.where((m) => m.status == MembershipStatus.requested).toList());
+
+  @override
+  Future<void> activateMembership(String customerId, {required PaymentMethod method}) async {
+    final me = _me;
+    _require(me.role == Role.partner || me.role == Role.admin);
+    final m = _memberships[customerId] ?? (throw BackendException('No membership request'));
+    final plan = _plans.firstWhere((p) => p.id == m.planId);
+    final now = _now();
+    _memberships[customerId] = m.copyWith(
+      status: MembershipStatus.active,
+      cutsLeft: plan.cutsPerMonth,
+      validUntil: DateTime(now.year, now.month + 1, now.day),
+    );
+    final id = _uuid.v4();
+    _bills[id] = Bill(
+      id: id,
+      customerId: customerId,
+      customerName: _users[customerId]?.name ?? '',
+      barberId: '',
+      lines: [BillLine(serviceId: 'membership', name: plan.name, price: plan.price)],
+      discount: 0,
+      method: method,
+      createdAt: now,
+      createdBy: me.id,
+    );
+    _emit();
+  }
+
+  @override
+  Future<void> markDepositPaid(String bookingId, {PaymentMethod method = PaymentMethod.jazzCash}) async {
+    final me = _me;
+    _require(me.role == Role.partner || me.role == Role.admin);
+    final b = _bookings[bookingId] ?? (throw BackendException('Booking not found'));
+    if (b.deposit <= 0 || b.depositPaid) return;
+    _bookings[bookingId] = b.copyWith(depositPaid: true);
+    final id = _uuid.v4();
+    _bills[id] = Bill(
+      id: id,
+      bookingId: null,
+      customerId: b.customerId,
+      customerName: b.customerName,
+      barberId: '',
+      lines: [BillLine(serviceId: 'deposit', name: 'Booking deposit', price: b.deposit)],
+      discount: 0,
+      method: method,
+      createdAt: _now(),
+      createdBy: me.id,
+    );
+    _emit();
+  }
+
+  @override
+  Future<String> askShop(String question, {required String language}) async {
+    _require(_me.role == Role.admin);
+    final now = _now();
+    final from = now.subtract(const Duration(days: 30));
+    final bills = _bills.values.where((b) => b.createdAt.isAfter(from) && b.barberId.isNotEmpty);
+    final earlier = _bills.values.where((b) => !b.createdAt.isAfter(from)).map((b) => b.customerId).toSet();
+    final stats = shopStats(bills, earlierCustomerIds: earlier, barberNames: {for (final b in _barbers) b.id: b.name});
+    return answerFromStats(question, stats, rs: formatRs);
+  }
+
+  @override
+  Stream<List<ServicePackage>> watchPackages() => _watch(() => List.unmodifiable(_packages));
+
+  @override
+  Future<void> requestPackage({
+    required String packageId,
+    required DateTime date,
+    required int people,
+    String notes = '',
+  }) async {
+    final me = _me;
+    _require(me.role == Role.customer);
+    if (people < 1 || people > 20) throw BackendException('1 to 20 people');
+    final id = _uuid.v4();
+    _packageRequests[id] = PackageRequest(
+      id: id,
+      customerId: me.id,
+      customerName: me.name,
+      packageId: packageId,
+      date: date,
+      people: people,
+      notes: notes,
+    );
+    _emit();
+  }
+
+  @override
+  Stream<List<PackageRequest>> watchPackageRequests() => _watch(() {
+    final me = _session;
+    final all = _packageRequests.values.toList()..sort((a, b) => a.date.compareTo(b.date));
+    return me == null || me.role == Role.customer ? all.where((r) => r.customerId == me?.id).toList() : all;
+  });
+
+  @override
+  Future<void> quotePackage(String requestId, int quote) async {
+    _require(_me.role == Role.partner || _me.role == Role.admin);
+    final r = _packageRequests[requestId] ?? (throw BackendException('Request not found'));
+    _packageRequests[requestId] = r.copyWith(status: PackageRequestStatus.quoted, quote: quote);
+    _emit();
+  }
+
+  @override
+  Future<void> answerPackageQuote(String requestId, {required bool accept}) async {
+    final me = _me;
+    final r = _packageRequests[requestId] ?? (throw BackendException('Request not found'));
+    _require(r.customerId == me.id && r.status == PackageRequestStatus.quoted);
+    _packageRequests[requestId] = r.copyWith(
+      status: accept ? PackageRequestStatus.confirmed : PackageRequestStatus.declined,
+    );
+    _emit();
+  }
+
+  @override
+  Stream<int?> watchFootfall(DateTime day) => _watch(() => _footfall[dayKey(day)]);
+
+  @override
+  Stream<List<Branch>> watchBranches() => _watch(() => List.unmodifiable(_branches));
+
+  @override
+  Future<void> addBranch(String name, {String address = ''}) async {
+    _require(_me.role == Role.admin);
+    _branches.add(Branch(id: _uuid.v4(), name: name, address: address));
+    _emit();
+  }
+
+  /// Test hook: door camera count for today.
+  void debugSetFootfall(int count) {
+    _footfall[dayKey(_now())] = count;
     _emit();
   }
 

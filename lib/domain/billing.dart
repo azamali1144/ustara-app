@@ -49,19 +49,23 @@ class DaySummary {
 
 DaySummary summarizeDay(Iterable<Bill> bills, {Set<String> firstVisitCustomerIds = const {}}) {
   final live = bills.where((b) => !b.voided).toList();
+  // Deposits and memberships are money in, but not cuts.
+  final services = live.where((b) => b.barberId.isNotEmpty).toList();
   final byMethod = <PaymentMethod, int>{};
   final byBarber = <String, int>{};
   for (final b in live) {
     byMethod[b.method] = (byMethod[b.method] ?? 0) + b.total;
+  }
+  for (final b in services) {
     byBarber[b.barberId] = (byBarber[b.barberId] ?? 0) + 1;
   }
   return DaySummary(
     sales: live.fold(0, (s, b) => s + b.total),
-    cuts: live.length,
+    cuts: services.length,
     byMethod: byMethod,
     byBarber: byBarber,
-    newCustomers: live.map((b) => b.customerId).toSet().intersection(firstVisitCustomerIds).length,
-    discounts: live.fold(0, (s, b) => s + b.discount),
+    newCustomers: services.map((b) => b.customerId).toSet().intersection(firstVisitCustomerIds).length,
+    discounts: services.fold(0, (s, b) => s + b.discount - b.membershipCovered),
   );
 }
 
