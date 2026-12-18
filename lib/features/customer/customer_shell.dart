@@ -8,6 +8,7 @@ import '../../domain/models.dart';
 import '../../domain/scheduling.dart';
 import '../../theme/ustara_theme.dart';
 import '../common/widgets.dart';
+import '../growth/rewards_extras.dart';
 import 'book_screen.dart';
 
 class CustomerShell extends ConsumerWidget {
@@ -382,6 +383,12 @@ class RewardsScreen extends ConsumerWidget {
       children: [
         StampCard(customerId: me.id),
         const SizedBox(height: 12),
+        if (card != null) ...[
+          TierCard(card: card),
+          const SizedBox(height: 12),
+          ReferralCard(card: card),
+          const SizedBox(height: 12),
+        ],
         StatGrid(
           children: [
             StatTile(label: l.visits, value: '${card?.visits ?? 0}', icon: Icons.repeat),

@@ -8,6 +8,8 @@ import '../../domain/models.dart';
 import '../../theme/ustara_theme.dart';
 import '../common/widgets.dart';
 import '../customer/customer_shell.dart' show ProfileScreen;
+import '../growth/owner_tools.dart';
+import '../growth/tv_screen.dart';
 import '../partner/partner_shell.dart' show FloorBoard;
 
 /// Built for checking in for a few minutes a day: numbers first, then what
@@ -236,9 +238,20 @@ class AdminMe extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
-    children: const [
-      Padding(padding: EdgeInsets.all(16), child: InviteStaffCard()),
-      SizedBox(height: 420, child: ProfileScreen()),
+    padding: const EdgeInsets.all(16),
+    children: [
+      const PayrollCard(),
+      const SizedBox(height: 12),
+      const ReviewHelperCard(),
+      const SizedBox(height: 12),
+      const InviteStaffCard(),
+      const SizedBox(height: 12),
+      OutlinedButton.icon(
+        icon: const Icon(Icons.tv),
+        label: Text(context.l10n.openTv),
+        onPressed: () => openTvScreen(context),
+      ),
+      const SizedBox(height: 420, child: ProfileScreen()),
     ],
   );
 }

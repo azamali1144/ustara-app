@@ -207,5 +207,74 @@
   "inviteStaff": "Add staff member",
   "inviteHint": "They get access when they sign in with this phone number.",
   "staffAdded": "Staff member added",
-  "name": "Name"
+  "name": "Name",
+  "tierMember": "Member",
+  "tierRegular": "Regular",
+  "tierGold": "Gold",
+  "tierBrass": "Brass",
+  "yourTier": "Your level",
+  "visitsToTier": "{n} more visits to the next level",
+  "@visitsToTier": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "topTier": "You are at the top level. Thank you!",
+  "perkStamp": "Stamp card: 10th cut free",
+  "perkPriority": "Priority slots when booking",
+  "perkTowel": "Free hot towel every visit",
+  "perkBirthday": "Birthday shave on us",
+  "referFriend": "Invite a friend",
+  "referHint": "You both get {amount} off. Share your code:",
+  "@referHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "haveCode": "Have a friend's code?",
+  "apply": "Apply",
+  "creditReady": "{amount} credit on your next visit",
+  "@creditReady": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "navStock": "Stock",
+  "stockLow": "Low",
+  "addItem": "Add item",
+  "quantity": "Quantity",
+  "reorderAt": "Reorder at",
+  "expensesToday": "Expenses today",
+  "addExpense": "Add expense",
+  "amount": "Amount (Rs)",
+  "note": "Note",
+  "pending": "Waiting for owner",
+  "whatsappChats": "WhatsApp chats for you",
+  "markHandled": "Handled",
+  "payroll": "Payroll this month",
+  "salary": "Salary",
+  "commission": "Commission",
+  "advances": "Advances",
+  "net": "To pay",
+  "markPaid": "Mark paid",
+  "paid": "Paid",
+  "editPay": "Pay rule",
+  "commissionPercent": "Commission %",
+  "save": "Save",
+  "reviewHelper": "Review reply helper",
+  "pasteReview": "Paste a customer review",
+  "draftReply": "Draft a reply",
+  "copied": "Copied",
+  "requestAdvance": "Request an advance",
+  "openTv": "Open shop TV screen",
+  "tvWait": "Wait now",
+  "tvScan": "Scan to book or join the queue",
+  "credit": "Credit",
+  "copy": "Copy"
 }

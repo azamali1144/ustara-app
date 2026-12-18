@@ -856,6 +856,294 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Name'**
   String get name;
+
+  /// No description provided for @tierMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get tierMember;
+
+  /// No description provided for @tierRegular.
+  ///
+  /// In en, this message translates to:
+  /// **'Regular'**
+  String get tierRegular;
+
+  /// No description provided for @tierGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get tierGold;
+
+  /// No description provided for @tierBrass.
+  ///
+  /// In en, this message translates to:
+  /// **'Brass'**
+  String get tierBrass;
+
+  /// No description provided for @yourTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Your level'**
+  String get yourTier;
+
+  /// No description provided for @visitsToTier.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} more visits to the next level'**
+  String visitsToTier(int n);
+
+  /// No description provided for @topTier.
+  ///
+  /// In en, this message translates to:
+  /// **'You are at the top level. Thank you!'**
+  String get topTier;
+
+  /// No description provided for @perkStamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamp card: 10th cut free'**
+  String get perkStamp;
+
+  /// No description provided for @perkPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority slots when booking'**
+  String get perkPriority;
+
+  /// No description provided for @perkTowel.
+  ///
+  /// In en, this message translates to:
+  /// **'Free hot towel every visit'**
+  String get perkTowel;
+
+  /// No description provided for @perkBirthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday shave on us'**
+  String get perkBirthday;
+
+  /// No description provided for @referFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a friend'**
+  String get referFriend;
+
+  /// No description provided for @referHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You both get {amount} off. Share your code:'**
+  String referHint(String amount);
+
+  /// No description provided for @haveCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Have a friend\'s code?'**
+  String get haveCode;
+
+  /// No description provided for @apply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get apply;
+
+  /// No description provided for @creditReady.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} credit on your next visit'**
+  String creditReady(String amount);
+
+  /// No description provided for @navStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock'**
+  String get navStock;
+
+  /// No description provided for @stockLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get stockLow;
+
+  /// No description provided for @addItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get addItem;
+
+  /// No description provided for @quantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantity;
+
+  /// No description provided for @reorderAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder at'**
+  String get reorderAt;
+
+  /// No description provided for @expensesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses today'**
+  String get expensesToday;
+
+  /// No description provided for @addExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add expense'**
+  String get addExpense;
+
+  /// No description provided for @amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (Rs)'**
+  String get amount;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for owner'**
+  String get pending;
+
+  /// No description provided for @whatsappChats.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp chats for you'**
+  String get whatsappChats;
+
+  /// No description provided for @markHandled.
+  ///
+  /// In en, this message translates to:
+  /// **'Handled'**
+  String get markHandled;
+
+  /// No description provided for @payroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll this month'**
+  String get payroll;
+
+  /// No description provided for @salary.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get salary;
+
+  /// No description provided for @commission.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission'**
+  String get commission;
+
+  /// No description provided for @advances.
+  ///
+  /// In en, this message translates to:
+  /// **'Advances'**
+  String get advances;
+
+  /// No description provided for @net.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get net;
+
+  /// No description provided for @markPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark paid'**
+  String get markPaid;
+
+  /// No description provided for @paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paid;
+
+  /// No description provided for @editPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay rule'**
+  String get editPay;
+
+  /// No description provided for @commissionPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Commission %'**
+  String get commissionPercent;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @reviewHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Review reply helper'**
+  String get reviewHelper;
+
+  /// No description provided for @pasteReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a customer review'**
+  String get pasteReview;
+
+  /// No description provided for @draftReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft a reply'**
+  String get draftReply;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @requestAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Request an advance'**
+  String get requestAdvance;
+
+  /// No description provided for @openTv.
+  ///
+  /// In en, this message translates to:
+  /// **'Open shop TV screen'**
+  String get openTv;
+
+  /// No description provided for @tvWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait now'**
+  String get tvWait;
+
+  /// No description provided for @tvScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to book or join the queue'**
+  String get tvScan;
+
+  /// No description provided for @credit.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit'**
+  String get credit;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

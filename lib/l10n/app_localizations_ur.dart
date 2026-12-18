@@ -414,4 +414,154 @@ class L10nUr extends L10n {
 
   @override
   String get name => 'نام';
+
+  @override
+  String get tierMember => 'ممبر';
+
+  @override
+  String get tierRegular => 'ریگولر';
+
+  @override
+  String get tierGold => 'گولڈ';
+
+  @override
+  String get tierBrass => 'براس';
+
+  @override
+  String get yourTier => 'آپ کا لیول';
+
+  @override
+  String visitsToTier(int n) {
+    return 'اگلے لیول کے لیے مزید $n وزٹ';
+  }
+
+  @override
+  String get topTier => 'آپ سب سے اوپر کے لیول پر ہیں۔ شکریہ!';
+
+  @override
+  String get perkStamp => 'اسٹیمپ کارڈ: دسواں کٹ مفت';
+
+  @override
+  String get perkPriority => 'بکنگ میں ترجیحی وقت';
+
+  @override
+  String get perkTowel => 'ہر وزٹ پر مفت گرم تولیہ';
+
+  @override
+  String get perkBirthday => 'سالگرہ پر شیو ہماری طرف سے';
+
+  @override
+  String get referFriend => 'دوست کو بلائیں';
+
+  @override
+  String referHint(String amount) {
+    return 'آپ دونوں کو $amount کی رعایت۔ اپنا کوڈ شیئر کریں:';
+  }
+
+  @override
+  String get haveCode => 'دوست کا کوڈ ہے؟';
+
+  @override
+  String get apply => 'لگائیں';
+
+  @override
+  String creditReady(String amount) {
+    return 'اگلے وزٹ پر $amount کی رعایت';
+  }
+
+  @override
+  String get navStock => 'اسٹاک';
+
+  @override
+  String get stockLow => 'کم';
+
+  @override
+  String get addItem => 'آئٹم شامل کریں';
+
+  @override
+  String get quantity => 'تعداد';
+
+  @override
+  String get reorderAt => 'کب منگوانا ہے';
+
+  @override
+  String get expensesToday => 'آج کے اخراجات';
+
+  @override
+  String get addExpense => 'خرچہ شامل کریں';
+
+  @override
+  String get amount => 'رقم (روپے)';
+
+  @override
+  String get note => 'نوٹ';
+
+  @override
+  String get pending => 'مالک کی منظوری باقی';
+
+  @override
+  String get whatsappChats => 'آپ کے لیے واٹس ایپ چیٹس';
+
+  @override
+  String get markHandled => 'ہو گیا';
+
+  @override
+  String get payroll => 'اس مہینے کی تنخواہ';
+
+  @override
+  String get salary => 'تنخواہ';
+
+  @override
+  String get commission => 'کمیشن';
+
+  @override
+  String get advances => 'ایڈوانس';
+
+  @override
+  String get net => 'ادائیگی';
+
+  @override
+  String get markPaid => 'ادا شدہ';
+
+  @override
+  String get paid => 'ادا ہو گیا';
+
+  @override
+  String get editPay => 'تنخواہ کا اصول';
+
+  @override
+  String get commissionPercent => 'کمیشن %';
+
+  @override
+  String get save => 'محفوظ کریں';
+
+  @override
+  String get reviewHelper => 'ریویو جواب مددگار';
+
+  @override
+  String get pasteReview => 'کسٹمر کا ریویو یہاں لکھیں';
+
+  @override
+  String get draftReply => 'جواب تیار کریں';
+
+  @override
+  String get copied => 'کاپی ہو گیا';
+
+  @override
+  String get requestAdvance => 'ایڈوانس کی درخواست';
+
+  @override
+  String get openTv => 'دکان کی ٹی وی اسکرین کھولیں';
+
+  @override
+  String get tvWait => 'ابھی انتظار';
+
+  @override
+  String get tvScan => 'بکنگ یا قطار کے لیے اسکین کریں';
+
+  @override
+  String get credit => 'کریڈٹ';
+
+  @override
+  String get copy => 'کاپی کریں';
 }

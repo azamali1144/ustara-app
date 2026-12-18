@@ -6,6 +6,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
+import '../domain/growth.dart';
 import '../domain/models.dart';
 import '../domain/voice_action.dart';
 import 'backend.dart';
@@ -254,6 +255,7 @@ class FirebaseBackend implements Backend {
     int discount = 0,
     int tip = 0,
     bool useFreeCut = false,
+    bool useCredit = true,
     String discountReason = '',
   }) async {
     final r = await _call('completeService', {
@@ -263,6 +265,7 @@ class FirebaseBackend implements Backend {
       'discount': discount,
       'tip': tip,
       'useFreeCut': useFreeCut,
+      'useCredit': useCredit,
       'discountReason': discountReason,
     });
     final s = await _db.doc('bills/${r['id']}').get();
@@ -333,6 +336,94 @@ class FirebaseBackend implements Backend {
   @override
   Future<void> inviteStaff({required String name, required String phone, required Role role, int chair = 0}) =>
       _call('inviteStaff', {'name': name, 'phone': phone, 'role': role.name, 'chair': chair});
+
+  // Stage 2 -------------------------------------------------------------------
+  @override
+  Future<void> applyReferral(String code) => _call('applyReferral', {'code': code});
+
+  @override
+  Stream<List<StockItem>> watchStock() => _db
+      .collection('stock')
+      .orderBy('name')
+      .snapshots()
+      .map((q) => q.docs.map((d) => StockItem.fromMap(d.id, d.data())).toList());
+
+  @override
+  Future<void> addStockItem(String name, int quantity, int reorderAt, {String unit = ''}) =>
+      _call('stockUpdate', {'name': name, 'quantity': quantity, 'reorderAt': reorderAt, 'unit': unit});
+
+  @override
+  Future<void> adjustStock(String itemId, int delta) => _call('stockUpdate', {'itemId': itemId, 'delta': delta});
+
+  @override
+  Stream<List<Expense>> watchExpenses(DateTime from, DateTime to) => _db
+      .collection('expenses')
+      .where('createdAt', isGreaterThanOrEqualTo: from)
+      .where('createdAt', isLessThan: to)
+      .orderBy('createdAt', descending: true)
+      .snapshots()
+      .map((q) => q.docs.map((d) => Expense.fromMap(d.id, d.data(), _date)).toList());
+
+  @override
+  Stream<Map<String, PayRule>> watchPayRules() => _db
+      .collection('payRules')
+      .snapshots()
+      .map(
+        (q) => {
+          for (final d in q.docs)
+            d.id: PayRule(
+              monthlySalary: (d.data()['monthlySalary'] as num?)?.toInt() ?? 0,
+              commissionPercent: (d.data()['commissionPercent'] as num?)?.toInt() ?? 0,
+            ),
+        },
+      );
+
+  @override
+  Future<void> setPayRule(String barberId, PayRule rule) => _db.doc('payRules/$barberId').set({
+    'monthlySalary': rule.monthlySalary,
+    'commissionPercent': rule.commissionPercent,
+  });
+
+  @override
+  Future<void> requestAdvance(int amount, String reason) =>
+      _call('staffRequest', {'kind': 'advance', 'amount': amount, 'note': reason});
+
+  @override
+  Stream<Set<String>> watchPaidPayslips(String month) => _db
+      .collection('payslips')
+      .where('month', isEqualTo: month)
+      .snapshots()
+      .map((q) => q.docs.map((d) => d.data()['barberId'] as String).toSet());
+
+  @override
+  Future<void> markPayslipPaid(String month, Payslip slip) => _db.doc('payslips/${month}_${slip.barberId}').set({
+    'month': month,
+    'barberId': slip.barberId,
+    'cuts': slip.cuts,
+    'sales': slip.sales,
+    'salary': slip.salary,
+    'commission': slip.commission,
+    'tips': slip.tips,
+    'advances': slip.advances,
+    'net': slip.net,
+    'paidAt': FieldValue.serverTimestamp(),
+  });
+
+  @override
+  Future<String> draftReviewReply(String review, {required String language}) async {
+    final r = await _call('draftReviewReply', {'review': review, 'language': language});
+    return (r['reply'] as String?) ?? '';
+  }
+
+  @override
+  Stream<List<ChatHandover>> watchHandovers() => _db
+      .collection('chats')
+      .where('needsHuman', isEqualTo: true)
+      .snapshots()
+      .map((q) => q.docs.map((d) => ChatHandover.fromMap(d.id, d.data(), _date)).toList());
+
+  @override
+  Future<void> resolveHandover(String id) => _db.doc('chats/$id').update({'needsHuman': false});
 
   // Voice --------------------------------------------------------------------
   @override

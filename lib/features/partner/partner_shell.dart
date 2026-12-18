@@ -11,6 +11,8 @@ import '../../theme/ustara_theme.dart';
 import '../common/voice.dart';
 import '../common/widgets.dart';
 import '../customer/customer_shell.dart' show ProfileScreen;
+import '../growth/stock_screen.dart';
+import '../growth/tv_screen.dart';
 
 class PartnerShell extends ConsumerWidget {
   const PartnerShell({super.key});
@@ -24,7 +26,8 @@ class PartnerShell extends ConsumerWidget {
         (Icons.grid_view, l.navFloor, const FloorBoard()),
         (Icons.point_of_sale, l.navCounter, const CounterScreen()),
         (Icons.account_balance_wallet_outlined, l.navCash, const CashDrawerScreen()),
-        (Icons.person_outline, l.navMe, const ProfileScreen()),
+        (Icons.inventory_2_outlined, l.navStock, const StockScreen()),
+        (Icons.person_outline, l.navMe, const PartnerMe()),
       ],
     );
   }
@@ -411,6 +414,11 @@ class _BillSheetState extends ConsumerState<BillSheet> {
               ],
             ),
             const SizedBox(height: 12),
+            if ((card?.credit ?? 0) > 0)
+              ListTile(
+                leading: const Icon(Icons.redeem, color: UstaraColors.ok),
+                title: Text('${l.credit}: -${formatRs(card!.credit)}'),
+              ),
             if ((card?.freeCuts ?? 0) > 0)
               CheckboxListTile(
                 value: _freeCut,
@@ -451,7 +459,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
             ),
             const SizedBox(height: 16),
             Text(
-              '${l.total}: ${formatRs((subtotal - discount).clamp(0, subtotal))}',
+              '${l.total}: ${formatRs((subtotal - discount - (card?.credit ?? 0)).clamp(0, subtotal))}',
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 12),
@@ -563,4 +571,23 @@ class _CashDrawerScreenState extends ConsumerState<CashDrawerScreen> {
       },
     );
   }
+}
+
+class PartnerMe extends StatelessWidget {
+  const PartnerMe({super.key});
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    children: [
+      Padding(
+        padding: const EdgeInsets.all(16),
+        child: OutlinedButton.icon(
+          icon: const Icon(Icons.tv),
+          label: Text(context.l10n.openTv),
+          onPressed: () => openTvScreen(context),
+        ),
+      ),
+      const SizedBox(height: 480, child: ProfileScreen()),
+    ],
+  );
 }

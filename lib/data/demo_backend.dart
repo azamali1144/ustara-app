@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:uuid/uuid.dart';
 
 import '../domain/billing.dart';
+import '../domain/growth.dart';
 import '../domain/models.dart';
 import '../domain/permissions.dart';
 import '../domain/scheduling.dart';
@@ -31,6 +32,11 @@ class DemoBackend implements Backend {
   final Map<String, ApprovalRequest> _approvals = {};
   final List<ShopAlert> _alerts = [];
   ShopSettings _settings = const ShopSettings();
+  final Map<String, StockItem> _stock = {};
+  final List<Expense> _expenses = [];
+  final Map<String, PayRule> _payRules = {};
+  final Set<String> _paid = {};
+  final Map<String, ChatHandover> _handovers = {};
 
   @override
   bool get isDemo => true;
@@ -417,6 +423,7 @@ class DemoBackend implements Backend {
     int discount = 0,
     int tip = 0,
     bool useFreeCut = false,
+    bool useCredit = true,
     String discountReason = '',
   }) async {
     final me = _me;
@@ -435,6 +442,10 @@ class DemoBackend implements Backend {
     var card = _loyalty[booking.customerId] ?? LoyaltyCard(customerId: booking.customerId);
     final redeem = useFreeCut && card.freeCuts > 0;
     final freeValue = redeem ? freeCutValue(lines, {'haircut', 'fade', 'kids'}) : 0;
+    final subtotal = lines.fold<int>(0, (s, l) => s + l.price);
+    final int creditUsed = useCredit
+        ? card.credit.clamp(0, (subtotal - discount - freeValue).clamp(0, subtotal)).toInt()
+        : 0;
     final bill = Bill(
       id: _uuid.v4(),
       bookingId: bookingId,
@@ -442,7 +453,7 @@ class DemoBackend implements Backend {
       customerName: booking.customerName,
       barberId: booking.barberId ?? me.barberId ?? '',
       lines: lines,
-      discount: discount + freeValue,
+      discount: discount + freeValue + creditUsed,
       method: method,
       createdAt: _now(),
       createdBy: me.id,
@@ -451,7 +462,11 @@ class DemoBackend implements Backend {
     );
     _bills[bill.id] = bill;
     _bookings[bookingId] = booking.copyWith(status: BookingStatus.done);
-    card = addVisit(card, stampsForFreeCut: _settings.stampsForFreeCut, usedFreeCut: redeem);
+    card = addVisit(
+      card.copyWith(credit: card.credit - creditUsed),
+      stampsForFreeCut: _settings.stampsForFreeCut,
+      usedFreeCut: redeem,
+    );
     _loyalty[booking.customerId] = card;
     if (decision == DiscountDecision.needsApproval) {
       _addApproval(
@@ -625,7 +640,10 @@ class DemoBackend implements Backend {
   Future<void> recordExpense(int amount, String note) async {
     final me = _me;
     _require(me.role == Role.partner || me.role == Role.admin);
-    if (me.role == Role.partner && amount > _settings.partnerPurchaseLimit) {
+    final needs = me.role == Role.partner && amount > _settings.partnerPurchaseLimit;
+    _expenses.add(Expense(id: _uuid.v4(), amount: amount, note: note, createdAt: _now(), pending: needs));
+    _emit();
+    if (needs) {
       _addApproval(
         ApprovalRequest(
           id: _uuid.v4(),
@@ -653,6 +671,116 @@ class DemoBackend implements Backend {
     }
     final id = _uuid.v4();
     _users[id] = AppUser(id: id, name: name, phone: phone, role: role, barberId: barberId);
+    _emit();
+  }
+
+  // Stage 2 -------------------------------------------------------------------
+  @override
+  Future<void> applyReferral(String code) async {
+    final me = _me;
+    _require(me.role == Role.customer);
+    final c = code.trim().toUpperCase();
+    final referrer = _users.values.where((u) => u.role == Role.customer && referralCode(u.name, u.id) == c).firstOrNull;
+    if (referrer == null || referrer.id == me.id) throw BackendException('Code not found');
+    final mine = _loyalty[me.id] ?? LoyaltyCard(customerId: me.id);
+    if (mine.referredBy != null || mine.visits > 1) throw BackendException('Referral codes are for new customers');
+    final theirs = _loyalty[referrer.id] ?? LoyaltyCard(customerId: referrer.id);
+    _loyalty[me.id] = mine.copyWith(credit: mine.credit + _settings.referralReward, referredBy: c);
+    _loyalty[referrer.id] = theirs.copyWith(credit: theirs.credit + _settings.referralReward);
+    _emit();
+  }
+
+  @override
+  Stream<List<StockItem>> watchStock() =>
+      _watch(() => _stock.values.toList()..sort((a, b) => a.name.compareTo(b.name)));
+
+  @override
+  Future<void> addStockItem(String name, int quantity, int reorderAt, {String unit = ''}) async {
+    _require(can(_me.role, Permission.cashDrawer) || _me.role == Role.admin);
+    final id = _uuid.v4();
+    _stock[id] = StockItem(id: id, name: name, quantity: quantity, reorderAt: reorderAt, unit: unit);
+    _emit();
+  }
+
+  @override
+  Future<void> adjustStock(String itemId, int delta) async {
+    _require(_me.role == Role.partner || _me.role == Role.admin);
+    final item = _stock[itemId]!;
+    final updated = item.withQuantity(item.quantity + delta);
+    _stock[itemId] = updated;
+    if (updated.isLow && !item.isLow) {
+      _alert(AlertKind.lowStock, '${item.name} is low: ${updated.quantity} ${item.unit} left');
+    }
+    _emit();
+  }
+
+  @override
+  Stream<List<Expense>> watchExpenses(DateTime from, DateTime to) => _watch(
+    () =>
+        _expenses.where((e) => !e.createdAt.isBefore(from) && e.createdAt.isBefore(to)).toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+  );
+
+  @override
+  Stream<Map<String, PayRule>> watchPayRules() => _watch(() => Map.unmodifiable(_payRules));
+
+  @override
+  Future<void> setPayRule(String barberId, PayRule rule) async {
+    _require(_me.role == Role.admin);
+    _payRules[barberId] = rule;
+    _emit();
+  }
+
+  @override
+  Future<void> requestAdvance(int amount, String reason) async {
+    final me = _me;
+    _require(me.role == Role.barber);
+    _addApproval(
+      ApprovalRequest(
+        id: _uuid.v4(),
+        type: ApprovalType.advance,
+        summary: '${me.name}: advance ${formatRs(amount)}',
+        requestedBy: me.name,
+        createdAt: _now(),
+        amount: amount,
+        reason: reason,
+        refId: me.barberId,
+      ),
+    );
+    _emit();
+  }
+
+  @override
+  Stream<Set<String>> watchPaidPayslips(String month) =>
+      _watch(() => _paid.where((k) => k.startsWith('$month/')).map((k) => k.split('/').last).toSet());
+
+  @override
+  Future<void> markPayslipPaid(String month, Payslip slip) async {
+    _require(_me.role == Role.admin);
+    _paid.add('$month/${slip.barberId}');
+    _emit();
+  }
+
+  @override
+  Future<String> draftReviewReply(String review, {required String language}) async {
+    _require(_me.role == Role.admin || _me.role == Role.partner);
+    final negative = RegExp(
+      r'(wait|late|rude|bad|kharab|bura|dirty|expensive|mehnga)',
+      caseSensitive: false,
+    ).hasMatch(review);
+    return negative
+        ? 'Thank you for telling us, and we are sorry about this. It is not the USTARA standard. '
+              'Please message us on WhatsApp so we can make it right on your next visit.'
+        : 'Thank you for visiting USTARA! We are glad you liked it and look forward to seeing you again.';
+  }
+
+  @override
+  Stream<List<ChatHandover>> watchHandovers() => _watch(() => _handovers.values.toList());
+
+  @override
+  Future<void> resolveHandover(String id) async {
+    _require(_me.role == Role.partner || _me.role == Role.admin);
+    _handovers.remove(id);
     _emit();
   }
 

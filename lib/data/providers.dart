@@ -77,3 +77,16 @@ class LocaleController extends Notifier<String> {
 }
 
 final localeProvider = NotifierProvider<LocaleController, String>(LocaleController.new);
+
+// Stage 2
+final stockProvider = StreamProvider((ref) => ref.watch(backendProvider).watchStock());
+final payRulesProvider = StreamProvider((ref) => ref.watch(backendProvider).watchPayRules());
+final handoversProvider = StreamProvider((ref) => ref.watch(backendProvider).watchHandovers());
+
+typedef DayRange = ({DateTime from, DateTime to});
+final expensesProvider = StreamProvider.family(
+  (ref, DayRange r) => ref.watch(backendProvider).watchExpenses(r.from, r.to),
+);
+final paidPayslipsProvider = StreamProvider.family(
+  (ref, String month) => ref.watch(backendProvider).watchPaidPayslips(month),
+);

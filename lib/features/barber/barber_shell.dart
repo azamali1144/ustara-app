@@ -216,6 +216,44 @@ class _Big extends StatelessWidget {
 class BarberMe extends ConsumerWidget {
   const BarberMe({super.key});
 
+  Future<void> _requestAdvance(BuildContext context, WidgetRef ref) async {
+    final l = context.l10n;
+    final amount = TextEditingController();
+    final reason = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(l.requestAdvance),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: amount,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: l.amount),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: reason,
+              decoration: InputDecoration(labelText: l.reason),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.send)),
+        ],
+      ),
+    );
+    if (ok == true && context.mounted) {
+      await runAction(
+        context,
+        () => ref.read(backendProvider).requestAdvance(int.tryParse(amount.text) ?? 0, reason.text.trim()),
+        success: l.requestSent,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
@@ -243,6 +281,12 @@ class BarberMe extends ConsumerWidget {
                   label: Text(barber.onBreak ? l.backToWork : l.onBreak),
                   onPressed: () =>
                       runAction(context, () => ref.read(backendProvider).setBarberBreak(barber.id, !barber.onBreak)),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.request_quote_outlined),
+                  label: Text(l.requestAdvance),
+                  onPressed: () => _requestAdvance(context, ref),
                 ),
               ],
             ),

@@ -1,3 +1,4 @@
+import '../domain/growth.dart';
 import '../domain/models.dart';
 import '../domain/voice_action.dart';
 
@@ -60,6 +61,7 @@ abstract class Backend {
     int discount = 0,
     int tip = 0,
     bool useFreeCut = false,
+    bool useCredit = true,
     String discountReason = '',
   });
   Future<void> voidBill(String billId, String reason);
@@ -84,6 +86,22 @@ abstract class Backend {
 
   /// Owner adds any staff; partner adds barbers. They sign in with that phone.
   Future<void> inviteStaff({required String name, required String phone, required Role role, int chair = 0});
+
+  // Stage 2: growth and running the shop
+  /// Both people get the referral reward (Rs 200 each by default).
+  Future<void> applyReferral(String code);
+  Stream<List<StockItem>> watchStock();
+  Future<void> addStockItem(String name, int quantity, int reorderAt, {String unit = ''});
+  Future<void> adjustStock(String itemId, int delta);
+  Stream<List<Expense>> watchExpenses(DateTime from, DateTime to);
+  Stream<Map<String, PayRule>> watchPayRules();
+  Future<void> setPayRule(String barberId, PayRule rule);
+  Future<void> requestAdvance(int amount, String reason);
+  Stream<Set<String>> watchPaidPayslips(String month);
+  Future<void> markPayslipPaid(String month, Payslip slip);
+  Future<String> draftReviewReply(String review, {required String language});
+  Stream<List<ChatHandover>> watchHandovers();
+  Future<void> resolveHandover(String id);
 
   // Voice
   Future<VoiceAction> interpretVoice({String? audioPath, String? text, required String language});

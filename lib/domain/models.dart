@@ -329,7 +329,14 @@ class Bill {
 }
 
 class LoyaltyCard {
-  const LoyaltyCard({required this.customerId, this.stamps = 0, this.freeCuts = 0, this.visits = 0});
+  const LoyaltyCard({
+    required this.customerId,
+    this.stamps = 0,
+    this.freeCuts = 0,
+    this.visits = 0,
+    this.credit = 0,
+    this.referredBy,
+  });
   final String customerId;
 
   /// Stamps towards the next free cut (0 to 9).
@@ -339,11 +346,28 @@ class LoyaltyCard {
   final int freeCuts;
   final int visits;
 
+  /// Rupees off the next bill (referral rewards).
+  final int credit;
+
+  /// Referral code this customer joined with, if any.
+  final String? referredBy;
+
+  LoyaltyCard copyWith({int? stamps, int? freeCuts, int? visits, int? credit, String? referredBy}) => LoyaltyCard(
+    customerId: customerId,
+    stamps: stamps ?? this.stamps,
+    freeCuts: freeCuts ?? this.freeCuts,
+    visits: visits ?? this.visits,
+    credit: credit ?? this.credit,
+    referredBy: referredBy ?? this.referredBy,
+  );
+
   factory LoyaltyCard.fromMap(String id, Map<String, Object?> m) => LoyaltyCard(
     customerId: id,
     stamps: (m['stamps'] as num?)?.toInt() ?? 0,
     freeCuts: (m['freeCuts'] as num?)?.toInt() ?? 0,
     visits: (m['visits'] as num?)?.toInt() ?? 0,
+    credit: (m['credit'] as num?)?.toInt() ?? 0,
+    referredBy: m['referredBy'] as String?,
   );
 }
 
@@ -461,6 +485,7 @@ class ShopSettings {
     this.stampsForFreeCut = 10,
     this.cancelCutoffHours = 2,
     this.barberEditWindowMinutes = 10,
+    this.referralReward = 200,
   });
 
   final int openHour;
@@ -474,6 +499,7 @@ class ShopSettings {
   final int stampsForFreeCut;
   final int cancelCutoffHours;
   final int barberEditWindowMinutes;
+  final int referralReward;
 
   factory ShopSettings.fromMap(Map<String, Object?> m) {
     int v(String k, int d) => (m[k] as num?)?.toInt() ?? d;
@@ -490,9 +516,54 @@ class ShopSettings {
       stampsForFreeCut: v('stampsForFreeCut', d.stampsForFreeCut),
       cancelCutoffHours: v('cancelCutoffHours', d.cancelCutoffHours),
       barberEditWindowMinutes: v('barberEditWindowMinutes', d.barberEditWindowMinutes),
+      referralReward: v('referralReward', d.referralReward),
     );
   }
 }
 
 String dayKey(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+class Expense {
+  const Expense({
+    required this.id,
+    required this.amount,
+    required this.note,
+    required this.createdAt,
+    this.pending = false,
+  });
+  final String id;
+  final int amount;
+  final String note;
+  final DateTime createdAt;
+  final bool pending;
+
+  factory Expense.fromMap(String id, Map<String, Object?> m, DateTime? Function(Object?) toDate) => Expense(
+    id: id,
+    amount: (m['amount'] as num?)?.toInt() ?? 0,
+    note: (m['note'] as String?) ?? '',
+    createdAt: toDate(m['createdAt']) ?? DateTime.now(),
+    pending: m['status'] == 'pending',
+  );
+}
+
+/// A WhatsApp chat the AI assistant handed over to a person.
+class ChatHandover {
+  const ChatHandover({
+    required this.id,
+    required this.customerName,
+    required this.lastMessage,
+    required this.createdAt,
+  });
+  final String id;
+  final String customerName;
+  final String lastMessage;
+  final DateTime createdAt;
+
+  factory ChatHandover.fromMap(String id, Map<String, Object?> m, DateTime? Function(Object?) toDate) => ChatHandover(
+    id: id,
+    customerName: (m['customerName'] as String?) ?? '',
+    lastMessage: (m['lastMessage'] as String?) ?? '',
+    createdAt: toDate(m['updatedAt']) ?? DateTime.now(),
+  );
+}

@@ -14,7 +14,7 @@ LoyaltyCard addVisit(LoyaltyCard card, {required int stampsForFreeCut, required 
       free += 1;
     }
   }
-  return LoyaltyCard(customerId: card.customerId, stamps: stamps, freeCuts: free, visits: card.visits + 1);
+  return card.copyWith(stamps: stamps, freeCuts: free, visits: card.visits + 1);
 }
 
 /// A free cut covers the most expensive haircut line on the bill.

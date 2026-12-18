@@ -414,4 +414,154 @@ class L10nEn extends L10n {
 
   @override
   String get name => 'Name';
+
+  @override
+  String get tierMember => 'Member';
+
+  @override
+  String get tierRegular => 'Regular';
+
+  @override
+  String get tierGold => 'Gold';
+
+  @override
+  String get tierBrass => 'Brass';
+
+  @override
+  String get yourTier => 'Your level';
+
+  @override
+  String visitsToTier(int n) {
+    return '$n more visits to the next level';
+  }
+
+  @override
+  String get topTier => 'You are at the top level. Thank you!';
+
+  @override
+  String get perkStamp => 'Stamp card: 10th cut free';
+
+  @override
+  String get perkPriority => 'Priority slots when booking';
+
+  @override
+  String get perkTowel => 'Free hot towel every visit';
+
+  @override
+  String get perkBirthday => 'Birthday shave on us';
+
+  @override
+  String get referFriend => 'Invite a friend';
+
+  @override
+  String referHint(String amount) {
+    return 'You both get $amount off. Share your code:';
+  }
+
+  @override
+  String get haveCode => 'Have a friend\'s code?';
+
+  @override
+  String get apply => 'Apply';
+
+  @override
+  String creditReady(String amount) {
+    return '$amount credit on your next visit';
+  }
+
+  @override
+  String get navStock => 'Stock';
+
+  @override
+  String get stockLow => 'Low';
+
+  @override
+  String get addItem => 'Add item';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get reorderAt => 'Reorder at';
+
+  @override
+  String get expensesToday => 'Expenses today';
+
+  @override
+  String get addExpense => 'Add expense';
+
+  @override
+  String get amount => 'Amount (Rs)';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get pending => 'Waiting for owner';
+
+  @override
+  String get whatsappChats => 'WhatsApp chats for you';
+
+  @override
+  String get markHandled => 'Handled';
+
+  @override
+  String get payroll => 'Payroll this month';
+
+  @override
+  String get salary => 'Salary';
+
+  @override
+  String get commission => 'Commission';
+
+  @override
+  String get advances => 'Advances';
+
+  @override
+  String get net => 'To pay';
+
+  @override
+  String get markPaid => 'Mark paid';
+
+  @override
+  String get paid => 'Paid';
+
+  @override
+  String get editPay => 'Pay rule';
+
+  @override
+  String get commissionPercent => 'Commission %';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get reviewHelper => 'Review reply helper';
+
+  @override
+  String get pasteReview => 'Paste a customer review';
+
+  @override
+  String get draftReply => 'Draft a reply';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get requestAdvance => 'Request an advance';
+
+  @override
+  String get openTv => 'Open shop TV screen';
+
+  @override
+  String get tvWait => 'Wait now';
+
+  @override
+  String get tvScan => 'Scan to book or join the queue';
+
+  @override
+  String get credit => 'Credit';
+
+  @override
+  String get copy => 'Copy';
 }
