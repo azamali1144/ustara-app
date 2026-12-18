@@ -67,6 +67,21 @@ Automatic WhatsApp needs the WhatsApp Business **Cloud API** (Meta Business acco
 
 When ready: create templates `booking_confirmed` (name, time), `receipt_thanks` (name, amount, stamps left) and `daily_summary` (text), then set the `WHATSAPP_TOKEN` secret and `WHATSAPP_PHONE_ID` in `functions/.env`, and deploy again.
 
-## 7. iPhone
+## 7. WhatsApp booking assistant (Stage 2)
+
+Needs the Cloud API from step 6.
+
+1. `firebase functions:secrets:set WHATSAPP_VERIFY_TOKEN` (any long random text) and deploy.
+2. In the Meta app, **WhatsApp > Configuration > Webhook**: callback URL `https://asia-south1-<project-id>.cloudfunctions.net/whatsappWebhook`, verify token as above, subscribe to **messages**.
+3. Add `address` and `mapsLink` to the `settings/shop` document so the assistant can share them.
+4. Create the template `rebooking_nudge` (name) for the smart rebooking reminder.
+
+Chats the assistant hands over (complaints, groom packages, anything unsure) appear in **Partner > Stock > WhatsApp chats for you**. Tap *Handled* to give the chat back to the assistant.
+
+## 8. Shop TV
+
+Install the APK on an Android TV box, sign in as the partner, then **Me > Open shop TV screen**. A long press closes it.
+
+## 9. iPhone
 
 The cloud build compiles the iPhone app without signing. To install it on iPhones (TestFlight or the App Store) you need an Apple Developer account (about USD 99 a year). Decide if iPhone goes live at launch; see DECISIONS.md.

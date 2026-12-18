@@ -92,4 +92,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(Directionality.of(tester.element(find.byKey(const Key('demo-customer')))), TextDirection.rtl);
   });
+
+  testWidgets('customer sees level and referral code on Rewards', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('demo-customer')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rewards'));
+    await tester.pumpAndSettle();
+    expect(find.text('Regular'), findsOneWidget);
+    expect(find.byKey(const Key('referral-code')), findsOneWidget);
+  });
+
+  testWidgets('partner lowers stock and owner sees payroll', (tester) async {
+    final backend = await pumpApp(tester);
+    await tester.tap(find.byKey(const Key('demo-partner')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Stock'));
+    await tester.pumpAndSettle();
+    expect(find.text('WhatsApp chats for you'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('stock-minus-blades')));
+    await tester.pumpAndSettle();
+    expect((await backend.watchStock().first).firstWhere((s) => s.id == 'blades').quantity, 17);
+
+    await backend.demoSignIn(Role.admin);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Me'));
+    await tester.pumpAndSettle();
+    expect(find.text('Payroll this month'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('pay-ali')));
+    await tester.pumpAndSettle();
+    expect(await backend.watchPaidPayslips('2027-01').first, contains('ali'));
+  });
 }

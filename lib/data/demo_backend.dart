@@ -204,6 +204,26 @@ class DemoBackend implements Backend {
       amount: 8000,
       reason: 'Family wedding',
     );
+    for (final (id, name, q, r, unit) in [
+      ('blades', 'Blades', 18, 20, 'pcs'),
+      ('foam', 'Shaving foam', 6, 3, 'cans'),
+      ('neck', 'Neck strips', 300, 100, 'pcs'),
+      ('towels', 'Towels', 30, 20, 'pcs'),
+    ]) {
+      _stock[id] = StockItem(id: id, name: name, quantity: q, reorderAt: r, unit: unit);
+    }
+    _payRules['ali'] = const PayRule(monthlySalary: 25000, commissionPercent: 30);
+    _payRules['bilal'] = const PayRule(monthlySalary: 22000, commissionPercent: 30);
+    _payRules['usman'] = const PayRule(monthlySalary: 20000, commissionPercent: 25);
+    _expenses.add(
+      Expense(id: 'e1', amount: 500, note: 'Tea and cleaning', createdAt: now.subtract(const Duration(hours: 3))),
+    );
+    _handovers['h1'] = ChatHandover(
+      id: 'h1',
+      customerName: 'Rizwan',
+      lastMessage: 'Groom package for 12 March, 4 people. Price kya hogi?',
+      createdAt: now.subtract(const Duration(minutes: 20)),
+    );
     _alerts.add(
       ShopAlert(
         id: 'al1',
@@ -792,6 +812,12 @@ class DemoBackend implements Backend {
       return VoiceAction(intent: VoiceIntent.unknown, transcript: action.transcript);
     }
     return action;
+  }
+
+  /// Test hook: sign in as any stored user.
+  void debugSignInAs(String userId) {
+    _session = _users[userId];
+    _emit();
   }
 
   /// Test hook to change limits.

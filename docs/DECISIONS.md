@@ -21,3 +21,12 @@ Other choices made while building:
 - **Free cut** covers the most expensive haircut on the bill (haircut, fade or kids cut); extras are paid.
 - **Friday prayer quiet time** 12:30 to 2:30 pm, plus no messages 10 pm to 10 am.
 - **Server region** asia-south1 (Mumbai), the closest Firebase region to Pakistan.
+
+## Stage 2 defaults
+
+- **Levels**: Regular after 3 visits, Gold after 10, Brass after 25. Perks: priority slots (Regular), free hot towel (Gold), birthday shave (Brass). The perks are shown to customers; staff apply them.
+- **Referral reward** Rs 200 for both people (`referralReward` in `settings/shop`), only for a customer on their first visit, used automatically on the next bill.
+- **Commission** starts at 0% until you set each barber's salary and commission in Owner > Me > Payroll (the demo uses 25 to 30%). Tips go fully to the barber. Approved advances are taken off that month's pay.
+- **Smart rebooking** uses the median gap between the customer's last 6 months of visits.
+- **WhatsApp assistant** books only after the customer confirms a time, and never offers discounts.
+- **Shop TV** shows first names only.

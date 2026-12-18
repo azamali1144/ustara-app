@@ -172,3 +172,85 @@ export async function interpret(input: AiInput, c: AiContext): Promise<VoiceActi
   console.warn("All AI providers failed", errors);
   return { intent: "unknown", transcript: input.text ?? "" };
 }
+
+/** Plain text answer (review replies), with the same provider fallback. */
+export async function generateText(system: string, prompt: string): Promise<string | null> {
+  const order = (process.env.AI_PROVIDERS || "gemini,groq").split(",").map((s) => s.trim());
+  for (const name of order) {
+    try {
+      if (name === "gemini" && process.env.GEMINI_API_KEY) {
+        const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+        const r = await ai.models.generateContent({
+          model: process.env.GEMINI_MODEL || "gemini-flash-latest",
+          contents: prompt,
+          config: { systemInstruction: system },
+        });
+        if (r.text) return r.text.trim();
+      }
+      if (name === "groq" && process.env.GROQ_API_KEY) {
+        const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: process.env.GROQ_LLM_MODEL || "llama-3.3-70b-versatile",
+            messages: [
+              { role: "system", content: system },
+              { role: "user", content: prompt },
+            ],
+          }),
+        });
+        if (r.ok) {
+          const body = (await r.json()) as { choices: { message: { content: string } }[] };
+          const t = body.choices[0]?.message.content;
+          if (t) return t.trim();
+        }
+      }
+    } catch (e) {
+      console.warn(`${name} text failed`, (e as Error).message);
+    }
+  }
+  return null;
+}
+
+export interface AssistantTool {
+  name: string;
+  description: string;
+  parameters: Record<string, unknown>;
+  run: (args: Record<string, unknown>) => Promise<unknown>;
+}
+
+/**
+ * A short tool-using conversation with Gemini for the WhatsApp assistant.
+ * Returns the reply text, or null if the AI is unavailable (the chat is
+ * then handed to a person).
+ */
+export async function runAssistant(system: string, history: { role: "user" | "model"; text: string }[], tools: AssistantTool[]): Promise<string | null> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+  const ai = new GoogleGenAI({ apiKey });
+  const contents: { role: string; parts: Record<string, unknown>[] }[] = history.map((h) => ({ role: h.role, parts: [{ text: h.text }] }));
+  const declarations = tools.map((t) => ({ name: t.name, description: t.description, parameters: t.parameters }));
+  for (let turn = 0; turn < 4; turn++) {
+    const res = await ai.models.generateContent({
+      model: process.env.GEMINI_MODEL || "gemini-flash-latest",
+      contents: contents as never,
+      config: { systemInstruction: system, tools: [{ functionDeclarations: declarations as never }] },
+    });
+    const calls = res.functionCalls ?? [];
+    if (calls.length === 0) return res.text?.trim() || null;
+    contents.push({ role: "model", parts: calls.map((c) => ({ functionCall: c })) });
+    const responses = [];
+    for (const c of calls) {
+      const tool = tools.find((t) => t.name === c.name);
+      let output: unknown;
+      try {
+        output = tool ? await tool.run((c.args ?? {}) as Record<string, unknown>) : { error: "unknown tool" };
+      } catch (e) {
+        output = { error: (e as Error).message };
+      }
+      responses.push({ functionResponse: { name: c.name, response: { output } } });
+    }
+    contents.push({ role: "user", parts: responses });
+  }
+  return null;
+}

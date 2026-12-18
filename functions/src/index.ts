@@ -13,6 +13,7 @@ import { onSchedule } from "firebase-functions/v2/scheduler";
 import { defineSecret, defineString } from "firebase-functions/params";
 
 import { interpret } from "./ai";
+import { creditToUse, referralCode } from "./growth";
 import { alertOwner, messageCustomer, messageOwner } from "./notify";
 import { recordVisit, emptyState, CustomerMessageState } from "./messagePolicy";
 import {
@@ -136,7 +137,18 @@ export const onboard = onCall(async (req) => {
     name = name || invite.get("name") || "";
     await invite.ref.delete();
   }
-  await ref.set({ phone, name, role, barberId, language: existing.get("language") ?? "en", promotionsOptIn: existing.get("promotionsOptIn") ?? true }, { merge: true });
+  await ref.set(
+    {
+      phone,
+      name,
+      role,
+      barberId,
+      language: existing.get("language") ?? "en",
+      promotionsOptIn: existing.get("promotionsOptIn") ?? true,
+      referralCode: existing.get("referralCode") ?? referralCode(name, uid),
+    },
+    { merge: true },
+  );
   await getAuth().setCustomUserClaims(uid, { role, barberId });
   return { role };
 });
@@ -348,11 +360,13 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
     const loyaltyRef = db.doc(`loyalty/${customerId}`);
     const l = await t.get(loyaltyRef);
     card = { stamps: l.get("stamps") ?? 0, freeCuts: l.get("freeCuts") ?? 0, visits: l.get("visits") ?? 0 };
+    const credit: number = l.get("credit") ?? 0;
     const lines = services.map((x) => ({ serviceId: x.id, name: x.nameEn, price: x.price }));
     const redeem = req.data?.useFreeCut === true && card.freeCuts > 0;
     const freeValue = redeem ? freeCutValue(lines) : 0;
     const subtotal = lines.reduce((sum, x) => sum + x.price, 0);
-    const totalDiscount = Math.min(subtotal, discount + freeValue);
+    const creditUsed = req.data?.useCredit === false ? 0 : creditToUse(credit, subtotal, discount + freeValue);
+    const totalDiscount = Math.min(subtotal, discount + freeValue + creditUsed);
     total = subtotal - totalDiscount;
     t.create(billRef, {
       bookingId: bookingRef.id,
@@ -366,6 +380,7 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
       tip,
       method,
       freeCutRedeemed: redeem,
+      creditUsed,
       discountApproval: decision === "needsApproval" ? "pending" : null,
       discountReason: str(req.data?.discountReason, 200),
       createdAt: Timestamp.now(),
@@ -374,7 +389,7 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
     });
     t.update(bookingRef, { status: "done", billId: billRef.id, finishedAt: b.get("finishedAt") ?? Timestamp.now() });
     card = addVisit(card, s.stampsForFreeCut, redeem);
-    t.set(loyaltyRef, { ...card, lastVisitAt: Timestamp.now() }, { merge: true });
+    t.set(loyaltyRef, { ...card, credit: credit - creditUsed, lastVisitAt: Timestamp.now() }, { merge: true });
   });
 
   if (decision === "needsApproval") {
@@ -526,6 +541,10 @@ export const staffRequest = onCall(async (req) => {
   } else if (kind === "leave") {
     if (me.role !== "barber") throw new HttpsError("permission-denied", "Barbers request leave");
     await addApproval("leave", `${me.name}: leave ${str(req.data?.when, 80)}`, me);
+  } else if (kind === "advance") {
+    if (me.role !== "barber") throw new HttpsError("permission-denied", "Barbers request advances");
+    const amount = Math.max(0, int(req.data?.amount));
+    await addApproval("advance", `${me.name}: advance ${formatRs(amount)}`, me, { amount, reason: str(req.data?.note, 200), refId: me.barberId });
   } else if (kind === "expense") {
     if (me.role === "barber") throw new HttpsError("permission-denied", "Partner or owner records expenses");
     const amount = Math.max(0, int(req.data?.amount));
@@ -642,3 +661,5 @@ export const messageJobs = onSchedule({ schedule: "every 15 minutes", timeZone: 
   }
 });
 
+
+export { applyReferral, draftReviewReply, rebookingNudges, stockUpdate, whatsappWebhook } from "./stage2";

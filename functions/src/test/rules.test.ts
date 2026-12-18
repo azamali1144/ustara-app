@@ -1,9 +1,10 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { sanitize } from "../ai";
+import { creditToUse, rebookNudge, referralCode, usualGapDays } from "../growth";
 import {
   addVisit, barberFreeAt, checkDiscount, dailySummaryText, DEFAULT_SETTINGS, expectedCash, fastestBarber,
-  formatRs, freeCutValue, pkDayRange, withinOpeningHours,
+  formatRs, freeCutValue, freeSlots, pkDayRange, withinOpeningHours,
 } from "../rules";
 
 const pk = (h: number, m = 0) => Date.UTC(2027, 0, 12, h - 5, m);
@@ -77,4 +78,26 @@ test("AI output is limited to known values", () => {
   assert.equal(a.amount, null);
   assert.equal(a.method, null);
   assert.equal(a.toBarberName, null);
+});
+
+
+test("growth rules match the app", () => {
+  // Same code as lib/domain/growth.dart for the same name and id.
+  assert.match(referralCode("Hamza", "c1"), /^HAMZ\d{4}$/);
+  const d = (m: number, day: number) => Date.UTC(2027, m - 1, day);
+  const visits = [d(1, 1), d(1, 25), d(2, 18), d(3, 30)];
+  assert.equal(usualGapDays(visits), 24);
+  assert.equal(rebookNudge(visits, d(4, 20)), "none");
+  assert.equal(rebookNudge(visits, d(4, 24)), "reminder");
+  assert.equal(rebookNudge(visits, d(5, 8)), "missYou");
+  assert.equal(creditToUse(200, 1000, 900), 100);
+  assert.equal(creditToUse(200, 1000, 0), 200);
+});
+
+test("free slots for the WhatsApp assistant", () => {
+  const barbers = [{ id: "ali", active: true, onBreak: false }];
+  const busy = [{ barberId: "ali", start: Date.UTC(2027, 0, 12, 5), minutes: 60, status: "booked" }]; // 10 to 11 am PKT
+  const slots = freeSlots(Date.UTC(2027, 0, 12, 7), 30, barbers, busy, DEFAULT_SETTINGS, 0, 30);
+  assert.equal(slots[0], Date.UTC(2027, 0, 12, 6)); // 11 am PKT
+  assert.equal(slots.at(-1), Date.UTC(2027, 0, 12, 16, 30)); // 9:30 pm PKT
 });

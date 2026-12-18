@@ -71,6 +71,18 @@ service cloud.firestore {
     match /stockReports/{id} { allow read: if manager(); }
     match /voiceLog/{id} { allow read: if isAdmin(); }
 
+    // Stage 2
+    match /stock/{id} { allow read: if manager(); }
+    match /payRules/{barberId} { allow read, write: if isAdmin(); }
+    match /payslips/{id} {
+      allow read: if isAdmin() || (isBarber() && resource.data.barberId == request.auth.token.barberId);
+      allow write: if isAdmin();
+    }
+    match /chats/{id} {
+      allow read: if manager();
+      allow update: if manager() && onlyChanges(['needsHuman']);
+    }
+
     // messageState, outbox, staffInvites: server only.
   }
 }

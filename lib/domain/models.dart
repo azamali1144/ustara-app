@@ -31,6 +31,7 @@ class AppUser {
     this.language = 'en',
     this.barberId,
     this.promotionsOptIn = true,
+    this.referralCode,
   });
 
   final String id;
@@ -43,6 +44,9 @@ class AppUser {
   final String? barberId;
   final bool promotionsOptIn;
 
+  /// Stored on first sign-in so it does not change if the name does.
+  final String? referralCode;
+
   AppUser copyWith({String? name, String? language, bool? promotionsOptIn}) => AppUser(
     id: id,
     name: name ?? this.name,
@@ -51,6 +55,7 @@ class AppUser {
     language: language ?? this.language,
     barberId: barberId,
     promotionsOptIn: promotionsOptIn ?? this.promotionsOptIn,
+    referralCode: referralCode,
   );
 
   Map<String, Object?> toMap() => {
@@ -70,6 +75,7 @@ class AppUser {
     language: (m['language'] as String?) ?? 'en',
     barberId: m['barberId'] as String?,
     promotionsOptIn: (m['promotionsOptIn'] as bool?) ?? true,
+    referralCode: m['referralCode'] as String?,
   );
 }
 

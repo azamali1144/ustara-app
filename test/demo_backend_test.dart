@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ustara/data/backend.dart';
 import 'package:ustara/data/demo_backend.dart';
+import 'package:ustara/domain/growth.dart';
 import 'package:ustara/domain/models.dart';
 
 void main() {
@@ -81,5 +82,74 @@ void main() {
     await backend.demoSignIn(Role.barber);
     final a = await backend.interpretVoice(text: '500 rupay ka kharcha', language: 'ur');
     expect(a.intent.name, 'unknown');
+  });
+
+  group('stage 2', () {
+    test('referral gives both people credit, used on the next bill', () async {
+      await backend.demoSignIn(Role.partner);
+      final walkIn = await backend.joinQueue(
+        serviceIds: const ['haircut'],
+        customerName: 'Friend',
+        customerPhone: '+923007777777',
+      );
+      await backend.demoSignIn(Role.customer);
+      final code = referralCode('Hamza', 'c1');
+      // A customer with past visits cannot use a code.
+      expect(() => backend.applyReferral(code), throwsA(isA<BackendException>()));
+
+      // Sign in as the new walk-in customer through the demo session.
+      backend.debugSignInAs(walkIn.customerId);
+      await backend.applyReferral(code);
+      expect((await backend.watchLoyalty(walkIn.customerId).first).credit, 200);
+      expect((await backend.watchLoyalty('c1').first).credit, 200);
+
+      await backend.demoSignIn(Role.partner);
+      final bill = await backend.completeService(
+        bookingId: walkIn.id,
+        serviceIds: const ['haircut'],
+        method: PaymentMethod.cash,
+      );
+      expect(bill.total, 600);
+      expect((await backend.watchLoyalty(walkIn.customerId).first).credit, 0);
+    });
+
+    test('stock going under the reorder level alerts the owner', () async {
+      await backend.demoSignIn(Role.partner);
+      final foam = (await backend.watchStock().first).firstWhere((s) => s.id == 'foam');
+      await backend.adjustStock(foam.id, -3);
+      expect((await backend.watchAlerts().first).first.kind, AlertKind.lowStock);
+    });
+
+    test('approved advances come off the payslip', () async {
+      await backend.demoSignIn(Role.barber);
+      await backend.requestAdvance(3000, 'rent');
+      await backend.demoSignIn(Role.admin);
+      final req = (await backend.watchApprovals().first).firstWhere(
+        (a) => a.type == ApprovalType.advance && a.refId == 'ali',
+      );
+      await backend.decideApproval(req.id, true);
+      final approved = (await backend.watchApprovals().first).where(
+        (a) => a.type == ApprovalType.advance && a.status == ApprovalStatus.approved && a.refId == 'ali',
+      );
+      final bills = await backend.watchBills(DateTime(2027), DateTime(2027, 2)).first;
+      final rule = (await backend.watchPayRules().first)['ali']!;
+      final slip = payslip(
+        barberId: 'ali',
+        monthBills: bills,
+        rule: rule,
+        advances: approved.fold(0, (s, a) => s + a.amount),
+      );
+      expect(slip.advances, 3000);
+      await backend.markPayslipPaid('2027-01', slip);
+      expect(await backend.watchPaidPayslips('2027-01').first, {'ali'});
+    });
+
+    test('partner expenses over the limit need approval', () async {
+      await backend.demoSignIn(Role.partner);
+      await backend.recordExpense(4500, 'New trimmer');
+      final e = await backend.watchExpenses(DateTime(2027), DateTime(2028)).first;
+      expect(e.first.pending, isTrue);
+      expect((await backend.watchApprovals().first).first.type, ApprovalType.purchase);
+    });
   });
 }

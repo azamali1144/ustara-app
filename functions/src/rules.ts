@@ -171,3 +171,22 @@ export function dailySummaryText(input: {
   parts.push(`${input.newCustomers} new customers.`);
   return parts.join(" ");
 }
+
+/** Free slot starts (ms) on the Pakistan day containing dayMs. */
+export function freeSlots(
+  dayMs: number,
+  minutes: number,
+  barbers: { id: string; active: boolean; onBreak: boolean }[],
+  bookings: Interval[],
+  s: Settings,
+  now: number,
+  stepMinutes = 15,
+): number[] {
+  const { start } = pkDayRange(dayMs);
+  const out: number[] = [];
+  for (let t = start + s.openHour * 3600_000; t + minutes * 60_000 <= start + s.closeHour * 3600_000; t += stepMinutes * 60_000) {
+    if (t < now) continue;
+    if (barbers.some((b) => b.active && barberFreeAt(b.id, t, minutes, bookings))) out.push(t);
+  }
+  return out;
+}

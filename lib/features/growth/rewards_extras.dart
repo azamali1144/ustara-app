@@ -102,7 +102,7 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
     final l = context.l10n;
     final me = ref.watch(sessionProvider).value!;
     final reward = (ref.watch(settingsProvider).value ?? const ShopSettings()).referralReward;
-    final code = referralCode(me.name, me.id);
+    final code = me.referralCode ?? referralCode(me.name, me.id);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),

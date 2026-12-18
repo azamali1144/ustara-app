@@ -2,7 +2,9 @@
 
 One Flutter app for Android and iPhone with four modes: **Customer**, **Barber**, **Partner** (manager) and **Owner** (admin). English and Urdu (right-to-left). Firebase backend.
 
-This is **Stage 1 (core app)** of the feature plan:
+This covers **Stage 1 (core app)** and **Stage 2 (growth)** of the feature plan.
+
+### Stage 1
 
 | Role | What works |
 | --- | --- |
@@ -11,6 +13,19 @@ This is **Stage 1 (core app)** of the feature plan:
 | Partner | Floor board (3 chairs, queue, bookings, move barber, no-show), walk-in registration, counter billing (discount up to limit, free cut, cash/JazzCash/Easypaisa/Raast/card), bill delete requests, cash drawer open and close with expected amount |
 | Owner | Today's dashboard, approvals inbox, alerts feed, floor view, add staff by phone |
 | Server | Role checks on every money action, no-spam message rules, receipts, booking reminders, rating requests, 10:30 pm daily summary, Gemini/Groq voice AI |
+
+### Stage 2
+
+| Feature | Where |
+| --- | --- |
+| Referrals: Rs 200 credit for both people, used automatically on the next bill | Customer > Rewards; server `applyReferral` |
+| Levels: Regular (3 visits), Gold (10), Brass (25) with perks | Customer > Rewards |
+| Smart rebooking: one nudge when the customer's usual gap has passed, "we miss you" 2 weeks later, inside the no-spam rules | Server job, 11 am daily |
+| WhatsApp booking assistant: prices, timings, location, books slots, hands over to the partner when unsure | Server `whatsappWebhook`; handovers in Partner > Stock |
+| Payroll: salary + commission % on own bills + tips - approved advances; mark paid | Owner > Me; barbers request advances from Me |
+| Stock and expenses: stock with reorder alerts, expenses by voice or form, purchases above Rs 3,000 need approval | Partner > Stock |
+| Review helper: paste a review, AI drafts a polite reply | Owner > Me |
+| Shop TV screen: chairs, queue, wait time and rotating offers (first names only) | Partner or Owner > Me > Open shop TV screen |
 
 ## Try it now (demo mode)
 

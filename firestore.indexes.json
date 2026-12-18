@@ -8,6 +8,8 @@
       "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "finishedAt", "order": "ASCENDING" }] },
     { "collectionGroup": "bills", "queryScope": "COLLECTION",
       "fields": [{ "fieldPath": "customerId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "bookings", "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "start", "order": "DESCENDING" }] },
     { "collectionGroup": "bills", "queryScope": "COLLECTION",
       "fields": [{ "fieldPath": "barberId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] }
   ],
