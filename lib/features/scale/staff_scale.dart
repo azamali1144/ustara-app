@@ -190,7 +190,12 @@ class _AskShopCardState extends ConsumerState<AskShopCard> {
               children: [
                 const Icon(Icons.auto_awesome, color: UstaraColors.brass),
                 const SizedBox(width: 8),
-                Text(l.askShop, style: Theme.of(context).textTheme.titleLarge?.copyWith(color: UstaraColors.brass)),
+                Expanded(
+                  child: Text(
+                    l.askShop,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(color: UstaraColors.brass),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 10),

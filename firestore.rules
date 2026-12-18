@@ -83,6 +83,27 @@ service cloud.firestore {
       allow update: if manager() && onlyChanges(['needsHuman']);
     }
 
+    // Stage 3
+    match /membershipPlans/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /memberships/{customerId} {
+      allow read: if request.auth.uid == customerId || isStaff();
+    }
+    match /packages/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /packageRequests/{id} {
+      allow read: if manager() || resource.data.customerId == request.auth.uid;
+    }
+    match /footfall/{id} { allow read: if manager(); }
+    match /branches/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
     // messageState, outbox, staffInvites: server only.
   }
 }

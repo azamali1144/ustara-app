@@ -14,6 +14,7 @@ import { defineSecret, defineString } from "firebase-functions/params";
 
 import { interpret } from "./ai";
 import { creditToUse, referralCode } from "./growth";
+import { depositRequired, membershipCover } from "./scale";
 import { alertOwner, messageCustomer, messageOwner } from "./notify";
 import { recordVisit, emptyState, CustomerMessageState } from "./messagePolicy";
 import {
@@ -99,7 +100,13 @@ async function dayBookings(t: Transaction | null, start: number): Promise<Interv
 
 async function activeBarbers() {
   const snap = await db.collection("barbers").where("active", "==", true).get();
-  return snap.docs.map((d) => ({ id: d.id, name: d.get("name") as string, active: true, onBreak: !!d.get("onBreak") }));
+  return snap.docs.map((d) => ({
+    id: d.id,
+    name: d.get("name") as string,
+    active: true,
+    onBreak: !!d.get("onBreak"),
+    branchId: (d.get("branchId") as string | undefined) ?? "main",
+  }));
 }
 
 async function addApproval(type: string, summary: string, by: Caller, extra: Record<string, unknown> = {}) {
@@ -197,6 +204,9 @@ export const createBooking = onCall({ secrets: MSG_SECRETS }, async (req) => {
   const barbers = await activeBarbers();
   const wanted = str(req.data?.barberId, 60) || null;
   const family = str(req.data?.forFamilyMember, 60) || null;
+  // Customers who missed 2 bookings pay a small advance to hold the next one.
+  const noShows: number = (await db.doc(`users/${me.uid}`).get()).get("noShows") ?? 0;
+  const deposit = depositRequired(noShows, s.noShowsForDeposit ?? 2) ? (s.depositAmount ?? 300) : 0;
 
   const ref = db.collection("bookings").doc();
   await db.runTransaction(async (t) => {
@@ -212,6 +222,9 @@ export const createBooking = onCall({ secrets: MSG_SECRETS }, async (req) => {
       start: Timestamp.fromMillis(start),
       minutes,
       barberId,
+      branchId: barbers.find((b) => b.id === barberId)?.branchId ?? "main",
+      deposit,
+      depositPaid: false,
       status: "booked",
       source: "app",
       notes: str(req.data?.notes, 300),
@@ -223,11 +236,11 @@ export const createBooking = onCall({ secrets: MSG_SECRETS }, async (req) => {
   await messageCustomer(me.uid, {
     kind: "bookingConfirmed",
     title: "Booking confirmed",
-    body: `See you ${when} at USTARA.`,
+    body: deposit > 0 ? `See you ${when} at USTARA. Please pay the ${formatRs(deposit)} advance at the counter or by JazzCash to hold it.` : `See you ${when} at USTARA.`,
     whatsapp: { template: "booking_confirmed", params: [me.name, when] },
     data: { bookingId: ref.id },
   });
-  return { id: ref.id };
+  return { id: ref.id, deposit };
 });
 
 export const joinQueue = onCall(async (req) => {
@@ -361,18 +374,36 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
     const l = await t.get(loyaltyRef);
     card = { stamps: l.get("stamps") ?? 0, freeCuts: l.get("freeCuts") ?? 0, visits: l.get("visits") ?? 0 };
     const credit: number = l.get("credit") ?? 0;
+    const memberRef = db.doc(`memberships/${customerId}`);
+    const m = await t.get(memberRef);
     const lines = services.map((x) => ({ serviceId: x.id, name: x.nameEn, price: x.price }));
-    const redeem = req.data?.useFreeCut === true && card.freeCuts > 0;
+    const cover = membershipCover(
+      lines,
+      m.exists
+        ? {
+            status: m.get("status"),
+            cutsLeft: m.get("cutsLeft") ?? 0,
+            validUntil: (m.get("validUntil") as Timestamp | undefined)?.toMillis() ?? null,
+            unlimitedBeard: !!m.get("unlimitedBeard"),
+          }
+        : null,
+      Date.now(),
+    );
+    // A paid deposit was already counted as its own bill, so take it off here.
+    const depositPaid: number = b.get("depositPaid") ? (b.get("deposit") ?? 0) : 0;
+    const redeem = req.data?.useFreeCut === true && card.freeCuts > 0 && cover.cutsUsed === 0;
     const freeValue = redeem ? freeCutValue(lines) : 0;
     const subtotal = lines.reduce((sum, x) => sum + x.price, 0);
-    const creditUsed = req.data?.useCredit === false ? 0 : creditToUse(credit, subtotal, discount + freeValue);
-    const totalDiscount = Math.min(subtotal, discount + freeValue + creditUsed);
+    const before = discount + freeValue + cover.covered + depositPaid;
+    const creditUsed = req.data?.useCredit === false ? 0 : creditToUse(credit, subtotal, before);
+    const totalDiscount = Math.min(subtotal, before + creditUsed);
     total = subtotal - totalDiscount;
     t.create(billRef, {
       bookingId: bookingRef.id,
       customerId,
       customerName,
       barberId: b.get("barberId") ?? me.barberId ?? "",
+      branchId: b.get("branchId") ?? "main",
       lines,
       subtotal,
       discount: totalDiscount,
@@ -381,6 +412,8 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
       method,
       freeCutRedeemed: redeem,
       creditUsed,
+      membershipCovered: cover.covered,
+      depositApplied: depositPaid,
       discountApproval: decision === "needsApproval" ? "pending" : null,
       discountReason: str(req.data?.discountReason, 200),
       createdAt: Timestamp.now(),
@@ -388,6 +421,7 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
       voided: false,
     });
     t.update(bookingRef, { status: "done", billId: billRef.id, finishedAt: b.get("finishedAt") ?? Timestamp.now() });
+    if (cover.cutsUsed > 0) t.update(memberRef, { cutsLeft: FieldValue.increment(-cover.cutsUsed) });
     card = addVisit(card, s.stampsForFreeCut, redeem);
     t.set(loyaltyRef, { ...card, credit: credit - creditUsed, lastVisitAt: Timestamp.now() }, { merge: true });
   });
@@ -603,10 +637,11 @@ export const dailySummary = onSchedule({ schedule: "30 22 * * *", timeZone: "Asi
     voided: !!d.get("voided"),
     hour: new Date((d.get("createdAt") as Timestamp).toMillis() + 5 * 3600_000).getUTCHours(),
     customerId: d.get("customerId"),
+    isService: !!d.get("barberId"),
   }));
   const hours = new Map<number, number>();
   const per = new Map<string, number>();
-  for (const r of rows.filter((x) => !x.voided)) {
+  for (const r of rows.filter((x) => !x.voided && x.isService)) {
     hours.set(r.hour, (hours.get(r.hour) ?? 0) + 1);
     per.set(r.barberName, (per.get(r.barberName) ?? 0) + 1);
   }
@@ -663,3 +698,4 @@ export const messageJobs = onSchedule({ schedule: "every 15 minutes", timeZone: 
 
 
 export { applyReferral, draftReviewReply, rebookingNudges, stockUpdate, whatsappWebhook } from "./stage2";
+export { askShop, markDepositPaid, membership, packageRequest, peopleCount } from "./stage3";

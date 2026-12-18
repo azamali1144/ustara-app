@@ -315,7 +315,7 @@ class CounterScreen extends ConsumerWidget {
               child: ListTile(
                 title: Text(b.customerName, style: TextStyle(decoration: b.voided ? TextDecoration.lineThrough : null)),
                 subtitle: Text(
-                  '${formatTime(context, b.createdAt)} · ${b.method.name}${b.discount > 0 ? ' · -${formatRs(b.discount)}' : ''}',
+                  '${formatTime(context, b.createdAt)} · ${paymentLabel(context, b.method)}${b.discount > 0 ? ' · -${formatRs(b.discount)}' : ''}',
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -452,7 +452,7 @@ class _BillSheetState extends ConsumerState<BillSheet> {
                 for (final m in PaymentMethod.values)
                   ChoiceChip(
                     selected: _method == m,
-                    label: Text(m.name),
+                    label: Text(paymentLabel(context, m)),
                     onSelected: (_) => setState(() => _method = m),
                   ),
               ],

@@ -30,3 +30,12 @@ Other choices made while building:
 - **Smart rebooking** uses the median gap between the customer's last 6 months of visits.
 - **WhatsApp assistant** books only after the customer confirms a time, and never offers discounts.
 - **Shop TV** shows first names only.
+
+## Stage 3 defaults
+
+- **Memberships**: USTARA Monthly Rs 2,500 (2 cuts) and Monthly Plus Rs 4,500 (4 cuts), both with unlimited beard trims, valid one month from activation. The customer asks in the app; the partner activates it after taking payment. Unused cuts do not carry over.
+- **No-show deposit**: Rs 300 after 2 missed bookings (`depositAmount`, `noShowsForDeposit` in `settings/shop`). The deposit is recorded as money in when paid and taken off the final bill.
+- **Group packages**: Groom Rs 6,000 per person, Groom squad Rs 2,000 per person; 10% off suggested for 4 or more people. The partner can change the quote before sending.
+- **Footfall**: 15% of door counts are treated as companions (friends, kids) before comparing with cuts; a gap of 5 or more is flagged.
+- **Ask the shop** answers only from the shop's numbers for the last 30 days and says so when it does not know.
+- **Branches**: barbers, bookings and bills carry a branch; everything uses the main branch until a second one is added.

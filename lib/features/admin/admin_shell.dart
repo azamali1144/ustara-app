@@ -100,7 +100,7 @@ class AdminDashboard extends ConsumerWidget {
                 ListTile(
                   leading: Avatar(barbers[e.key]?.name ?? e.key),
                   title: Text(barbers[e.key]?.name ?? e.key),
-                  trailing: Text('${e.value} ${l.cuts}'),
+                  trailing: Text('${l.cuts}: ${e.value}'),
                 ),
             ],
           ),
@@ -110,7 +110,7 @@ class AdminDashboard extends ConsumerWidget {
           child: Column(
             children: [
               for (final e in summary.byMethod.entries)
-                ListTile(title: Text(e.key.name), trailing: Text(formatRs(e.value))),
+                ListTile(title: Text(paymentLabel(context, e.key)), trailing: Text(formatRs(e.value))),
             ],
           ),
         ),
@@ -315,6 +315,7 @@ class _InviteStaffCardState extends ConsumerState<InviteStaffCard> {
                 ButtonSegment(value: Role.admin, label: Text(l.roleAdmin)),
               ],
               selected: {_role},
+              showSelectedIcon: false,
               onSelectionChanged: (s) => setState(() => _role = s.first),
             ),
             const SizedBox(height: 12),

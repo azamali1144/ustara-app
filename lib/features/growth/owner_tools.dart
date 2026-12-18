@@ -63,9 +63,15 @@ class PayrollCard extends ConsumerWidget {
                           Expanded(
                             child: Text(b.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
                           ),
-                          TextButton(
-                            onPressed: () => _editRule(context, ref, b, rule),
-                            child: Text('${rule.commissionPercent}% · ${l.editPay}'),
+                          Flexible(
+                            child: TextButton(
+                              onPressed: () => _editRule(context, ref, b, rule),
+                              child: Text(
+                                '${rule.commissionPercent}% · ${l.editPay}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                           ),
                         ],
                       ),

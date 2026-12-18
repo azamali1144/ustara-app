@@ -90,7 +90,7 @@ class PackagesCard extends ConsumerWidget {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(p.name),
-                subtitle: Text('${p.description}\n${formatRs(p.pricePerPerson)} / person'),
+                subtitle: Text('${p.description}\n${context.l10n.perPerson(formatRs(p.pricePerPerson))}'),
                 isThreeLine: true,
                 trailing: TextButton(
                   key: Key('quote-${p.id}'),

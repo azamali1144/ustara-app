@@ -53,7 +53,7 @@ firebase deploy               # asks for OWNER_PHONE: your number, e.g. +9230012
 cd functions && GOOGLE_CLOUD_PROJECT=<project-id> node scripts/seed.js
 ```
 
-`seed.js` loads the services, prices and limits from the plan. Change prices later in Firestore (`services` collection) or ask for a Settings screen.
+`seed.js` loads the services, prices, limits, membership plans and groom packages from the plan. Change prices later in Firestore (`services` collection) or ask for a Settings screen.
 
 ## 5. First sign-in
 
@@ -82,6 +82,14 @@ Chats the assistant hands over (complaints, groom packages, anything unsure) app
 
 Install the APK on an Android TV box, sign in as the partner, then **Me > Open shop TV screen**. A long press closes it.
 
-## 9. iPhone
+## 9. Door camera people counter (Stage 3, optional)
+
+1. `firebase functions:secrets:set PEOPLE_COUNTER_KEY` and enter a long random word.
+2. In the camera's (or NVR's) people-counting settings, set the HTTP notification to
+   `https://asia-south1-<project-id>.cloudfunctions.net/peopleCount?key=<that word>&in=1`
+   (add `&branch=<id>` for a second branch). Cameras that can't call a URL need a small relay; ask for one.
+3. Owner > Home then shows "Came in (door camera)" next to the number of cuts and flags a gap of 5 or more.
+
+## 10. iPhone
 
 The cloud build compiles the iPhone app without signing. To install it on iPhones (TestFlight or the App Store) you need an Apple Developer account (about USD 99 a year). Decide if iPhone goes live at launch; see DECISIONS.md.

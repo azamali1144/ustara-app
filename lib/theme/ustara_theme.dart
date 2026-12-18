@@ -31,7 +31,12 @@ ThemeData ustaraTheme({required bool urdu}) {
     surfaceContainerHighest: UstaraColors.charcoalRaised,
     outline: UstaraColors.charcoalLine,
   );
-  final base = ThemeData(colorScheme: scheme, useMaterial3: true, fontFamily: body);
+  final base = ThemeData(
+    colorScheme: scheme,
+    useMaterial3: true,
+    fontFamily: body,
+    fontFamilyFallback: const ['Inter', 'NotoNastaliqUrdu'],
+  );
   final text = base.textTheme.apply(bodyColor: UstaraColors.ivory, displayColor: UstaraColors.ivory);
   return base.copyWith(
     scaffoldBackgroundColor: UstaraColors.charcoal,
@@ -78,8 +83,8 @@ ThemeData ustaraTheme({required bool urdu}) {
       backgroundColor: UstaraColors.charcoalRaised,
       selectedColor: UstaraColors.brass,
       side: const BorderSide(color: UstaraColors.charcoalLine),
-      labelStyle: const TextStyle(color: UstaraColors.ivory),
-      secondaryLabelStyle: const TextStyle(color: UstaraColors.charcoal),
+      labelStyle: TextStyle(fontFamily: body, color: UstaraColors.ivory),
+      secondaryLabelStyle: TextStyle(fontFamily: body, color: UstaraColors.charcoal),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: UstaraColors.charcoalRaised,

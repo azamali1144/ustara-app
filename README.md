@@ -2,7 +2,7 @@
 
 One Flutter app for Android and iPhone with four modes: **Customer**, **Barber**, **Partner** (manager) and **Owner** (admin). English and Urdu (right-to-left). Firebase backend.
 
-This covers **Stage 1 (core app)** and **Stage 2 (growth)** of the feature plan.
+This covers **Stage 1 (core app)**, **Stage 2 (growth)** and **Stage 3 (scale)** of the feature plan.
 
 ### Stage 1
 
@@ -27,9 +27,26 @@ This covers **Stage 1 (core app)** and **Stage 2 (growth)** of the feature plan.
 | Review helper: paste a review, AI drafts a polite reply | Owner > Me |
 | Shop TV screen: chairs, queue, wait time and rotating offers (first names only) | Partner or Owner > Me > Open shop TV screen |
 
+### Stage 3
+
+| Feature | Where |
+| --- | --- |
+| Memberships: Rs 2,500 a month for 2 cuts or Rs 4,500 for 4, unlimited beard trims; covered automatically on the bill | Customer > Rewards (join); Partner > Stock > Shop requests (activate after payment) |
+| No-show deposits: after 2 missed bookings the next booking needs a Rs 300 advance, taken off the bill | Customer > Home; Partner marks it paid in Shop requests |
+| Ask the shop: plain questions about sales, barbers and busy times, answered from the shop's own numbers | Owner > Home |
+| Groom and event packages: request a quote, partner sends a price (10% off for 4 or more people), customer accepts | Customer > Home; Partner > Stock > Shop requests |
+| Footfall check: door camera count vs bills, flags a gap of 5 or more | Owner > Home; server `peopleCount` |
+| Branches: add a branch, switch the dashboard between branches | Owner > Home and Me |
+
+Every screen of every mode is also checked automatically in English and Urdu on a small phone (`test/tour_test.dart`); run it with `SHOTS=1` to save screenshots to `build/tour/`.
+
 ## Try it now (demo mode)
 
-Every push builds an Android APK in GitHub Actions. Open the repository's **Actions** tab, pick the latest **Build** run, and download **ustara-android-apk** under *Artifacts*. Install it on an Android phone (allow "install unknown apps").
+Open this link on an Android phone and install the file (allow "install unknown apps" when asked):
+
+**https://github.com/azamali1144/ustara-app/releases/latest/download/ustara.apk**
+
+Every push to `main` rebuilds it, and a newer build installs as an update over the old one. Builds from other branches are under the **Actions** tab, artifact **ustara-android-apk**.
 
 Without Firebase settings the app runs in **demo mode**: sample barbers, bookings and bills, and you pick which role to try on the first screen. Nothing is sent anywhere.
 

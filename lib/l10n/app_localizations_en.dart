@@ -191,7 +191,8 @@ class L10nEn extends L10n {
   String get rateVisit => 'How was your visit?';
 
   @override
-  String get rateLowPrompt => 'Sorry. Tell us what went wrong; it goes straight to the owner.';
+  String get rateLowPrompt =>
+      'Sorry. Tell us what went wrong; it goes straight to the owner.';
 
   @override
   String get rateHighPrompt => 'Thank you! Would you leave us a Google review?';
@@ -407,7 +408,8 @@ class L10nEn extends L10n {
   String get inviteStaff => 'Add staff member';
 
   @override
-  String get inviteHint => 'They get access when they sign in with this phone number.';
+  String get inviteHint =>
+      'They get access when they sign in with this phone number.';
 
   @override
   String get staffAdded => 'Staff member added';
@@ -582,7 +584,8 @@ class L10nEn extends L10n {
   String get join => 'Join';
 
   @override
-  String get membershipRequested => 'Requested. Pay at the counter to start it.';
+  String get membershipRequested =>
+      'Requested. Pay at the counter to start it.';
 
   @override
   String membershipActive(int n, String date) {
@@ -682,4 +685,24 @@ class L10nEn extends L10n {
 
   @override
   String get address => 'Address';
+
+  @override
+  String get payCash => 'Cash';
+
+  @override
+  String get payJazzCash => 'JazzCash';
+
+  @override
+  String get payEasypaisa => 'Easypaisa';
+
+  @override
+  String get payRaast => 'Raast';
+
+  @override
+  String get payCard => 'Card';
+
+  @override
+  String perPerson(String price) {
+    return '$price / person';
+  }
 }

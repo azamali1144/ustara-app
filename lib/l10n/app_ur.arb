@@ -210,5 +210,11 @@
   "branches": "برانچز",
   "addBranch": "برانچ شامل کریں",
   "allBranches": "آج تمام برانچز",
-  "address": "پتہ"
+  "address": "پتہ",
+  "payCash": "نقد",
+  "payJazzCash": "جاز کیش",
+  "payEasypaisa": "ایزی پیسہ",
+  "payRaast": "راسٹ",
+  "payCard": "کارڈ",
+  "perPerson": "{price} فی کس"
 }

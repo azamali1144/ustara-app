@@ -16,6 +16,8 @@ export interface Settings {
   stampsForFreeCut: number;
   cancelCutoffHours: number;
   barberEditWindowMinutes: number;
+  depositAmount?: number;
+  noShowsForDeposit?: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -29,6 +31,8 @@ export const DEFAULT_SETTINGS: Settings = {
   stampsForFreeCut: 10,
   cancelCutoffHours: 2,
   barberEditWindowMinutes: 10,
+  depositAmount: 300,
+  noShowsForDeposit: 2,
 };
 
 export type DiscountDecision = "allowed" | "needsApproval" | "notAllowed";
@@ -143,7 +147,8 @@ export function formatRs(n: number): string {
 
 /** Plain-words daily summary for the owner (WhatsApp and app). */
 export function dailySummaryText(input: {
-  bills: { method: string; total: number; barberName: string; voided: boolean }[];
+  /** isService false marks deposits and memberships: money in, but not a cut. */
+  bills: { method: string; total: number; barberName: string; voided: boolean; isService?: boolean }[];
   newCustomers: number;
   busiestHour?: number;
   cashMatched: boolean | null;
@@ -155,7 +160,8 @@ export function dailySummaryText(input: {
   const byMethod = new Map<string, number>();
   for (const b of live) byMethod.set(b.method, (byMethod.get(b.method) ?? 0) + b.total);
   const methods = [...byMethod.entries()].map(([m, v]) => `${m} ${formatRs(v).replace("Rs ", "")}`).join(", ");
-  const parts = [`Today: ${live.length} cuts, ${formatRs(total)}${methods ? ` (${methods})` : ""}.`];
+  const cuts = live.filter((b) => b.isService !== false).length;
+  const parts = [`Today: ${cuts} cuts, ${formatRs(total)}${methods ? ` (${methods})` : ""}.`];
   if (input.busiestHour !== undefined) {
     const h = input.busiestHour;
     const fmt = (x: number) => `${((x + 11) % 12) + 1} ${x < 12 ? "am" : "pm"}`;

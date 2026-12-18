@@ -356,5 +356,18 @@
   "branches": "Branches",
   "addBranch": "Add branch",
   "allBranches": "All branches today",
-  "address": "Address"
+  "address": "Address",
+  "payCash": "Cash",
+  "payJazzCash": "JazzCash",
+  "payEasypaisa": "Easypaisa",
+  "payRaast": "Raast",
+  "payCard": "Card",
+  "perPerson": "{price} / person",
+  "@perPerson": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  }
 }

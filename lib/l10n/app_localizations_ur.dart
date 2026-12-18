@@ -191,7 +191,8 @@ class L10nUr extends L10n {
   String get rateVisit => 'آپ کا وزٹ کیسا رہا؟';
 
   @override
-  String get rateLowPrompt => 'معذرت۔ ہمیں بتائیں کیا غلط ہوا؛ یہ سیدھا مالک کو جائے گا۔';
+  String get rateLowPrompt =>
+      'معذرت۔ ہمیں بتائیں کیا غلط ہوا؛ یہ سیدھا مالک کو جائے گا۔';
 
   @override
   String get rateHighPrompt => 'شکریہ! کیا آپ گوگل پر ریویو دیں گے؟';
@@ -407,7 +408,8 @@ class L10nUr extends L10n {
   String get inviteStaff => 'اسٹاف شامل کریں';
 
   @override
-  String get inviteHint => 'وہ اس فون نمبر سے سائن اِن کر کے رسائی حاصل کریں گے۔';
+  String get inviteHint =>
+      'وہ اس فون نمبر سے سائن اِن کر کے رسائی حاصل کریں گے۔';
 
   @override
   String get staffAdded => 'اسٹاف شامل ہو گیا';
@@ -582,7 +584,8 @@ class L10nUr extends L10n {
   String get join => 'شامل ہوں';
 
   @override
-  String get membershipRequested => 'درخواست ہو گئی۔ شروع کرنے کے لیے کاؤنٹر پر ادائیگی کریں۔';
+  String get membershipRequested =>
+      'درخواست ہو گئی۔ شروع کرنے کے لیے کاؤنٹر پر ادائیگی کریں۔';
 
   @override
   String membershipActive(int n, String date) {
@@ -682,4 +685,24 @@ class L10nUr extends L10n {
 
   @override
   String get address => 'پتہ';
+
+  @override
+  String get payCash => 'نقد';
+
+  @override
+  String get payJazzCash => 'جاز کیش';
+
+  @override
+  String get payEasypaisa => 'ایزی پیسہ';
+
+  @override
+  String get payRaast => 'راسٹ';
+
+  @override
+  String get payCard => 'کارڈ';
+
+  @override
+  String perPerson(String price) {
+    return '$price فی کس';
+  }
 }

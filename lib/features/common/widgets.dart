@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/backend.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/ustara_theme.dart';
+import '../../domain/models.dart';
 
 extension L10nX on BuildContext {
   L10n get l10n => L10n.of(this);
@@ -155,7 +156,7 @@ class _RoleShellState extends State<RoleShell> {
     appBar: AppBar(title: Text(widget.title ?? context.l10n.appName)),
     body: IndexedStack(index: _index, children: [for (final t in widget.tabs) t.$3]),
     floatingActionButton: widget.floatingAction,
-    floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+    floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     bottomNavigationBar: NavigationBar(
       selectedIndex: _index,
       onDestinationSelected: (i) => setState(() => _index = i),
@@ -172,6 +173,26 @@ class DemoBanner extends ConsumerWidget {
     width: double.infinity,
     color: UstaraColors.darkBrass,
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-    child: Text(context.l10n.demoMode, style: const TextStyle(fontSize: 12, color: UstaraColors.ivory)),
+    child: Text(
+      context.l10n.demoMode,
+      style: TextStyle(
+        fontSize: 12,
+        color: UstaraColors.ivory,
+        fontFamily: context.lang == 'ur' ? 'NotoNastaliqUrdu' : 'Inter',
+        decoration: TextDecoration.none,
+      ),
+    ),
   );
+}
+
+/// Payment method as shown to people (never the code name).
+String paymentLabel(BuildContext context, PaymentMethod m) {
+  final l = context.l10n;
+  return switch (m) {
+    PaymentMethod.cash => l.payCash,
+    PaymentMethod.jazzCash => l.payJazzCash,
+    PaymentMethod.easypaisa => l.payEasypaisa,
+    PaymentMethod.raast => l.payRaast,
+    PaymentMethod.card => l.payCard,
+  };
 }
