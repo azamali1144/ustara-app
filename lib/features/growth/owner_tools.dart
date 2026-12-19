@@ -104,7 +104,7 @@ class PayrollCard extends ConsumerWidget {
     child: Row(
       children: [
         Expanded(
-          child: Text(label, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+          child: Text(label, style: TextStyle(color: UstaraColors.ivoryMuted)),
         ),
         Text(
           value,
@@ -193,10 +193,10 @@ class _ReviewHelperCardState extends ConsumerState<ReviewHelperCard> {
           children: [
             Text(l.reviewHelper, style: Theme.of(context).textTheme.titleLarge?.copyWith(color: UstaraColors.brass)),
             const SizedBox(height: 4),
-            Text(l.reviewHelperExplain, style: const TextStyle(color: UstaraColors.ivoryMuted, fontSize: 13)),
+            Text(l.reviewHelperExplain, style: TextStyle(color: UstaraColors.ivoryMuted, fontSize: 13)),
             const SizedBox(height: 10),
             Text(l.customerReviews, style: const TextStyle(fontWeight: FontWeight.w700)),
-            if (reviews.isEmpty) Text(l.noReviewsYet, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+            if (reviews.isEmpty) Text(l.noReviewsYet, style: TextStyle(color: UstaraColors.ivoryMuted)),
             for (final r in reviews.take(10))
               ListTile(
                 key: Key('review-${r.id}'),

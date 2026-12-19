@@ -31,7 +31,7 @@ class TeamScreen extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 4),
-        Text(l.teamExplain, style: const TextStyle(color: UstaraColors.ivoryMuted, fontSize: 13)),
+        Text(l.teamExplain, style: TextStyle(color: UstaraColors.ivoryMuted, fontSize: 13)),
         for (final (person, day) in team)
           StaffDayCard(
             person: person,
@@ -80,7 +80,7 @@ class StaffDayCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: UstaraColors.ivoryMuted, fontSize: 12)),
+          Text(label, style: TextStyle(color: UstaraColors.ivoryMuted, fontSize: 12)),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
         ],
       ),
@@ -108,7 +108,7 @@ class StaffDayCard extends ConsumerWidget {
                           Text(person.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                           Text(
                             person.role == Role.partner ? l.rolePartner : l.roleBarber,
-                            style: const TextStyle(color: UstaraColors.ivoryMuted, fontSize: 12),
+                            style: TextStyle(color: UstaraColors.ivoryMuted, fontSize: 12),
                           ),
                         ],
                       ),
@@ -224,8 +224,10 @@ class ActivityTile extends ConsumerWidget {
       dense: true,
       contentPadding: EdgeInsets.zero,
       leading: Icon(_icons[event.kind] ?? Icons.circle_outlined, color: UstaraColors.brass),
-      title: Text(showActor ? '${event.actorName}: $text' : text),
-      subtitle: Text(formatTime(context, event.at), style: const TextStyle(color: UstaraColors.ivoryMuted)),
+      title: Text(
+        '${showActor ? '${event.actorName}: $text' : text}${event.byOwner ? ' (${context.l10n.boByOwner})' : ''}',
+      ),
+      subtitle: Text(formatTime(context, event.at), style: TextStyle(color: UstaraColors.ivoryMuted)),
     );
   }
 }

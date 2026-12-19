@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,6 +9,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart' show Uint8List;
 
+import '../domain/app_config.dart';
 import '../domain/growth.dart';
 import '../domain/insights.dart';
 import '../domain/models.dart';
@@ -42,7 +44,9 @@ class FirebaseBackend implements Backend {
 
   Future<Map<String, Object?>> _call(String name, Map<String, Object?> data) async {
     try {
-      final r = await _fn.httpsCallable(name).call<Object?>(data);
+      // While the owner acts for someone, the server does the work for them.
+      final body = _acting == null ? data : {...data, 'onBehalfOf': _acting!.id};
+      final r = await _fn.httpsCallable(name).call<Object?>(body);
       return (r.data as Map?)?.cast<String, Object?>() ?? const {};
     } on FirebaseFunctionsException catch (e) {
       throw BackendException(e.message ?? e.code);
@@ -53,7 +57,33 @@ class FirebaseBackend implements Backend {
 
   // Session ------------------------------------------------------------------
   @override
-  Stream<AppUser?> watchSession() => _auth.idTokenChanges().asyncExpand((user) {
+  Stream<AppUser?> watchSession() {
+    AppUser? real;
+    StreamSubscription<AppUser?>? a;
+    StreamSubscription<void>? b;
+    late final StreamController<AppUser?> c;
+    AppUser? effective() => real?.role == Role.admin && _acting != null ? _acting : real;
+    c = StreamController<AppUser?>(
+      onListen: () {
+        a = _realSession().listen((u) {
+          real = u;
+          if (u?.role != Role.admin) _acting = null;
+          c.add(effective());
+        }, onError: c.addError);
+        b = _actingChanges.stream.listen((_) => c.add(effective()));
+      },
+      onCancel: () async {
+        await a?.cancel();
+        await b?.cancel();
+      },
+    );
+    return c.stream;
+  }
+
+  AppUser? _acting;
+  final _actingChanges = StreamController<void>.broadcast();
+
+  Stream<AppUser?> _realSession() => _auth.idTokenChanges().asyncExpand((user) {
     if (user == null) return Stream.value(null);
     return _db.doc('users/${user.uid}').snapshots().map((s) {
       final data = s.data();
@@ -114,7 +144,7 @@ class FirebaseBackend implements Backend {
 
   @override
   Future<void> updateProfile({String? name, String? language, bool? promotionsOptIn}) async {
-    final uid = _auth.currentUser!.uid;
+    final uid = _acting?.id ?? _auth.currentUser!.uid;
     await _db.doc('users/$uid').set({
       'name': ?name,
       'language': ?language,
@@ -575,7 +605,7 @@ class FirebaseBackend implements Backend {
 
   @override
   Future<void> setPhoto(List<int>? bytes) async {
-    final uid = _auth.currentUser!.uid;
+    final uid = _acting?.id ?? _auth.currentUser!.uid;
     final me = await _db.doc('users/$uid').get();
     final barberId = me.data()?['barberId'] as String?;
     String? url;
@@ -588,6 +618,45 @@ class FirebaseBackend implements Backend {
     }
     await _db.doc('users/$uid').update({'photoUrl': url});
     if (barberId != null) await _db.doc('barbers/$barberId').update({'photoUrl': url});
+  }
+
+  // Backoffice ---------------------------------------------------------------
+  @override
+  Stream<AppConfig> watchConfig() =>
+      _db.doc('config/app').snapshots().map((d) => AppConfig.fromMap(d.data())).handleError((_) {});
+
+  @override
+  Future<void> saveConfig(AppConfig config) => _db.doc('config/app').set(config.toMap());
+
+  @override
+  Future<String> uploadLogo(List<int> bytes) async {
+    final ref = FirebaseStorage.instance.ref('branding/logo_${DateTime.now().millisecondsSinceEpoch}.png');
+    await ref.putData(Uint8List.fromList(bytes), SettableMetadata(contentType: 'image/png'));
+    return ref.getDownloadURL();
+  }
+
+  @override
+  Stream<List<AppUser>> watchStaff() => _db
+      .collection('users')
+      .where('role', whereIn: ['barber', 'partner'])
+      .snapshots()
+      .map(
+        (q) => q.docs.map((d) => AppUser.fromMap(d.id, d.data())).toList()..sort((a, b) => a.name.compareTo(b.name)),
+      );
+
+  @override
+  Future<AppUser?> userById(String id) async {
+    final d = await _db.doc('users/$id').get();
+    return d.exists ? AppUser.fromMap(d.id, d.data()!) : null;
+  }
+
+  @override
+  AppUser? get actingAs => _acting;
+
+  @override
+  Future<void> actAs(AppUser? user) async {
+    _acting = user;
+    _actingChanges.add(null);
   }
 
   // Insights ----------------------------------------------------------------

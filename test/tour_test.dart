@@ -59,6 +59,50 @@ void main() {
   }
 
   for (final lang in ['en', 'ur']) {
+    testWidgets('tour backoffice ($lang)', (tester) async {
+      final size = shots ? const Size(390, 1500) : const Size(360, 740);
+      tester.view.physicalSize = size * 2;
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      final backend = DemoBackend(clock: () => now);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            backendProvider.overrideWithValue(backend),
+            clockProvider.overrideWithValue(() => now),
+            voiceIoProvider.overrideWithValue(FakeVoiceIO()),
+          ],
+          child: const RepaintBoundary(key: boundary, child: UstaraApp()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      if (lang == 'ur') {
+        await tester.tap(find.text('اردو'));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.byKey(const Key('demo-admin')));
+      await tester.pumpAndSettle();
+      if (lang == 'ur') await backend.updateProfile(language: 'ur');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(NavigationDestination).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('open-backoffice')));
+      await tester.pumpAndSettle();
+      await snap(tester, '${lang}_bo_0');
+      for (final page in ['bo-act', 'bo-features', 'bo-voice', 'bo-brand', 'bo-texts']) {
+        await tester.ensureVisible(find.byKey(Key(page)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(Key(page)));
+        await tester.pumpAndSettle();
+        await snap(tester, '${lang}_$page');
+        await scrollToEnd(tester);
+        tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+        await tester.pumpAndSettle();
+      }
+    });
+  }
+
+  for (final lang in ['en', 'ur']) {
     for (final role in ['customer', 'barber', 'partner', 'admin']) {
       testWidgets('tour $role ($lang)', (tester) async {
         final size = shots ? const Size(390, 1500) : const Size(360, 740);

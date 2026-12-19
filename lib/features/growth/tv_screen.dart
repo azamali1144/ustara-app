@@ -79,7 +79,7 @@ class _TvScreenState extends ConsumerState<TvScreen> {
                       style: Theme.of(context).textTheme.displayMedium
                           ?.copyWith(fontFamily: 'Cinzel', color: UstaraColors.brass),
                     ),
-                    Text(l.tagline, style: const TextStyle(fontSize: 22, color: UstaraColors.ivoryMuted)),
+                    Text(l.tagline, style: TextStyle(fontSize: 22, color: UstaraColors.ivoryMuted)),
                     const SizedBox(height: 32),
                     Expanded(
                       child: Row(
@@ -96,7 +96,7 @@ class _TvScreenState extends ConsumerState<TvScreen> {
                                       children: [
                                         Text(
                                           l.chair(b.chair),
-                                          style: const TextStyle(fontSize: 22, color: UstaraColors.brass),
+                                          style: TextStyle(fontSize: 22, color: UstaraColors.brass),
                                         ),
                                         Text(b.name, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700)),
                                         const SizedBox(height: 8),
@@ -108,7 +108,7 @@ class _TvScreenState extends ConsumerState<TvScreen> {
                                                         .map((x) => _first(x.customerName))
                                                         .firstOrNull ??
                                                     l.free,
-                                          style: const TextStyle(fontSize: 24, color: UstaraColors.ivoryMuted),
+                                          style: TextStyle(fontSize: 24, color: UstaraColors.ivoryMuted),
                                         ),
                                       ],
                                     ),
@@ -125,7 +125,7 @@ class _TvScreenState extends ConsumerState<TvScreen> {
                       child: Text(
                         _slides[_slide],
                         key: ValueKey(_slide),
-                        style: const TextStyle(fontSize: 30, color: UstaraColors.ivory),
+                        style: TextStyle(fontSize: 30, color: UstaraColors.ivory),
                       ),
                     ),
                   ],
@@ -140,20 +140,20 @@ class _TvScreenState extends ConsumerState<TvScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(l.tvWait, style: const TextStyle(fontSize: 24, color: UstaraColors.ivoryMuted)),
+                        Text(l.tvWait, style: TextStyle(fontSize: 24, color: UstaraColors.ivoryMuted)),
                         Text(
                           l.minutes(wait),
-                          style: const TextStyle(fontSize: 64, fontWeight: FontWeight.w800, color: UstaraColors.brass),
+                          style: TextStyle(fontSize: 64, fontWeight: FontWeight.w800, color: UstaraColors.brass),
                         ),
                         const Divider(height: 32),
-                        Text(l.navQueue, style: const TextStyle(fontSize: 24, color: UstaraColors.ivoryMuted)),
+                        Text(l.navQueue, style: TextStyle(fontSize: 24, color: UstaraColors.ivoryMuted)),
                         for (final (i, q) in queue.take(8).indexed)
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 6),
                             child: Text('${i + 1}.  ${_first(q.customerName)}', style: const TextStyle(fontSize: 30)),
                           ),
                         const Spacer(),
-                        Text(l.tvScan, style: const TextStyle(fontSize: 20, color: UstaraColors.ivoryMuted)),
+                        Text(l.tvScan, style: TextStyle(fontSize: 20, color: UstaraColors.ivoryMuted)),
                       ],
                     ),
                   ),

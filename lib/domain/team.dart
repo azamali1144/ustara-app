@@ -49,6 +49,7 @@ class ActivityEvent {
     this.note = '',
     this.minutes,
     this.waitedMinutes,
+    this.byOwner = false,
   });
 
   final String id;
@@ -75,6 +76,9 @@ class ActivityEvent {
   final int? minutes;
   final int? waitedMinutes;
 
+  /// Done by the owner on this person's behalf (Backoffice > Act as).
+  final bool byOwner;
+
   /// Whose work this was: the barber served, else the person who acted.
   String get workerKey => forBarberId ?? barberId ?? actorId;
 
@@ -95,6 +99,7 @@ class ActivityEvent {
     note: (m['note'] as String?) ?? '',
     minutes: (m['minutes'] as num?)?.toInt(),
     waitedMinutes: (m['waitedMinutes'] as num?)?.toInt(),
+    byOwner: m['byOwner'] != null,
   );
 }
 

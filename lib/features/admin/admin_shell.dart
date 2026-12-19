@@ -9,6 +9,7 @@ import '../../domain/voice_action.dart';
 import '../../domain/phone.dart';
 import '../../theme/ustara_theme.dart';
 import '../common/voice.dart';
+import 'backoffice.dart';
 import 'insights_screen.dart';
 import '../common/widgets.dart';
 import '../customer/customer_shell.dart' show ProfileScreen;
@@ -27,11 +28,13 @@ class AdminShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final config = ref.watch(appConfigProvider);
     final pending = (ref.watch(approvalsProvider).value ?? const [])
         .where((a) => a.status == ApprovalStatus.pending)
         .length;
     return RoleShell(
-      floatingAction: const VoiceFab(),
+      floatingAction: config.on('admin.voice') ? const VoiceFab() : null,
+      hiddenScreens: config.hiddenScreens(Role.admin),
       screens: roleScreens[Role.admin]!,
       tabs: [
         (Icons.insights, l.navHome, const AdminDashboard()),
@@ -208,10 +211,10 @@ class ApprovalCard extends ConsumerWidget {
             children: [
               Text(request.summary, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               if (request.reason.isNotEmpty)
-                Text('${l.reason}: ${request.reason}', style: const TextStyle(color: UstaraColors.ivoryMuted)),
+                Text('${l.reason}: ${request.reason}', style: TextStyle(color: UstaraColors.ivoryMuted)),
               Text(
                 formatTime(context, request.createdAt),
-                style: const TextStyle(color: UstaraColors.ivoryMuted, fontSize: 12),
+                style: TextStyle(color: UstaraColors.ivoryMuted, fontSize: 12),
               ),
               const SizedBox(height: 10),
               Row(
@@ -294,6 +297,8 @@ class AdminMe extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(16),
     children: [
+      const BackofficeCard(),
+      const SizedBox(height: 12),
       const PayrollCard(),
       const SizedBox(height: 12),
       const PaymentAccountsCard(),
@@ -344,7 +349,7 @@ class _InviteStaffCardState extends ConsumerState<InviteStaffCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l.inviteStaff, style: Theme.of(context).textTheme.titleLarge?.copyWith(color: UstaraColors.brass)),
-            Text(l.inviteHint, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+            Text(l.inviteHint, style: TextStyle(color: UstaraColors.ivoryMuted)),
             const SizedBox(height: 12),
             TextField(
               controller: _name,

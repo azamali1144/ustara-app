@@ -1334,4 +1334,124 @@ class L10nUr extends L10n {
 
   @override
   String get iEmpty => 'اس عرصے میں ابھی کوئی سیل نہیں۔';
+
+  @override
+  String get brandSubtitle => 'باربر کمپنی';
+
+  @override
+  String get boByOwner => 'مالک نے کیا';
+
+  @override
+  String boActingAs(String name, String role) {
+    return '$name ($role) کی جگہ کام';
+  }
+
+  @override
+  String get boBackToOwner => 'مالک پر واپس';
+
+  @override
+  String get boRoleCustomer => 'گاہک';
+
+  @override
+  String get boRoleBarber => 'باربر';
+
+  @override
+  String get boRolePartner => 'پارٹنر';
+
+  @override
+  String get boRoleOwner => 'مالک';
+
+  @override
+  String get boTitle => 'بیک آفس';
+
+  @override
+  String get boSubtitle => 'کسی کی جگہ کام، فیچرز آن یا آف، آواز کے جملے، برانڈ، تھیم اور الفاظ';
+
+  @override
+  String get boActAs => 'کسی کی جگہ کام کریں';
+
+  @override
+  String get boActAsHelp =>
+      'ایپ بالکل ویسے کھولیں جیسے وہ دیکھتے ہیں اور ان کی جگہ کوئی بھی کام کریں۔ ان کے نام محفوظ ہو گا اور لکھا جائے گا کہ مالک نے کیا۔';
+
+  @override
+  String get boSearchCustomer => 'نام یا فون سے گاہک تلاش کریں';
+
+  @override
+  String get boFeatures => 'فیچرز آن یا آف';
+
+  @override
+  String get boFeaturesHelp => 'جس فیچر کی ضرورت نہیں اسے بند کریں۔ وہ ان کی سکرین سے ہٹ جائے گا۔';
+
+  @override
+  String get boVoice => '\"آپ یہ کہہ سکتے ہیں\" جملے';
+
+  @override
+  String get boVoiceHelp => 'مائیک کے نیچے دکھنے والے جملے انگلش اور اردو میں شامل کریں۔ ہٹانے کے لیے × دبائیں۔';
+
+  @override
+  String get boAddPhrase => 'جملہ شامل کریں';
+
+  @override
+  String get boOnlyMine => 'صرف میرے جملے دکھائیں';
+
+  @override
+  String get boBrand => 'برانڈ';
+
+  @override
+  String get boChangeLogo => 'لوگو بدلیں';
+
+  @override
+  String get boRemoveLogo => 'لوگو ہٹائیں';
+
+  @override
+  String get boBrandName => 'برانڈ کا نام';
+
+  @override
+  String get boTagline => 'ٹیگ لائن';
+
+  @override
+  String get boUnderName => 'نام کے نیچے کی لائن';
+
+  @override
+  String get boTheme => 'تھیم کے رنگ';
+
+  @override
+  String get themeBrass => 'کوئلہ اور پیتل';
+
+  @override
+  String get themeRoyal => 'نیلا اور سنہرا';
+
+  @override
+  String get themeEmerald => 'زمرد';
+
+  @override
+  String get themeCrimson => 'سرخ مٹی';
+
+  @override
+  String get themeIvory => 'ہلکا کریم';
+
+  @override
+  String get boTexts => 'عنوانات اور الفاظ';
+
+  @override
+  String get boTextsHelp => 'کوئی بھی عنوان یا تفصیل انگلش اور اردو میں بدلیں۔ خالی چھوڑیں تو اصل الفاظ رہیں گے۔';
+
+  @override
+  String get boSearchTexts => 'سب الفاظ میں تلاش کریں';
+
+  @override
+  String get boEnglish => 'انگلش';
+
+  @override
+  String get boUrdu => 'اردو';
+
+  @override
+  String get boReset => 'اصل پر واپس';
+
+  @override
+  String get boBraces => 'گھنگریالے بریکٹ والے الفاظ ویسے ہی رہنے دیں، ایپ انہیں خود بھرتی ہے۔';
+
+  @override
+  String get boMain => 'اہم عنوانات';
 }

@@ -21,18 +21,28 @@ class UstaraApp extends ConsumerWidget {
     final user = session.value;
     final String lang = user?.language ?? ref.watch(localeProvider);
     final isDemo = ref.watch(backendProvider).isDemo;
+    final config = ref.watch(appConfigProvider);
+    // The owner's theme from Backoffice; every colour in the app reads it.
+    UstaraColors.palette = paletteById(config.theme);
+    final texts = config.texts[lang] ?? const <String, String>{};
     return MaterialApp(
-      title: 'USTARA Barber Co.',
+      key: ValueKey('theme-${config.theme}'),
+      title: texts['appName'] ?? 'USTARA Barber Co.',
       debugShowCheckedModeBanner: false,
       theme: ustaraTheme(urdu: lang == 'ur'),
       locale: Locale(lang),
       supportedLocales: L10n.supportedLocales,
       localizationsDelegates: L10n.localizationsDelegates,
-      builder: (context, child) => Column(
-        children: [
-          if (isDemo && user != null) const SafeArea(bottom: false, child: DemoBanner()),
-          Expanded(child: child!),
-        ],
+      builder: (context, child) => TextOverrides(
+        texts: texts,
+        child: Column(
+          children: [
+            const ActingBanner(),
+            if (isDemo && user != null && ref.read(backendProvider).actingAs == null)
+              const SafeArea(bottom: false, child: DemoBanner()),
+            Expanded(child: child!),
+          ],
+        ),
       ),
       home: session.isLoading && user == null
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))

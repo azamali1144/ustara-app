@@ -42,13 +42,13 @@ class TierCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.workspace_premium, color: UstaraColors.brass, size: 32),
+                Icon(Icons.workspace_premium, color: UstaraColors.brass, size: 32),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l.yourTier, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+                      Text(l.yourTier, style: TextStyle(color: UstaraColors.ivoryMuted)),
                       Text(
                         tierName(l, tier),
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(color: UstaraColors.brass),
@@ -68,10 +68,7 @@ class TierCard extends ConsumerWidget {
                 ],
               ),
             const SizedBox(height: 8),
-            Text(
-              next == null ? l.topTier : l.visitsToTier(next),
-              style: const TextStyle(color: UstaraColors.ivoryMuted),
-            ),
+            Text(next == null ? l.topTier : l.visitsToTier(next), style: TextStyle(color: UstaraColors.ivoryMuted)),
           ],
         ),
       ),
@@ -99,6 +96,7 @@ class _ReferralCardState extends ConsumerState<ReferralCard> {
 
   @override
   Widget build(BuildContext context) {
+    if (!ref.watch(appConfigProvider).on('customer.referrals')) return const SizedBox.shrink();
     final l = context.l10n;
     final me = ref.watch(sessionProvider).value!;
     final reward = (ref.watch(settingsProvider).value ?? const ShopSettings()).referralReward;

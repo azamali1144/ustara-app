@@ -9,6 +9,7 @@ import 'package:record/record.dart';
 
 import '../../data/backend.dart';
 import '../../data/providers.dart';
+import '../../domain/app_config.dart';
 import '../../domain/billing.dart';
 import '../../domain/models.dart';
 import '../../domain/scheduling.dart';
@@ -105,7 +106,15 @@ const Map<Role, Map<String, List<String>>> voiceExamples = {
   },
 };
 
-List<String> examplesFor(Role role, String lang) => voiceExamples[role]?[lang] ?? voiceExamples[role]!['en']!;
+/// The owner's own phrases from Backoffice first, then the built-in ones
+/// (unless the owner chose to show only theirs).
+List<String> examplesFor(Role role, String lang, [AppConfig? config]) {
+  final builtIn = voiceExamples[role]?[lang] ?? voiceExamples[role]!['en']!;
+  if (config == null) return builtIn;
+  final own = config.phrases(role, lang);
+  if (config.hideDefaultPhrases.contains(role.name) && own.isNotEmpty) return own;
+  return [...own, ...builtIn.where((e) => !own.contains(e))];
+}
 
 /// The big brass microphone shown on every screen of every role.
 class VoiceFab extends StatelessWidget {
@@ -340,7 +349,7 @@ class _VoiceSheetState extends ConsumerState<VoiceSheet> {
     final urdu = _lang == 'ur';
     final canSpeak = _sttAvailable == true;
     final canRecord = !canSpeak && !backend.isDemo && !kIsWeb;
-    final examples = me == null ? const <String>[] : examplesFor(me.role, _lang);
+    final examples = me == null ? const <String>[] : examplesFor(me.role, _lang, ref.watch(appConfigProvider));
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.viewInsetsOf(context).bottom + 20),
       child: SingleChildScrollView(
@@ -385,7 +394,7 @@ class _VoiceSheetState extends ConsumerState<VoiceSheet> {
               ],
               const SizedBox(height: 16),
             ] else if (_sttAvailable == false) ...[
-              Text(l.vNoSpeech, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+              Text(l.vNoSpeech, style: TextStyle(color: UstaraColors.ivoryMuted)),
               const SizedBox(height: 10),
             ],
             TextField(
@@ -404,7 +413,7 @@ class _VoiceSheetState extends ConsumerState<VoiceSheet> {
               onSubmitted: (t) => _interpret(text: t),
             ),
             const SizedBox(height: 10),
-            Text(l.vYouCanSay, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+            Text(l.vYouCanSay, style: TextStyle(color: UstaraColors.ivoryMuted)),
             const SizedBox(height: 6),
             Wrap(
               spacing: 8,
@@ -675,9 +684,9 @@ class VoiceExecutor {
         await backend.updateProfile(language: to);
         return l.vLanguageDone;
       case VoiceIntent.help:
-        return '${l.vYouCanSay}\n${examplesFor(_me.role, lang).map((e) => '• $e').join('\n')}';
+        return '${l.vYouCanSay}\n${examplesFor(_me.role, lang, ref.read(appConfigProvider)).map((e) => '• $e').join('\n')}';
       default:
-        return '${l.notUnderstood}\n${l.vYouCanSay}\n${examplesFor(_me.role, lang).take(3).map((e) => '• $e').join('\n')}';
+        return '${l.notUnderstood}\n${l.vYouCanSay}\n${examplesFor(_me.role, lang, ref.read(appConfigProvider)).take(3).map((e) => '• $e').join('\n')}';
     }
   }
 

@@ -1,3 +1,4 @@
+import '../domain/app_config.dart';
 import '../domain/growth.dart';
 import '../domain/insights.dart';
 import '../domain/models.dart';
@@ -161,6 +162,23 @@ abstract class Backend {
 
   /// Profile picture: [bytes] is a small JPEG. Null removes it.
   Future<void> setPhoto(List<int>? bytes);
+
+  // Backoffice: the owner's app settings (switches, phrases, brand, theme,
+  // texts). Everyone reads them; only the owner saves.
+  Stream<AppConfig> watchConfig();
+  Future<void> saveConfig(AppConfig config);
+
+  /// Stores a logo picture and returns its address.
+  Future<String> uploadLogo(List<int> bytes);
+
+  /// Barbers and partners with their logins, for "Act as".
+  Stream<List<AppUser>> watchStaff();
+  Future<AppUser?> userById(String id);
+
+  /// The owner works as [user]: the app shows their screens and every action
+  /// is saved for them, marked as done by the owner. Null goes back.
+  AppUser? get actingAs;
+  Future<void> actAs(AppUser? user);
 
   // Owner insights: every customer with when they registered, and bookings
   // over a period (no-shows, cancellations, walk-ins, waits).

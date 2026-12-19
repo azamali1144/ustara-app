@@ -12,6 +12,8 @@ export interface Actor {
   role: string;
   name: string;
   barberId: string | null;
+  /** Set when the owner did this for the actor (Backoffice > Act as). */
+  byOwner?: string;
 }
 
 export const ACTIVITY_KINDS = [
@@ -35,11 +37,15 @@ export async function logActivity(actor: Actor, kind: string, extra: Record<stri
         actorName: actor.name,
         actorRole: actor.role,
         barberId: actor.barberId ?? null,
+        ...(actor.byOwner ? { byOwner: actor.byOwner } : {}),
         ...clean,
       }),
     );
   }
-  if (actor.role === "barber" || actor.role === "partner") {
+  // The owner acting for someone does not make them "seen at the shop",
+  // unless the owner marks them in or out on purpose.
+  const countsForAttendance = !actor.byOwner || kind === "checkIn" || kind === "checkOut";
+  if ((actor.role === "barber" || actor.role === "partner") && countsForAttendance) {
     const { key } = pkDayRange(now.toMillis());
     const ref = db.doc(`attendance/${key}_${actor.uid}`);
     const base = { uid: actor.uid, name: actor.name, role: actor.role, barberId: actor.barberId ?? null, day: key };

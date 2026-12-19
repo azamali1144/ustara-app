@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:uuid/uuid.dart';
 
+import '../domain/app_config.dart';
 import '../domain/billing.dart';
 import '../domain/growth.dart';
 import '../domain/insights.dart';
@@ -497,7 +498,11 @@ class DemoBackend implements Backend {
     return DateTime(t.year, t.month, t.day, t.hour).add(Duration(minutes: m));
   }
 
-  AppUser get _me => _session ?? (throw BackendException('Please sign in'));
+  AppUser get _me => _acting ?? _session ?? (throw BackendException('Please sign in'));
+
+  /// Set while the owner works as someone else.
+  AppUser? _acting;
+  AppConfig _config = const AppConfig();
 
   void _require(bool ok) {
     if (!ok) throw BackendException('Your role cannot do this');
@@ -519,8 +524,9 @@ class DemoBackend implements Backend {
     int? waitedMinutes,
     DateTime? at,
   }) {
-    final who = actor ?? _session;
+    final who = actor ?? _acting ?? _session;
     if (who == null || who.role == Role.customer) return;
+    final byOwner = actor == null && _acting != null;
     final when = at ?? _now();
     _activity.add(
       ActivityEvent(
@@ -540,9 +546,14 @@ class DemoBackend implements Backend {
         note: note,
         minutes: minutes,
         waitedMinutes: waitedMinutes,
+        byOwner: byOwner,
       ),
     );
-    _seenAt(who, when, checkIn: kind == ActivityKind.checkIn, checkOut: kind == ActivityKind.checkOut);
+    // The owner acting for someone does not make them "seen at the shop",
+    // unless the owner marks them in or out on purpose.
+    if (!byOwner || kind == ActivityKind.checkIn || kind == ActivityKind.checkOut) {
+      _seenAt(who, when, checkIn: kind == ActivityKind.checkIn, checkOut: kind == ActivityKind.checkOut);
+    }
   }
 
   void _seenAt(AppUser who, DateTime when, {bool checkIn = false, bool checkOut = false}) {
@@ -565,7 +576,7 @@ class DemoBackend implements Backend {
 
   // Session ------------------------------------------------------------------
   @override
-  Stream<AppUser?> watchSession() => _watch(() => _session);
+  Stream<AppUser?> watchSession() => _watch(() => _acting ?? _session);
 
   @override
   Future<void> requestOtp(String phone) async {}
@@ -582,6 +593,7 @@ class DemoBackend implements Backend {
 
   @override
   Future<void> signOut() async {
+    _acting = null;
     _session = null;
     _emit();
   }
@@ -590,7 +602,11 @@ class DemoBackend implements Backend {
   Future<void> updateProfile({String? name, String? language, bool? promotionsOptIn}) async {
     final u = _me.copyWith(name: name, language: language, promotionsOptIn: promotionsOptIn);
     _users[u.id] = u;
-    _session = u;
+    if (_acting != null) {
+      _acting = u;
+    } else {
+      _session = u;
+    }
     _emit();
   }
 
@@ -1383,7 +1399,7 @@ class DemoBackend implements Backend {
         }
         _log(kind == 'breakStart' ? ActivityKind.breakStart : ActivityKind.breakEnd);
       case 'seen':
-        _seenAt(me, _now());
+        if (_acting == null) _seenAt(me, _now());
       default:
         throw BackendException('Unknown');
     }
@@ -1415,7 +1431,11 @@ class DemoBackend implements Backend {
     final me = _me;
     final url = bytes == null ? null : 'data:image/jpeg;base64,${base64Encode(bytes)}';
     _users[me.id] = me.copyWith(photoUrl: url, clearPhoto: url == null);
-    _session = _users[me.id];
+    if (_acting != null) {
+      _acting = _users[me.id];
+    } else {
+      _session = _users[me.id];
+    }
     if (me.barberId != null) {
       final i = _barbers.indexWhere((b) => b.id == me.barberId);
       if (i >= 0) _barbers[i] = _barbers[i].copyWith(photoUrl: url, clearPhoto: url == null);
@@ -1464,6 +1484,47 @@ class DemoBackend implements Backend {
   Stream<List<Booking>> watchBookingsBetween(DateTime from, DateTime to) {
     _require(can(_me.role, Permission.manageAllBookings));
     return _watch(() => _bookings.values.where((b) => !b.start.isBefore(from) && b.start.isBefore(to)).toList());
+  }
+
+  // Backoffice ---------------------------------------------------------------
+  @override
+  Stream<AppConfig> watchConfig() => _watch(() => _config);
+
+  @override
+  Future<void> saveConfig(AppConfig config) async {
+    _require(_session?.role == Role.admin);
+    _config = config;
+    _emit();
+  }
+
+  @override
+  Future<String> uploadLogo(List<int> bytes) async {
+    _require(_session?.role == Role.admin);
+    return 'data:image/png;base64,${base64Encode(bytes)}';
+  }
+
+  @override
+  Stream<List<AppUser>> watchStaff() {
+    _require(_session?.role == Role.admin);
+    return _watch(
+      () =>
+          _users.values.where((u) => u.role == Role.barber || u.role == Role.partner).toList()
+            ..sort((a, b) => a.name.compareTo(b.name)),
+    );
+  }
+
+  @override
+  Future<AppUser?> userById(String id) async => _users[id];
+
+  @override
+  AppUser? get actingAs => _acting;
+
+  @override
+  Future<void> actAs(AppUser? user) async {
+    _require(_session?.role == Role.admin);
+    if (user != null) _require(user.role != Role.admin);
+    _acting = user == null ? null : (_users[user.id] ?? user);
+    _emit();
   }
 
   /// Test hook: sign in as any stored user.

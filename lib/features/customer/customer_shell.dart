@@ -22,8 +22,10 @@ class CustomerShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final config = ref.watch(appConfigProvider);
     return RoleShell(
-      floatingAction: const VoiceFab(),
+      floatingAction: config.on('customer.voice') ? const VoiceFab() : null,
+      hiddenScreens: config.hiddenScreens(Role.customer),
       screens: roleScreens[Role.customer]!,
       tabs: [
         (Icons.home_outlined, l.navHome, const CustomerHome()),
@@ -143,7 +145,7 @@ class BookAgainCard extends ConsumerWidget {
             const SizedBox(height: 6),
             Text(l.bookAgainHint(names, barber?.name ?? l.anyBarber)),
             if (slot != null)
-              Text(l.nextFreeSlot(formatTime(context, slot)), style: const TextStyle(color: UstaraColors.ivoryMuted)),
+              Text(l.nextFreeSlot(formatTime(context, slot)), style: TextStyle(color: UstaraColors.ivoryMuted)),
             const SizedBox(height: 12),
             FilledButton.icon(
               key: const Key('book-again'),
@@ -179,7 +181,7 @@ class UpcomingTile extends ConsumerWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Card(
         child: ListTile(
-          leading: const Icon(Icons.event_available, color: UstaraColors.brass),
+          leading: Icon(Icons.event_available, color: UstaraColors.brass),
           title: Text('${DateFormat.MMMEd(context.lang).format(b.start)} · ${formatTime(context, b.start)}'),
           subtitle: Text(
             [
@@ -316,9 +318,7 @@ class StampCard extends ConsumerWidget {
                               size: 20,
                               color: i < card.stamps ? UstaraColors.charcoal : UstaraColors.brass,
                             )
-                          : (i < card.stamps
-                                ? const Icon(Icons.content_cut, size: 18, color: UstaraColors.charcoal)
-                                : null),
+                          : (i < card.stamps ? Icon(Icons.content_cut, size: 18, color: UstaraColors.charcoal) : null),
                     ),
                 ],
               ),
@@ -449,7 +449,7 @@ class ProfileScreen extends ConsumerWidget {
                   Text(
                     displayPkPhone(me.phone),
                     textDirection: TextDirection.ltr,
-                    style: const TextStyle(color: UstaraColors.ivoryMuted),
+                    style: TextStyle(color: UstaraColors.ivoryMuted),
                   ),
                 ],
               ),

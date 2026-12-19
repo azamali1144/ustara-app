@@ -967,5 +967,54 @@
   },
   "iNewToday": "New customers",
   "liveFloor": "Live floor: chairs and queue",
-  "iEmpty": "No sales in this period yet."
+  "iEmpty": "No sales in this period yet.",
+  "brandSubtitle": "BARBER CO.",
+  "boByOwner": "by owner",
+  "boActingAs": "Working as {name} ({role})",
+  "@boActingAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "boBackToOwner": "Back to owner",
+  "boRoleCustomer": "Customer",
+  "boRoleBarber": "Barber",
+  "boRolePartner": "Partner",
+  "boRoleOwner": "Owner",
+  "boTitle": "Backoffice",
+  "boSubtitle": "Act for anyone, turn features on or off, voice phrases, brand, theme and texts",
+  "boActAs": "Act as someone",
+  "boActAsHelp": "Open the app exactly as they see it and do anything for them. It is saved for them and marked as done by you.",
+  "boSearchCustomer": "Search customer by name or phone",
+  "boFeatures": "Features on or off",
+  "boFeaturesHelp": "Turn off what a mode does not need. It disappears from their screens.",
+  "boVoice": "\"You can say\" phrases",
+  "boVoiceHelp": "Add phrases people see under the mic, in English and Urdu. Tap × to remove one.",
+  "boAddPhrase": "Add a phrase",
+  "boOnlyMine": "Show only my phrases",
+  "boBrand": "Brand",
+  "boChangeLogo": "Change logo",
+  "boRemoveLogo": "Remove logo",
+  "boBrandName": "Brand name",
+  "boTagline": "Tagline",
+  "boUnderName": "Line under the name",
+  "boTheme": "Theme colours",
+  "themeBrass": "Charcoal and brass",
+  "themeRoyal": "Navy and gold",
+  "themeEmerald": "Emerald",
+  "themeCrimson": "Clay red",
+  "themeIvory": "Light ivory",
+  "boTexts": "Headings and texts",
+  "boTextsHelp": "Change any heading or description in English and Urdu. Leave a box empty to keep the built-in text.",
+  "boSearchTexts": "Search all texts",
+  "boEnglish": "English",
+  "boUrdu": "Urdu",
+  "boReset": "Reset",
+  "boBraces": "Keep words in curly brackets as they are: the app fills them in.",
+  "boMain": "Main headings"
 }

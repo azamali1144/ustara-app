@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../domain/app_config.dart';
 import '../domain/insights.dart';
 import '../domain/models.dart';
 import '../domain/team.dart';
@@ -224,3 +225,10 @@ final customersProvider = StreamProvider<List<CustomerRecord>>((ref) => ref.watc
 final bookingsBetweenProvider = StreamProvider.family<List<Booking>, DayRange>(
   (ref, r) => ref.watch(backendProvider).watchBookingsBetween(r.from, r.to),
 );
+
+// Backoffice
+final configProvider = StreamProvider<AppConfig>((ref) => ref.watch(backendProvider).watchConfig());
+
+/// The owner's settings, or the defaults while loading.
+final appConfigProvider = Provider<AppConfig>((ref) => ref.watch(configProvider).value ?? const AppConfig());
+final staffProvider = StreamProvider<List<AppUser>>((ref) => ref.watch(backendProvider).watchStaff());

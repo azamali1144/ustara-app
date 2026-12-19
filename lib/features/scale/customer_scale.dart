@@ -15,6 +15,7 @@ class MembershipCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(appConfigProvider).on('customer.memberships')) return const SizedBox.shrink();
     final l = context.l10n;
     final plans = ref.watch(membershipPlansProvider).value ?? const <MembershipPlan>[];
     final mine = ref.watch(membershipProvider(customerId)).value;
@@ -48,7 +49,7 @@ class MembershipCard extends ConsumerWidget {
                             Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                             Text(
                               '${l.perMonth(formatRs(p.price))} · ${l.planCuts(p.cutsPerMonth)}',
-                              style: const TextStyle(color: UstaraColors.ivoryMuted, fontSize: 13),
+                              style: TextStyle(color: UstaraColors.ivoryMuted, fontSize: 13),
                             ),
                           ],
                         ),
@@ -75,6 +76,7 @@ class PackagesCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(appConfigProvider).on('customer.packages')) return const SizedBox.shrink();
     final l = context.l10n;
     final packages = ref.watch(packagesProvider).value ?? const <ServicePackage>[];
     final requests = ref.watch(packageRequestsProvider).value ?? const <PackageRequest>[];
@@ -121,7 +123,7 @@ class PackagesCard extends ConsumerWidget {
                 ),
                 PackageRequestStatus.declined => Text(
                   l.statusDeclined,
-                  style: const TextStyle(color: UstaraColors.ivoryMuted),
+                  style: TextStyle(color: UstaraColors.ivoryMuted),
                 ),
                 PackageRequestStatus.quoted => Row(
                   children: [

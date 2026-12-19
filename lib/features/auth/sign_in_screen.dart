@@ -41,11 +41,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           padding: const EdgeInsets.all(24),
           children: [
             const SizedBox(height: 32),
-            const _Badge(),
+            const Center(child: BrandLogo(size: 96, fallback: _Badge())),
             const SizedBox(height: 16),
             Text(l.appName, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineLarge),
             Text(
-              'BARBER CO.',
+              l.brandSubtitle,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(letterSpacing: 4),
             ),
@@ -53,7 +53,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             Text(
               l.tagline,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: UstaraColors.ivoryMuted),
+              style: TextStyle(color: UstaraColors.ivoryMuted),
             ),
             const SizedBox(height: 32),
             Text(l.chooseLanguage, textAlign: TextAlign.center),
@@ -73,7 +73,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               Text(
                 l.demoMode,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: UstaraColors.brass),
+                style: TextStyle(color: UstaraColors.brass),
               ),
               const SizedBox(height: 16),
               Text(l.tryAs, textAlign: TextAlign.center),
@@ -149,7 +149,7 @@ class _Badge extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: UstaraColors.brass, width: 2),
       ),
-      child: const Icon(Icons.content_cut, color: UstaraColors.brass, size: 44),
+      child: Icon(Icons.content_cut, color: UstaraColors.brass, size: 44),
     ),
   );
 }

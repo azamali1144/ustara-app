@@ -53,11 +53,24 @@ interface Caller {
   role: Role;
   barberId: string | null;
   name: string;
+  /** The owner's uid when the owner is acting for this person. */
+  byOwner?: string;
 }
 
 async function caller(req: CallableRequest, allowed?: Role[]): Promise<Caller> {
   if (!req.auth) throw new HttpsError("unauthenticated", "Please sign in");
   const role = ((req.auth.token.role as Role | undefined) ?? "customer") as Role;
+  // Backoffice "Act as": the owner may do anything a barber, partner or
+  // customer can, saved for that person and marked as done by the owner.
+  const onBehalfOf = str(req.data?.onBehalfOf, 128);
+  if (onBehalfOf && role === "admin") {
+    const target = await db.doc(`users/${onBehalfOf}`).get();
+    if (!target.exists) throw new HttpsError("not-found", "No such person");
+    const targetRole = (target.get("role") ?? "customer") as Role;
+    if (targetRole === "admin") throw new HttpsError("invalid-argument", "Already the owner");
+    if (allowed && !allowed.includes(targetRole)) throw new HttpsError("permission-denied", "Their role cannot do this");
+    return { uid: onBehalfOf, role: targetRole, barberId: target.get("barberId") ?? null, name: target.get("name") ?? "", byOwner: req.auth.uid };
+  }
   if (allowed && !allowed.includes(role)) throw new HttpsError("permission-denied", "Your role cannot do this");
   const user = await db.doc(`users/${req.auth.uid}`).get();
   return { uid: req.auth.uid, role, barberId: (req.auth.token.barberId as string | undefined) ?? null, name: user.get("name") ?? "" };

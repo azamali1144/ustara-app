@@ -19,9 +19,11 @@ class BarberShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final config = ref.watch(appConfigProvider);
     return PresencePinger(
       child: RoleShell(
-        floatingAction: const VoiceFab(),
+        floatingAction: config.on('barber.voice') ? const VoiceFab() : null,
+        hiddenScreens: config.hiddenScreens(Role.barber),
         screens: roleScreens[Role.barber]!,
         tabs: [
           (Icons.today, l.navToday, const BarberToday()),
@@ -95,16 +97,16 @@ class _ClientCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (big) Text(l.nextClient, style: const TextStyle(color: UstaraColors.brass)),
+                      if (big) Text(l.nextClient, style: TextStyle(color: UstaraColors.brass)),
                       Text(
                         b.customerName,
                         style: TextStyle(fontSize: big ? 24 : 18, fontWeight: FontWeight.w700),
                       ),
                       Text(
                         '$names · ${formatTime(context, b.start)}',
-                        style: const TextStyle(color: UstaraColors.ivoryMuted),
+                        style: TextStyle(color: UstaraColors.ivoryMuted),
                       ),
-                      if (b.notes.isNotEmpty) Text(b.notes, style: const TextStyle(color: UstaraColors.brass)),
+                      if (b.notes.isNotEmpty) Text(b.notes, style: TextStyle(color: UstaraColors.brass)),
                     ],
                   ),
                 ),
@@ -210,7 +212,7 @@ class _Big extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(label, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+      Text(label, style: TextStyle(color: UstaraColors.ivoryMuted)),
       FittedBox(
         child: Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
       ),
@@ -289,12 +291,14 @@ class BarberMe extends ConsumerWidget {
                   onPressed: () =>
                       runAction(context, () => ref.read(backendProvider).setBarberBreak(barber.id, !barber.onBreak)),
                 ),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.request_quote_outlined),
-                  label: Text(l.requestAdvance),
-                  onPressed: () => _requestAdvance(context, ref),
-                ),
+                if (ref.watch(appConfigProvider).on('barber.advance')) ...[
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.request_quote_outlined),
+                    label: Text(l.requestAdvance),
+                    onPressed: () => _requestAdvance(context, ref),
+                  ),
+                ],
               ],
             ),
           ),

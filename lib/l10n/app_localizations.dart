@@ -2446,6 +2446,240 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No sales in this period yet.'**
   String get iEmpty;
+
+  /// No description provided for @brandSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'BARBER CO.'**
+  String get brandSubtitle;
+
+  /// No description provided for @boByOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'by owner'**
+  String get boByOwner;
+
+  /// No description provided for @boActingAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Working as {name} ({role})'**
+  String boActingAs(String name, String role);
+
+  /// No description provided for @boBackToOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to owner'**
+  String get boBackToOwner;
+
+  /// No description provided for @boRoleCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get boRoleCustomer;
+
+  /// No description provided for @boRoleBarber.
+  ///
+  /// In en, this message translates to:
+  /// **'Barber'**
+  String get boRoleBarber;
+
+  /// No description provided for @boRolePartner.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner'**
+  String get boRolePartner;
+
+  /// No description provided for @boRoleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get boRoleOwner;
+
+  /// No description provided for @boTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backoffice'**
+  String get boTitle;
+
+  /// No description provided for @boSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Act for anyone, turn features on or off, voice phrases, brand, theme and texts'**
+  String get boSubtitle;
+
+  /// No description provided for @boActAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Act as someone'**
+  String get boActAs;
+
+  /// No description provided for @boActAsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app exactly as they see it and do anything for them. It is saved for them and marked as done by you.'**
+  String get boActAsHelp;
+
+  /// No description provided for @boSearchCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Search customer by name or phone'**
+  String get boSearchCustomer;
+
+  /// No description provided for @boFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Features on or off'**
+  String get boFeatures;
+
+  /// No description provided for @boFeaturesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off what a mode does not need. It disappears from their screens.'**
+  String get boFeaturesHelp;
+
+  /// No description provided for @boVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'\"You can say\" phrases'**
+  String get boVoice;
+
+  /// No description provided for @boVoiceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add phrases people see under the mic, in English and Urdu. Tap × to remove one.'**
+  String get boVoiceHelp;
+
+  /// No description provided for @boAddPhrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a phrase'**
+  String get boAddPhrase;
+
+  /// No description provided for @boOnlyMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Show only my phrases'**
+  String get boOnlyMine;
+
+  /// No description provided for @boBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get boBrand;
+
+  /// No description provided for @boChangeLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Change logo'**
+  String get boChangeLogo;
+
+  /// No description provided for @boRemoveLogo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove logo'**
+  String get boRemoveLogo;
+
+  /// No description provided for @boBrandName.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand name'**
+  String get boBrandName;
+
+  /// No description provided for @boTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Tagline'**
+  String get boTagline;
+
+  /// No description provided for @boUnderName.
+  ///
+  /// In en, this message translates to:
+  /// **'Line under the name'**
+  String get boUnderName;
+
+  /// No description provided for @boTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme colours'**
+  String get boTheme;
+
+  /// No description provided for @themeBrass.
+  ///
+  /// In en, this message translates to:
+  /// **'Charcoal and brass'**
+  String get themeBrass;
+
+  /// No description provided for @themeRoyal.
+  ///
+  /// In en, this message translates to:
+  /// **'Navy and gold'**
+  String get themeRoyal;
+
+  /// No description provided for @themeEmerald.
+  ///
+  /// In en, this message translates to:
+  /// **'Emerald'**
+  String get themeEmerald;
+
+  /// No description provided for @themeCrimson.
+  ///
+  /// In en, this message translates to:
+  /// **'Clay red'**
+  String get themeCrimson;
+
+  /// No description provided for @themeIvory.
+  ///
+  /// In en, this message translates to:
+  /// **'Light ivory'**
+  String get themeIvory;
+
+  /// No description provided for @boTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Headings and texts'**
+  String get boTexts;
+
+  /// No description provided for @boTextsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Change any heading or description in English and Urdu. Leave a box empty to keep the built-in text.'**
+  String get boTextsHelp;
+
+  /// No description provided for @boSearchTexts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all texts'**
+  String get boSearchTexts;
+
+  /// No description provided for @boEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get boEnglish;
+
+  /// No description provided for @boUrdu.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu'**
+  String get boUrdu;
+
+  /// No description provided for @boReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get boReset;
+
+  /// No description provided for @boBraces.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep words in curly brackets as they are: the app fills them in.'**
+  String get boBraces;
+
+  /// No description provided for @boMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Main headings'**
+  String get boMain;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

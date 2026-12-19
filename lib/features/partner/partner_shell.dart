@@ -24,9 +24,11 @@ class PartnerShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
+    final config = ref.watch(appConfigProvider);
     return PresencePinger(
       child: RoleShell(
-        floatingAction: const VoiceFab(),
+        floatingAction: config.on('partner.voice') ? const VoiceFab() : null,
+        hiddenScreens: config.hiddenScreens(Role.partner),
         screens: roleScreens[Role.partner]!,
         tabs: [
           (Icons.grid_view, l.navFloor, const FloorBoard()),
@@ -149,7 +151,7 @@ class _ChairTile extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               barber.onBreak ? l.onBreak : (busy ? '${booking!.customerName}\n${l.busyLeft(left)}' : l.free),
-              style: const TextStyle(color: UstaraColors.ivoryMuted, fontSize: 13),
+              style: TextStyle(color: UstaraColors.ivoryMuted, fontSize: 13),
             ),
           ],
         ),
@@ -190,7 +192,7 @@ class _BookingRow extends StatelessWidget {
           leading: SizedBox(
             width: 56,
             child: Center(
-              child: Text(leading, style: const TextStyle(color: UstaraColors.brass)),
+              child: Text(leading, style: TextStyle(color: UstaraColors.brass)),
             ),
           ),
           title: Text(b.customerName),
@@ -507,13 +509,14 @@ class _BillSheetState extends ConsumerState<BillSheet> {
                             subtitle: Text(l.freeCutsReady(card!.freeCuts)),
                           )
                         : ListTile(
-                            leading: const Icon(Icons.card_giftcard, color: UstaraColors.ivoryMuted),
+                            leading: Icon(Icons.card_giftcard, color: UstaraColors.ivoryMuted),
                             title: Text(l.freeCutNotYet),
                             subtitle: Text(l.stampsToFreeCut(card?.stamps ?? 0, settings.stampsForFreeCut, stampsLeft)),
                           ),
                   ),
                   const SizedBox(height: 12),
-                  if (can(me.role, Permission.giveDiscount)) ...[
+                  if (can(me.role, Permission.giveDiscount) &&
+                      (me.role != Role.partner || ref.watch(appConfigProvider).on('partner.discounts'))) ...[
                     TextField(
                       controller: _discount,
                       keyboardType: TextInputType.number,
@@ -637,7 +640,7 @@ class PaymentDetailsCard extends StatelessWidget {
       color: UstaraColors.charcoal,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: UstaraColors.brass),
+        side: BorderSide(color: UstaraColors.brass),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -649,19 +652,19 @@ class PaymentDetailsCard extends StatelessWidget {
             if (accounts.isEmpty)
               Text(l.noAccountSet, style: const TextStyle(color: UstaraColors.warn))
             else ...[
-              if (title.isNotEmpty) Text(title, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+              if (title.isNotEmpty) Text(title, style: TextStyle(color: UstaraColors.ivoryMuted)),
               for (final (label, value) in accounts)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(label, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+                        child: Text(label, style: TextStyle(color: UstaraColors.ivoryMuted)),
                       ),
                       SelectableText(
                         value,
                         textDirection: TextDirection.ltr,
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: UstaraColors.brass),
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: UstaraColors.brass),
                       ),
                     ],
                   ),

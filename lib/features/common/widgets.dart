@@ -7,11 +7,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/backend.dart';
 import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
+import '../../l10n/l10n_overrides.dart';
 import '../../theme/ustara_theme.dart';
 import '../../domain/models.dart';
 
 extension L10nX on BuildContext {
-  L10n get l10n => L10n.of(this);
+  /// The app's words, with the owner's own wording from Backoffice where set.
+  L10n get l10n {
+    final base = L10n.of(this);
+    final o = dependOnInheritedWidgetOfExactType<TextOverrides>()?.texts;
+    return o == null || o.isEmpty ? base : L10nWithOverrides(base, o);
+  }
+
   String get lang => Localizations.localeOf(this).languageCode;
 }
 
@@ -31,6 +38,89 @@ String formatTimeIn(String lang, DateTime t) {
       ? 'شام'
       : 'رات';
   return '$h:${t.minute.toString().padLeft(2, '0')} $part';
+}
+
+/// Carries the owner's own texts (Backoffice > Texts) for the current language.
+class TextOverrides extends InheritedWidget {
+  const TextOverrides({super.key, required this.texts, required super.child});
+  final Map<String, String> texts;
+
+  @override
+  bool updateShouldNotify(TextOverrides old) => old.texts != texts;
+}
+
+/// The owner's logo from Backoffice, or [fallback] when none is set.
+class BrandLogo extends ConsumerWidget {
+  const BrandLogo({super.key, this.size = 96, this.fallback});
+  final double size;
+  final Widget? fallback;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final image = Avatar.imageFor(ref.watch(appConfigProvider).logoUrl);
+    if (image == null) return fallback ?? const SizedBox.shrink();
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size / 5),
+      child: Image(
+        image: image,
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        errorBuilder: (_, _, _) => fallback ?? const SizedBox.shrink(),
+      ),
+    );
+  }
+}
+
+/// "You are working as Bilal": shown while the owner acts for someone.
+class ActingBanner extends ConsumerWidget {
+  const ActingBanner({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final backend = ref.watch(backendProvider);
+    ref.watch(sessionProvider);
+    final who = backend.actingAs;
+    if (who == null) return const SizedBox.shrink();
+    final l = context.l10n;
+    return Material(
+      color: UstaraColors.danger,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: Row(
+            children: [
+              const Icon(Icons.supervisor_account, color: Colors.white, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l.boActingAs(who.name, roleLabel(context, who.role)),
+                  style: const TextStyle(color: Colors.white, fontSize: 13, decoration: TextDecoration.none),
+                ),
+              ),
+              TextButton(
+                key: const Key('stop-acting'),
+                style: TextButton.styleFrom(foregroundColor: Colors.white),
+                onPressed: () => backend.actAs(null),
+                child: Text(l.boBackToOwner),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+String roleLabel(BuildContext context, Role role) {
+  final l = context.l10n;
+  return switch (role) {
+    Role.customer => l.boRoleCustomer,
+    Role.barber => l.boRoleBarber,
+    Role.partner => l.boRolePartner,
+    Role.admin => l.boRoleOwner,
+  };
 }
 
 /// Shows loading and error states for an [AsyncValue] with one line.
@@ -87,7 +177,7 @@ class StatTile extends StatelessWidget {
             children: [
               if (icon != null) ...[Icon(icon, size: 16, color: UstaraColors.ivoryMuted), const SizedBox(width: 6)],
               Flexible(
-                child: Text(label, style: const TextStyle(color: UstaraColors.ivoryMuted, fontSize: 13)),
+                child: Text(label, style: TextStyle(color: UstaraColors.ivoryMuted, fontSize: 13)),
               ),
             ],
           ),
@@ -124,7 +214,7 @@ class EmptyNote extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 24),
     child: Center(
-      child: Text(text, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+      child: Text(text, style: TextStyle(color: UstaraColors.ivoryMuted)),
     ),
   );
 }
@@ -178,8 +268,18 @@ class Avatar extends StatelessWidget {
 /// Bottom-tab scaffold shared by every role. [screens] names each tab so
 /// the voice agent knows what is on screen and can open another tab.
 class RoleShell extends ConsumerStatefulWidget {
-  const RoleShell({super.key, required this.tabs, this.floatingAction, this.title, this.screens = const []});
+  const RoleShell({
+    super.key,
+    required this.tabs,
+    this.floatingAction,
+    this.title,
+    this.screens = const [],
+    this.hiddenScreens = const {},
+  });
   final List<(IconData, String, Widget)> tabs;
+
+  /// Tabs the owner turned off in Backoffice.
+  final Set<String> hiddenScreens;
   final Widget? floatingAction;
   final String? title;
   final List<String> screens;
@@ -214,17 +314,39 @@ class _RoleShellState extends ConsumerState<RoleShell> {
   Widget build(BuildContext context) {
     ref.listen(navRequestProvider, (_, req) {
       final i = req == null ? -1 : widget.screens.indexOf(req.screen);
-      if (i >= 0) _select(i);
+      if (i >= 0 && !widget.hiddenScreens.contains(req!.screen)) _select(i);
     });
+    final hidden = <int>{
+      for (var i = 0; i < widget.screens.length; i++)
+        if (widget.hiddenScreens.contains(widget.screens[i])) i,
+    };
+    final visible = [
+      for (var i = 0; i < widget.tabs.length; i++)
+        if (!hidden.contains(i)) i,
+    ];
+    if (!visible.contains(_index) && visible.isNotEmpty) {
+      _index = visible.first;
+      _report();
+    }
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title ?? context.l10n.appName)),
+      appBar: AppBar(
+        title: Row(
+          children: [
+            const BrandLogo(size: 30),
+            if (ref.watch(appConfigProvider).logoUrl != null) const SizedBox(width: 10),
+            Flexible(child: Text(widget.title ?? context.l10n.appName, overflow: TextOverflow.ellipsis)),
+          ],
+        ),
+      ),
       body: IndexedStack(index: _index, children: [for (final t in widget.tabs) t.$3]),
       floatingActionButton: widget.floatingAction,
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _select,
-        destinations: [for (final t in widget.tabs) NavigationDestination(icon: Icon(t.$1), label: t.$2)],
+        selectedIndex: visible.indexOf(_index).clamp(0, visible.length - 1),
+        onDestinationSelected: (i) => _select(visible[i]),
+        destinations: [
+          for (final i in visible) NavigationDestination(icon: Icon(widget.tabs[i].$1), label: widget.tabs[i].$2),
+        ],
       ),
     );
   }

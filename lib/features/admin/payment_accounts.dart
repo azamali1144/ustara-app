@@ -57,7 +57,7 @@ class _PaymentAccountsCardState extends ConsumerState<PaymentAccountsCard> {
     };
     return Card(
       child: ExpansionTile(
-        leading: const Icon(Icons.account_balance_wallet_outlined, color: UstaraColors.brass),
+        leading: Icon(Icons.account_balance_wallet_outlined, color: UstaraColors.brass),
         title: Text(l.paymentAccounts),
         subtitle: Text(l.paymentAccountsHint),
         childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),

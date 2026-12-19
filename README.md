@@ -56,6 +56,13 @@ Every screen of every mode is also checked automatically in English and Urdu on 
 ### Owner Insights
 Owner > Insights, for today, 7 days, this month or 30 days: sales, clients, average bill, expenses and what is left; every service done (count and money); new customers with name, phone, time and how they joined (app, counter, WhatsApp) with a Copy list button; each barber's clients, sales, average, most-done service, tips and rating; payment methods; busy hours and days; new vs returning clients, top customers, regulars not seen for 30+ days; app bookings, walk-ins, no-shows, cancellations, average queue wait; discounts, free cuts, memberships, deleted bills; ratings. The live floor moved to a button on Home.
 
+### Owner Backoffice (Owner > Me > Backoffice)
+- **Act as someone:** open the app as any barber, partner or customer and do anything for them. Everything is saved for that person, marked "by owner" in the activity log, and does not count as them being at the shop (except an explicit check-in/out). A red bar shows who you are working as, with "Back to owner". Server: callables accept `onBehalfOf` from the owner only.
+- **Features on or off** per mode (tabs, mic, memberships, packages, referrals, advance, discounts, Ask the shop, door camera, branches).
+- **"You can say" phrases:** add your own per mode in English and Urdu, or show only yours.
+- **Brand and theme:** logo, brand name, line under the name and tagline in both languages; five colour themes including a light one.
+- **Headings and texts:** change any text in the app in English and Urdu (main headings first, search for the rest). Stored in Firestore `config/app`; `tool/gen_l10n_overrides.py` regenerates `lib/l10n/l10n_overrides.dart` after ARB changes.
+
 ## Try it now (demo mode)
 
 Open this link on an Android phone and install the file (allow "install unknown apps" when asked):

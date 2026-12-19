@@ -1335,4 +1335,125 @@ class L10nEn extends L10n {
 
   @override
   String get iEmpty => 'No sales in this period yet.';
+
+  @override
+  String get brandSubtitle => 'BARBER CO.';
+
+  @override
+  String get boByOwner => 'by owner';
+
+  @override
+  String boActingAs(String name, String role) {
+    return 'Working as $name ($role)';
+  }
+
+  @override
+  String get boBackToOwner => 'Back to owner';
+
+  @override
+  String get boRoleCustomer => 'Customer';
+
+  @override
+  String get boRoleBarber => 'Barber';
+
+  @override
+  String get boRolePartner => 'Partner';
+
+  @override
+  String get boRoleOwner => 'Owner';
+
+  @override
+  String get boTitle => 'Backoffice';
+
+  @override
+  String get boSubtitle => 'Act for anyone, turn features on or off, voice phrases, brand, theme and texts';
+
+  @override
+  String get boActAs => 'Act as someone';
+
+  @override
+  String get boActAsHelp =>
+      'Open the app exactly as they see it and do anything for them. It is saved for them and marked as done by you.';
+
+  @override
+  String get boSearchCustomer => 'Search customer by name or phone';
+
+  @override
+  String get boFeatures => 'Features on or off';
+
+  @override
+  String get boFeaturesHelp => 'Turn off what a mode does not need. It disappears from their screens.';
+
+  @override
+  String get boVoice => '\"You can say\" phrases';
+
+  @override
+  String get boVoiceHelp => 'Add phrases people see under the mic, in English and Urdu. Tap × to remove one.';
+
+  @override
+  String get boAddPhrase => 'Add a phrase';
+
+  @override
+  String get boOnlyMine => 'Show only my phrases';
+
+  @override
+  String get boBrand => 'Brand';
+
+  @override
+  String get boChangeLogo => 'Change logo';
+
+  @override
+  String get boRemoveLogo => 'Remove logo';
+
+  @override
+  String get boBrandName => 'Brand name';
+
+  @override
+  String get boTagline => 'Tagline';
+
+  @override
+  String get boUnderName => 'Line under the name';
+
+  @override
+  String get boTheme => 'Theme colours';
+
+  @override
+  String get themeBrass => 'Charcoal and brass';
+
+  @override
+  String get themeRoyal => 'Navy and gold';
+
+  @override
+  String get themeEmerald => 'Emerald';
+
+  @override
+  String get themeCrimson => 'Clay red';
+
+  @override
+  String get themeIvory => 'Light ivory';
+
+  @override
+  String get boTexts => 'Headings and texts';
+
+  @override
+  String get boTextsHelp =>
+      'Change any heading or description in English and Urdu. Leave a box empty to keep the built-in text.';
+
+  @override
+  String get boSearchTexts => 'Search all texts';
+
+  @override
+  String get boEnglish => 'English';
+
+  @override
+  String get boUrdu => 'Urdu';
+
+  @override
+  String get boReset => 'Reset';
+
+  @override
+  String get boBraces => 'Keep words in curly brackets as they are: the app fills them in.';
+
+  @override
+  String get boMain => 'Main headings';
 }

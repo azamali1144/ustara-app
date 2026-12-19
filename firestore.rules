@@ -18,6 +18,15 @@ service cloud.firestore {
       // Barbers cannot see customer phone numbers, so they cannot read profiles.
       allow read: if request.auth.uid == uid || manager();
       allow update: if request.auth.uid == uid && onlyChanges(['name', 'language', 'promotionsOptIn', 'fcmTokens', 'photoUrl']);
+      // Backoffice "Act as": the owner may change these for anyone.
+      allow update: if isAdmin() && onlyChanges(['name', 'language', 'promotionsOptIn', 'photoUrl']);
+    }
+
+    // Backoffice settings: switches, phrases, brand, theme, texts. Read before
+    // sign-in too, so the sign-in screen shows the brand.
+    match /config/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     match /services/{id} {

@@ -129,7 +129,7 @@ class _InsightsBody extends ConsumerWidget {
         if (x.bills == 0)
           Padding(
             padding: const EdgeInsets.only(top: 12),
-            child: Text(l.iEmpty, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+            child: Text(l.iEmpty, style: TextStyle(color: UstaraColors.ivoryMuted)),
           ),
 
         // Every service
@@ -183,17 +183,14 @@ class _InsightsBody extends ConsumerWidget {
                   trailing: Text(
                     '${_dayLabel(context, c.registeredAt!, now)}\n${formatTime(context, c.registeredAt!)}',
                     textAlign: TextAlign.end,
-                    style: const TextStyle(fontSize: 12, color: UstaraColors.ivoryMuted),
+                    style: TextStyle(fontSize: 12, color: UstaraColors.ivoryMuted),
                   ),
                 ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    l.iTotalCustomers(x.totalCustomers),
-                    style: const TextStyle(color: UstaraColors.ivoryMuted),
-                  ),
+                  child: Text(l.iTotalCustomers(x.totalCustomers), style: TextStyle(color: UstaraColors.ivoryMuted)),
                 ),
               ),
             ],
@@ -227,7 +224,7 @@ class _InsightsBody extends ConsumerWidget {
                                 if (b.rating != null)
                                   Text(
                                     '${b.rating!.toStringAsFixed(1)} ★',
-                                    style: const TextStyle(color: UstaraColors.brass),
+                                    style: TextStyle(color: UstaraColors.brass),
                                   ),
                               ],
                             ),
@@ -241,7 +238,7 @@ class _InsightsBody extends ConsumerWidget {
                             if (b.topService != null)
                               Text(
                                 '${l.iTopService(services[b.topService]?.name(lang) ?? b.topService!)} · ${l.iTips}: ${formatRs(b.tips)}',
-                                style: const TextStyle(fontSize: 12, color: UstaraColors.ivoryMuted),
+                                style: TextStyle(fontSize: 12, color: UstaraColors.ivoryMuted),
                               ),
                           ],
                         ),
@@ -303,7 +300,7 @@ class _InsightsBody extends ConsumerWidget {
                     leading: CircleAvatar(
                       radius: 14,
                       backgroundColor: UstaraColors.darkBrass,
-                      child: Text('${i + 1}', style: const TextStyle(fontSize: 13, color: UstaraColors.ivory)),
+                      child: Text('${i + 1}', style: TextStyle(fontSize: 13, color: UstaraColors.ivory)),
                     ),
                     title: Text(t.name),
                     subtitle: Text(l.iVisitsSpend(t.visits, formatRs(t.spend))),
@@ -357,7 +354,7 @@ class _InsightsBody extends ConsumerWidget {
           SectionTitle(l.iRatings),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.star, color: UstaraColors.brass),
+              leading: Icon(Icons.star, color: UstaraColors.brass),
               title: Text(l.iRatingLine(x.averageRating!.toStringAsFixed(1), x.ratings)),
             ),
           ),
@@ -522,7 +519,7 @@ class _HourChart extends StatelessWidget {
                       child: Text(
                         h % 2 == 0 ? '${h > 12 ? h - 12 : h}' : '',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 10, color: UstaraColors.ivoryMuted),
+                        style: TextStyle(fontSize: 10, color: UstaraColors.ivoryMuted),
                       ),
                     ),
                 ],
@@ -532,7 +529,7 @@ class _HourChart extends StatelessWidget {
               const SizedBox(height: 6),
               Text(
                 '${formatTimeIn(lang, DateTime(2024, 1, 1, peak))} – ${formatTimeIn(lang, DateTime(2024, 1, 1, peak + 1))}',
-                style: const TextStyle(color: UstaraColors.brass),
+                style: TextStyle(color: UstaraColors.brass),
               ),
             ],
           ],

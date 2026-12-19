@@ -116,7 +116,7 @@ class _QuoteTileState extends ConsumerState<_QuoteTile> {
             ),
             Text(
               '${DateFormat.yMMMd(context.lang).format(r.date)} · ${r.people} ${l.people}${r.notes.isEmpty ? '' : '\n${r.notes}'}',
-              style: const TextStyle(color: UstaraColors.ivoryMuted),
+              style: TextStyle(color: UstaraColors.ivoryMuted),
             ),
             const SizedBox(height: 8),
             Row(
@@ -209,6 +209,7 @@ class _AskShopCardState extends ConsumerState<AskShopCard> {
 
   @override
   Widget build(BuildContext context) {
+    if (!ref.watch(appConfigProvider).on('admin.askShop')) return const SizedBox.shrink();
     final l = context.l10n;
     return Card(
       child: Padding(
@@ -218,7 +219,7 @@ class _AskShopCardState extends ConsumerState<AskShopCard> {
           children: [
             Row(
               children: [
-                const Icon(Icons.auto_awesome, color: UstaraColors.brass),
+                Icon(Icons.auto_awesome, color: UstaraColors.brass),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -285,6 +286,7 @@ class FootfallTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(appConfigProvider).on('admin.footfall')) return const SizedBox.shrink();
     final l = context.l10n;
     final visitors = ref.watch(todayFootfallProvider).value;
     if (visitors == null) return const SizedBox.shrink();
@@ -318,7 +320,7 @@ class FootfallTile extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.sensor_door_outlined, color: UstaraColors.brass),
+                Icon(Icons.sensor_door_outlined, color: UstaraColors.brass),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(l.doorCheckTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -326,7 +328,7 @@ class FootfallTile extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 4),
-            Text(l.doorCheckExplain, style: const TextStyle(color: UstaraColors.ivoryMuted, fontSize: 13)),
+            Text(l.doorCheckExplain, style: TextStyle(color: UstaraColors.ivoryMuted, fontSize: 13)),
             const SizedBox(height: 8),
             row(l.doorWalkedIn, '$visitors'),
             row(l.doorPaid, '- $bills'),
@@ -352,6 +354,7 @@ class BranchesCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(appConfigProvider).on('admin.branches')) return const SizedBox.shrink();
     final l = context.l10n;
     final branches = ref.watch(branchesProvider).value ?? const <Branch>[];
     if (branches.length < 2) return const SizedBox.shrink();
@@ -375,7 +378,7 @@ class BranchesCard extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text(l.allBranches, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+            Text(l.allBranches, style: TextStyle(color: UstaraColors.ivoryMuted)),
             for (final b in branches)
               Row(
                 children: [

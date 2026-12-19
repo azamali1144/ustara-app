@@ -76,8 +76,8 @@ class ProfilePhoto extends ConsumerWidget {
             bottom: 0,
             child: Container(
               padding: const EdgeInsets.all(6),
-              decoration: const BoxDecoration(color: UstaraColors.brass, shape: BoxShape.circle),
-              child: const Icon(Icons.photo_camera, size: 18, color: UstaraColors.charcoal),
+              decoration: BoxDecoration(color: UstaraColors.brass, shape: BoxShape.circle),
+              child: Icon(Icons.photo_camera, size: 18, color: UstaraColors.charcoal),
             ),
           ),
         ],

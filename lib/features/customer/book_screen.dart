@@ -148,7 +148,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
         if (_services.isNotEmpty)
           Text(
             '${l.total}: ${formatRs(totalPrice(_services, serviceMap))} · ${l.minutes(minutes)}',
-            style: const TextStyle(color: UstaraColors.ivoryMuted),
+            style: TextStyle(color: UstaraColors.ivoryMuted),
           ),
         const SizedBox(height: 8),
         FilledButton(

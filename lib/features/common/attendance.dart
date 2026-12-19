@@ -30,6 +30,8 @@ class _PresencePingerState extends ConsumerState<PresencePinger> {
   }
 
   void _ping() {
+    // The owner looking at a barber's screens is not the barber at the shop.
+    if (ref.read(backendProvider).actingAs != null) return;
     final now = DateTime.now();
     if (_last != null && now.difference(_last!).inMinutes < 10) return;
     _last = now;
@@ -93,7 +95,7 @@ class AttendanceCard extends ConsumerWidget {
                 onPressed: () => runAction(context, () => backend.presence('checkOut'), success: l.saved),
               ),
             const SizedBox(height: 6),
-            Text(l.attendanceAuto, style: const TextStyle(color: UstaraColors.ivoryMuted, fontSize: 12)),
+            Text(l.attendanceAuto, style: TextStyle(color: UstaraColors.ivoryMuted, fontSize: 12)),
           ],
         ),
       ),
