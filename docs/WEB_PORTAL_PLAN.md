@@ -161,8 +161,8 @@ Everything in Owner mode, laid out for a big screen, plus things that are easier
 
 ## 8. Questions for you
 
-1. Domain: buy `ustara.pk`, or start with a free Firebase address?
-2. Should web bookings need a deposit for everyone, or only for repeat no-shows (as in the app)?
+1. Domain: **decided 19 Dec: start with the free Firebase address** (`ustara.web.app`); buy `ustara.pk` later.
+2. Web booking deposits: **suggested: only for repeat no-shows (same as the app), plus groom/event packages.** Owner can switch on "deposit for everyone" in Backoffice later if web no-shows become a problem. (Owner unsure; awaiting confirmation.)
 3. Should the partner also get owner-portal access with limited rights, or owner only?
 4. Do you have real shop photos and barber photos yet, or should the site use the 3D walkthrough and brand art for now?
 5. Which reports do you want emailed to you automatically (daily, weekly, monthly)?
