@@ -9,7 +9,7 @@ Role roleFromName(String? name) => Role.values.firstWhere((r) => r.name == name,
 
 enum BookingStatus { booked, queued, inChair, done, cancelled, noShow }
 
-enum BookingSource { app, walkIn, counter }
+enum BookingSource { app, walkIn, counter, web }
 
 enum PaymentMethod { cash, jazzCash, easypaisa, raast, card }
 
@@ -35,6 +35,9 @@ class AppUser {
     this.noShows = 0,
     this.branchId = 'main',
     this.photoUrl,
+    this.email = '',
+    this.dailyReport = true,
+    this.about = '',
   });
 
   final String id;
@@ -59,12 +62,22 @@ class AppUser {
   /// Profile picture: a web address, or a data: URI in demo mode.
   final String? photoUrl;
 
+  /// Owner only: where the nightly report goes, and whether it is sent.
+  final String email;
+  final bool dailyReport;
+
+  /// Owner only: a short note about themselves.
+  final String about;
+
   AppUser copyWith({
     String? name,
     String? language,
     bool? promotionsOptIn,
     String? photoUrl,
     bool clearPhoto = false,
+    String? email,
+    bool? dailyReport,
+    String? about,
   }) => AppUser(
     id: id,
     name: name ?? this.name,
@@ -77,6 +90,9 @@ class AppUser {
     noShows: noShows,
     branchId: branchId,
     photoUrl: clearPhoto ? null : (photoUrl ?? this.photoUrl),
+    email: email ?? this.email,
+    dailyReport: dailyReport ?? this.dailyReport,
+    about: about ?? this.about,
   );
 
   Map<String, Object?> toMap() => {
@@ -101,6 +117,9 @@ class AppUser {
     noShows: (m['noShows'] as num?)?.toInt() ?? 0,
     branchId: (m['branchId'] as String?) ?? 'main',
     photoUrl: m['photoUrl'] as String?,
+    email: (m['email'] as String?) ?? '',
+    dailyReport: (m['dailyReport'] as bool?) ?? true,
+    about: (m['about'] as String?) ?? '',
   );
 }
 

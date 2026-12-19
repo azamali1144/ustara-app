@@ -10,6 +10,7 @@ import '../../domain/phone.dart';
 import '../../theme/ustara_theme.dart';
 import '../common/voice.dart';
 import 'backoffice.dart';
+import 'owner_profile.dart';
 import 'insights_screen.dart';
 import '../common/widgets.dart';
 import '../customer/customer_shell.dart' show ProfileScreen;
@@ -297,6 +298,8 @@ class AdminMe extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(16),
     children: [
+      const OwnerProfileCard(),
+      const SizedBox(height: 12),
       const BackofficeCard(),
       const SizedBox(height: 12),
       const PayrollCard(),

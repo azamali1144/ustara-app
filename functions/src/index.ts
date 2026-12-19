@@ -168,7 +168,7 @@ export const onboard = onCall(async (req) => {
       promotionsOptIn: existing.get("promotionsOptIn") ?? true,
       referralCode: existing.get("referralCode") ?? referralCode(name, uid),
       // First sign-in: when and how they joined, for the owner's Insights.
-      ...(existing.get("registeredAt") ? {} : { registeredAt: Timestamp.now(), registeredBy: "app" }),
+      ...(existing.get("registeredAt") ? {} : { registeredAt: Timestamp.now(), registeredBy: req.data?.channel === "web" ? "web" : "app" }),
     },
     { merge: true },
   );
@@ -263,7 +263,7 @@ export const createBooking = onCall({ secrets: MSG_SECRETS }, async (req) => {
       deposit,
       depositPaid: false,
       status: "booked",
-      source: "app",
+      source: req.data?.channel === "web" ? "web" : "app",
       notes: str(req.data?.notes, 300),
       forFamilyMember: family,
       createdAt: Timestamp.now(),
@@ -775,4 +775,5 @@ export const messageJobs = onSchedule({ schedule: "every 15 minutes", timeZone: 
 
 
 export { applyReferral, draftReviewReply, rebookingNudges, stockUpdate, whatsappWebhook } from "./stage2";
+export { dailyReportEmail, publicSiteBarbers, publicSiteServices, publicSiteSettings, publicSiteTick, sendReportNow } from "./web";
 export { askShop, markDepositPaid, membership, packageRequest, peopleCount } from "./stage3";

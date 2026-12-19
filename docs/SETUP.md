@@ -49,6 +49,7 @@ firebase use --add            # pick the ustara project
 firebase functions:secrets:set GEMINI_API_KEY
 firebase functions:secrets:set GROQ_API_KEY
 firebase functions:secrets:set WHATSAPP_TOKEN   # enter "none" until WhatsApp is set up
+firebase functions:secrets:set SMTP_PASS        # nightly report email, see section 13 ("none" for now is fine)
 firebase deploy               # asks for OWNER_PHONE: your number, e.g. +923001234567
 cd functions && GOOGLE_CLOUD_PROJECT=<project-id> node scripts/seed.js
 ```
@@ -99,3 +100,21 @@ Voice uses the phone's own Google speech service. On each shop phone: open Googl
 
 ## 12. Payment accounts
 Owner > Me > Payment accounts: account title, JazzCash, Easypaisa, Raast ID, bank and IBAN, card machine. These show on Take Payment so the partner can tell customers where to send money.
+
+## 13. Nightly report email (daily, weekly and monthly)
+
+Every night at 11 pm Pakistan time the server emails the owner one report with three parts: today, the last 7 days and this month, each compared with the period before (sales, clients, average bill, services, barbers, new customers with names and phones, payments, expenses, no-shows, ratings, cash drawer).
+
+1. In the app: Owner > Me > My profile. Type your email, tap Save. The "Nightly report email" switch turns it on or off.
+2. Make a sending account. Free and simple: a Gmail address for the shop (for example ustara.reports@gmail.com). Turn on 2-step verification, then create an **App password** at https://myaccount.google.com/apppasswords.
+3. In `functions/.env` add `SMTP_USER=ustara.reports@gmail.com` and, once the website is live, `WEB_PORTAL_URL=https://<project-id>.web.app/app/`. (Other providers: also set `SMTP_HOST` and `SMTP_PORT`.)
+4. `firebase functions:secrets:set SMTP_PASS` and paste the app password, then `firebase deploy --only functions`.
+5. Test: My profile > "Send today's report now".
+
+The password stays in Google Secret Manager; it is never in the code or the repository.
+
+## 14. Website and web portal
+
+The website, the customer portal and the owner portal live in the second repository, https://github.com/azamali1144/ustara-web. Its README has the steps. In short: add a Web app in Firebase (Project settings > Your apps > Web), turn on Hosting, and add the repository secrets listed there. Every push to its main branch then builds this app for the web and puts everything on `https://<project-id>.web.app`.
+
+Barbers and the partner cannot use the web portal (owner's decision); they see a "please use the phone app" page. The owner acting for them from Backoffice still works on the web.

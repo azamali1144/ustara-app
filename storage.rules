@@ -15,7 +15,7 @@ service firebase.storage {
             || (request.resource.size < 2 * 1024 * 1024 && request.resource.contentType == 'image/jpeg'));
     }
     // Brand logo: everyone can see it, only the owner changes it.
-    match /branding/{file} {
+    match /branding/{file=**} {
       allow read: if true;
       allow write: if request.auth != null && request.auth.token.role == 'admin'
         && (request.resource == null || (request.resource.size < 2 * 1024 * 1024 && request.resource.contentType.matches('image/.*')));

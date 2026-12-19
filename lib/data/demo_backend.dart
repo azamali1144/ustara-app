@@ -599,8 +599,23 @@ class DemoBackend implements Backend {
   }
 
   @override
-  Future<void> updateProfile({String? name, String? language, bool? promotionsOptIn}) async {
-    final u = _me.copyWith(name: name, language: language, promotionsOptIn: promotionsOptIn);
+  Future<void> updateProfile({
+    String? name,
+    String? language,
+    bool? promotionsOptIn,
+    String? email,
+    bool? dailyReport,
+    String? about,
+  }) async {
+    final isOwner = _me.role == Role.admin;
+    final u = _me.copyWith(
+      name: name,
+      language: language,
+      promotionsOptIn: promotionsOptIn,
+      email: isOwner ? email?.trim() : null,
+      dailyReport: isOwner ? dailyReport : null,
+      about: isOwner ? about?.trim() : null,
+    );
     _users[u.id] = u;
     if (_acting != null) {
       _acting = u;
@@ -1501,6 +1516,24 @@ class DemoBackend implements Backend {
   Future<String> uploadLogo(List<int> bytes) async {
     _require(_session?.role == Role.admin);
     return 'data:image/png;base64,${base64Encode(bytes)}';
+  }
+
+  @override
+  Future<String> uploadSitePhoto(List<int> bytes) async {
+    _require(_session?.role == Role.admin);
+    return 'data:image/jpeg;base64,${base64Encode(bytes)}';
+  }
+
+  /// Reports "sent" in demo mode; tests read this.
+  int reportsSent = 0;
+
+  @override
+  Future<void> sendReportNow() async {
+    _require(_session?.role == Role.admin);
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(_session!.email)) {
+      throw BackendException('Add your email in My profile first');
+    }
+    reportsSent++;
   }
 
   @override

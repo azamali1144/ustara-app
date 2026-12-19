@@ -7,7 +7,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:flutter/foundation.dart' show Uint8List;
+import 'package:flutter/foundation.dart' show Uint8List, kIsWeb;
 
 import '../domain/app_config.dart';
 import '../domain/growth.dart';
@@ -31,6 +31,7 @@ class FirebaseBackend implements Backend {
   final FirebaseFirestore _db;
   final FirebaseFunctions _fn;
   String? _verificationId;
+  ConfirmationResult? _webConfirm;
 
   @override
   bool get isDemo => false;
@@ -96,6 +97,15 @@ class FirebaseBackend implements Backend {
 
   @override
   Future<void> requestOtp(String phone) async {
+    if (kIsWeb) {
+      // Browsers use an invisible reCAPTCHA check instead of SMS auto-read.
+      try {
+        _webConfirm = await _auth.signInWithPhoneNumber(phone);
+      } on FirebaseAuthException catch (e) {
+        throw BackendException(e.message ?? e.code);
+      }
+      return;
+    }
     final done = <Object?>[];
     await _auth.verifyPhoneNumber(
       phoneNumber: phone,
@@ -109,10 +119,15 @@ class FirebaseBackend implements Backend {
 
   @override
   Future<void> verifyOtp(String code, {String? name}) async {
-    final id = _verificationId ?? (throw BackendException('Request a code first'));
-    await _auth.signInWithCredential(PhoneAuthProvider.credential(verificationId: id, smsCode: code));
+    if (kIsWeb) {
+      final c = _webConfirm ?? (throw BackendException('Request a code first'));
+      await c.confirm(code);
+    } else {
+      final id = _verificationId ?? (throw BackendException('Request a code first'));
+      await _auth.signInWithCredential(PhoneAuthProvider.credential(verificationId: id, smsCode: code));
+    }
     // Creates the profile on first sign-in and links staff invites by phone.
-    await _call('onboard', {'name': name});
+    await _call('onboard', {'name': name, if (kIsWeb) 'channel': 'web'});
     await _auth.currentUser?.getIdToken(true);
     await _registerPushToken();
   }
@@ -143,13 +158,29 @@ class FirebaseBackend implements Backend {
   Future<void> signOut() => _auth.signOut();
 
   @override
-  Future<void> updateProfile({String? name, String? language, bool? promotionsOptIn}) async {
+  Future<void> updateProfile({
+    String? name,
+    String? language,
+    bool? promotionsOptIn,
+    String? email,
+    bool? dailyReport,
+    String? about,
+  }) async {
     final uid = _acting?.id ?? _auth.currentUser!.uid;
     await _db.doc('users/$uid').set({
       'name': ?name,
       'language': ?language,
       'promotionsOptIn': ?promotionsOptIn,
+      // Owner-only fields; the rules refuse them for anyone else.
+      if (_acting == null) 'email': ?email?.trim(),
+      if (_acting == null) 'dailyReport': ?dailyReport,
+      if (_acting == null) 'about': ?about?.trim(),
     }, SetOptions(merge: true));
+  }
+
+  @override
+  Future<void> sendReportNow() async {
+    await _call('sendReportNow', const {});
   }
 
   // Catalogue ----------------------------------------------------------------
@@ -226,6 +257,7 @@ class FirebaseBackend implements Backend {
     String notes = '',
   }) async {
     final r = await _call('createBooking', {
+      if (kIsWeb) 'channel': 'web',
       'serviceIds': serviceIds,
       'start': start.toUtc().toIso8601String(),
       'barberId': barberId,
@@ -632,6 +664,13 @@ class FirebaseBackend implements Backend {
   Future<String> uploadLogo(List<int> bytes) async {
     final ref = FirebaseStorage.instance.ref('branding/logo_${DateTime.now().millisecondsSinceEpoch}.png');
     await ref.putData(Uint8List.fromList(bytes), SettableMetadata(contentType: 'image/png'));
+    return ref.getDownloadURL();
+  }
+
+  @override
+  Future<String> uploadSitePhoto(List<int> bytes) async {
+    final ref = FirebaseStorage.instance.ref('branding/gallery/${DateTime.now().millisecondsSinceEpoch}.jpg');
+    await ref.putData(Uint8List.fromList(bytes), SettableMetadata(contentType: 'image/jpeg'));
     return ref.getDownloadURL();
   }
 

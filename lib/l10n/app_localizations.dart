@@ -62,8 +62,7 @@ import 'app_localizations_ur.dart';
 /// be consistent with the languages listed in the L10n.supportedLocales
 /// property.
 abstract class L10n {
-  L10n(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  L10n(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -82,17 +81,13 @@ abstract class L10n {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('ur'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('ur')];
 
   /// No description provided for @appName.
   ///
@@ -2685,6 +2680,228 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Main headings'**
   String get boMain;
+
+  /// No description provided for @iWebBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Website bookings'**
+  String get iWebBookings;
+
+  /// No description provided for @srcWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed up on the website'**
+  String get srcWeb;
+
+  /// No description provided for @webStaffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please use the phone app'**
+  String get webStaffTitle;
+
+  /// No description provided for @webStaffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The web portal is for customers and the owner. Barbers and the partner work from the USTARA phone app.'**
+  String get webStaffBody;
+
+  /// No description provided for @downloadAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the Android app'**
+  String get downloadAndroid;
+
+  /// No description provided for @webPortalNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Barbers and the partner sign in on the phone app.'**
+  String get webPortalNote;
+
+  /// No description provided for @myProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'My profile'**
+  String get myProfile;
+
+  /// No description provided for @myProfileSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, photo, email and the nightly report'**
+  String get myProfileSub;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @emailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@gmail.com'**
+  String get emailHint;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the email address'**
+  String get emailInvalid;
+
+  /// No description provided for @aboutMe.
+  ///
+  /// In en, this message translates to:
+  /// **'About you (optional)'**
+  String get aboutMe;
+
+  /// No description provided for @dailyReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nightly report email'**
+  String get dailyReportTitle;
+
+  /// No description provided for @dailyReportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Every night at 11 pm: today, the last 7 days and this month'**
+  String get dailyReportSub;
+
+  /// No description provided for @sendReportNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Send today\'s report now'**
+  String get sendReportNow;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent to your email'**
+  String get reportSent;
+
+  /// No description provided for @siteProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Website profile'**
+  String get siteProfile;
+
+  /// No description provided for @siteProfileSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop details, links, offer and photos on the website'**
+  String get siteProfileSub;
+
+  /// No description provided for @siteAboutEn.
+  ///
+  /// In en, this message translates to:
+  /// **'About the shop (English)'**
+  String get siteAboutEn;
+
+  /// No description provided for @siteAboutUr.
+  ///
+  /// In en, this message translates to:
+  /// **'About the shop (Urdu)'**
+  String get siteAboutUr;
+
+  /// No description provided for @siteAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get siteAddress;
+
+  /// No description provided for @siteDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'How to find us'**
+  String get siteDirections;
+
+  /// No description provided for @siteMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Maps link'**
+  String get siteMaps;
+
+  /// No description provided for @sitePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone for calls'**
+  String get sitePhone;
+
+  /// No description provided for @siteWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp number'**
+  String get siteWhatsapp;
+
+  /// No description provided for @siteInstagram.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram link'**
+  String get siteInstagram;
+
+  /// No description provided for @siteTiktok.
+  ///
+  /// In en, this message translates to:
+  /// **'TikTok link'**
+  String get siteTiktok;
+
+  /// No description provided for @siteFacebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook link'**
+  String get siteFacebook;
+
+  /// No description provided for @siteGoogleReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Google review link'**
+  String get siteGoogleReview;
+
+  /// No description provided for @siteOfferEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer on the website (English)'**
+  String get siteOfferEn;
+
+  /// No description provided for @siteOfferUr.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer on the website (Urdu)'**
+  String get siteOfferUr;
+
+  /// No description provided for @siteGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Website photos'**
+  String get siteGallery;
+
+  /// No description provided for @siteGalleryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos yet. The website shows USTARA artwork until you add real photos.'**
+  String get siteGalleryEmpty;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get addPhoto;
+
+  /// No description provided for @siteSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get siteSection;
+
+  /// No description provided for @siteLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact and links'**
+  String get siteLinks;
+
+  /// No description provided for @siteOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer'**
+  String get siteOffer;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
@@ -2696,8 +2913,7 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'ur'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'ur'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_L10nDelegate old) => false;

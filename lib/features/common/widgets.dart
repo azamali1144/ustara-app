@@ -328,29 +328,68 @@ class _RoleShellState extends ConsumerState<RoleShell> {
       _index = visible.first;
       _report();
     }
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            const BrandLogo(size: 30),
-            if (ref.watch(appConfigProvider).logoUrl != null) const SizedBox(width: 10),
-            Flexible(child: Text(widget.title ?? context.l10n.appName, overflow: TextOverflow.ellipsis)),
-          ],
-        ),
-      ),
-      body: IndexedStack(index: _index, children: [for (final t in widget.tabs) t.$3]),
-      floatingActionButton: widget.floatingAction,
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: visible.indexOf(_index).clamp(0, visible.length - 1),
-        onDestinationSelected: (i) => _select(visible[i]),
-        destinations: [
-          for (final i in visible) NavigationDestination(icon: Icon(widget.tabs[i].$1), label: widget.tabs[i].$2),
+    final appBar = AppBar(
+      title: Row(
+        children: [
+          const BrandLogo(size: 30),
+          if (ref.watch(appConfigProvider).logoUrl != null) const SizedBox(width: 10),
+          Flexible(child: Text(widget.title ?? context.l10n.appName, overflow: TextOverflow.ellipsis)),
         ],
       ),
     );
+    final body = IndexedStack(index: _index, children: [for (final t in widget.tabs) t.$3]);
+    final selected = visible.indexOf(_index).clamp(0, visible.length - 1);
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Laptop and tablet (the web portal): menu on the side, content centred.
+        if (box.maxWidth >= wideLayoutWidth) {
+          return Scaffold(
+            appBar: appBar,
+            body: Row(
+              children: [
+                NavigationRail(
+                  key: const Key('side-nav'),
+                  extended: box.maxWidth >= 1200,
+                  selectedIndex: selected,
+                  onDestinationSelected: (i) => _select(visible[i]),
+                  labelType: box.maxWidth >= 1200 ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+                  destinations: [
+                    for (final i in visible)
+                      NavigationRailDestination(icon: Icon(widget.tabs[i].$1), label: Text(widget.tabs[i].$2)),
+                  ],
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 960), child: body),
+                  ),
+                ),
+              ],
+            ),
+            floatingActionButton: widget.floatingAction,
+          );
+        }
+        return Scaffold(
+          appBar: appBar,
+          body: body,
+          floatingActionButton: widget.floatingAction,
+          floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: selected,
+            onDestinationSelected: (i) => _select(visible[i]),
+            destinations: [
+              for (final i in visible) NavigationDestination(icon: Icon(widget.tabs[i].$1), label: widget.tabs[i].$2),
+            ],
+          ),
+        );
+      },
+    );
   }
 }
+
+/// Screens at least this wide get the side menu (web portal on a laptop).
+const wideLayoutWidth = 840.0;
 
 class DemoBanner extends ConsumerWidget {
   const DemoBanner({super.key});

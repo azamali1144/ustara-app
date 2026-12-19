@@ -142,6 +142,8 @@ void main() {
     await tester.tap(find.text('Me'));
     await tester.pumpAndSettle();
     expect(find.text('Payroll this month'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('pay-ali')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pay-ali')));
     await tester.pumpAndSettle();
     expect(await backend.watchPaidPayslips('2027-01').first, contains('ali'));

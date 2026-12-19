@@ -26,7 +26,7 @@ class CustomerRecord {
       name: (m['name'] as String?) ?? '',
       phone: (m['phone'] as String?) ?? '',
       registeredAt: toDate(m['registeredAt']),
-      source: by == 'app' || by == 'whatsapp' ? by : 'counter',
+      source: by == 'app' || by == 'whatsapp' || by == 'web' ? by : 'counter',
     );
   }
 }
@@ -117,6 +117,7 @@ class ShopInsights {
   // Bookings
   int bookings = 0;
   int appBookings = 0;
+  int webBookings = 0;
   int walkIns = 0;
   int noShows = 0;
   int cancelled = 0;
@@ -224,6 +225,8 @@ ShopInsights buildInsights({
     x.bookings++;
     if (b.source == BookingSource.app) {
       x.appBookings++;
+    } else if (b.source == BookingSource.web) {
+      x.webBookings++;
     } else {
       x.walkIns++;
     }

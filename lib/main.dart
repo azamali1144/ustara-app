@@ -16,7 +16,9 @@ Future<void> main() async {
   if (AppConfig.useDemo) {
     backend = DemoBackend();
   } else {
-    await Firebase.initializeApp(options: AppConfig.firebaseOptions(ios: defaultTargetPlatform == TargetPlatform.iOS));
+    await Firebase.initializeApp(
+      options: AppConfig.firebaseOptions(ios: defaultTargetPlatform == TargetPlatform.iOS, web: kIsWeb),
+    );
     backend = FirebaseBackend();
   }
   runApp(ProviderScope(overrides: [backendProvider.overrideWithValue(backend)], child: const UstaraApp()));

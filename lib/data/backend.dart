@@ -18,7 +18,17 @@ abstract class Backend {
   Future<void> verifyOtp(String code, {String? name});
   Future<void> demoSignIn(Role role);
   Future<void> signOut();
-  Future<void> updateProfile({String? name, String? language, bool? promotionsOptIn});
+  Future<void> updateProfile({
+    String? name,
+    String? language,
+    bool? promotionsOptIn,
+    String? email,
+    bool? dailyReport,
+    String? about,
+  });
+
+  /// Owner: emails today's report (with week and month) right now.
+  Future<void> sendReportNow();
 
   // Catalogue and settings
   Stream<List<Service>> watchServices();
@@ -170,6 +180,9 @@ abstract class Backend {
 
   /// Stores a logo picture and returns its address.
   Future<String> uploadLogo(List<int> bytes);
+
+  /// Owner: a photo for the website gallery. Returns its address.
+  Future<String> uploadSitePhoto(List<int> bytes);
 
   /// Barbers and partners with their logins, for "Act as".
   Stream<List<AppUser>> watchStaff();

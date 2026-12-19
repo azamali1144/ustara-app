@@ -191,8 +191,7 @@ class L10nEn extends L10n {
   String get rateVisit => 'How was your visit?';
 
   @override
-  String get rateLowPrompt =>
-      'Sorry. Tell us what went wrong; it goes straight to the owner.';
+  String get rateLowPrompt => 'Sorry. Tell us what went wrong; it goes straight to the owner.';
 
   @override
   String get rateHighPrompt => 'Thank you! Would you leave us a Google review?';
@@ -408,8 +407,7 @@ class L10nEn extends L10n {
   String get inviteStaff => 'Add staff member';
 
   @override
-  String get inviteHint =>
-      'They get access when they sign in with this phone number.';
+  String get inviteHint => 'They get access when they sign in with this phone number.';
 
   @override
   String get staffAdded => 'Staff member added';
@@ -584,8 +582,7 @@ class L10nEn extends L10n {
   String get join => 'Join';
 
   @override
-  String get membershipRequested =>
-      'Requested. Pay at the counter to start it.';
+  String get membershipRequested => 'Requested. Pay at the counter to start it.';
 
   @override
   String membershipActive(int n, String date) {
@@ -733,28 +730,23 @@ class L10nEn extends L10n {
   String get cardSlipNumber => 'Card slip number';
 
   @override
-  String get paymentRefHelp =>
-      'Check the payment arrived on the shop\'s phone before tapping Take payment.';
+  String get paymentRefHelp => 'Check the payment arrived on the shop\'s phone before tapping Take payment.';
 
   @override
-  String get howJazzCash =>
-      'Customer sends the money from their JazzCash app to:';
+  String get howJazzCash => 'Customer sends the money from their JazzCash app to:';
 
   @override
-  String get howEasypaisa =>
-      'Customer sends the money from their Easypaisa app to:';
+  String get howEasypaisa => 'Customer sends the money from their Easypaisa app to:';
 
   @override
   String get howRaast =>
       'Customer opens any bank app, chooses Raast, and sends to this Raast ID. It arrives in seconds, free.';
 
   @override
-  String get howCard =>
-      'Swipe or tap the card on the card machine, then enter the slip number.';
+  String get howCard => 'Swipe or tap the card on the card machine, then enter the slip number.';
 
   @override
-  String get noAccountSet =>
-      'The owner has not added this account yet (Owner > Me > Payment accounts).';
+  String get noAccountSet => 'The owner has not added this account yet (Owner > Me > Payment accounts).';
 
   @override
   String get accountTitle => 'Account title (name on the account)';
@@ -772,8 +764,7 @@ class L10nEn extends L10n {
   String get paymentAccounts => 'Payment accounts';
 
   @override
-  String get paymentAccountsHint =>
-      'JazzCash, Easypaisa, Raast and card details shown at the counter';
+  String get paymentAccountsHint => 'JazzCash, Easypaisa, Raast and card details shown at the counter';
 
   @override
   String get waitingInQueue => 'Waiting in queue';
@@ -1110,8 +1101,7 @@ class L10nEn extends L10n {
   String get vSayYesNo => 'Say \"yes\" to save or \"no\" to cancel.';
 
   @override
-  String get vNoSpeech =>
-      'Voice is not available on this phone. Please type below.';
+  String get vNoSpeech => 'Voice is not available on this phone. Please type below.';
 
   @override
   String get vYouCanSay => 'You can say:';
@@ -1376,8 +1366,7 @@ class L10nEn extends L10n {
   String get boTitle => 'Backoffice';
 
   @override
-  String get boSubtitle =>
-      'Act for anyone, turn features on or off, voice phrases, brand, theme and texts';
+  String get boSubtitle => 'Act for anyone, turn features on or off, voice phrases, brand, theme and texts';
 
   @override
   String get boActAs => 'Act as someone';
@@ -1393,15 +1382,13 @@ class L10nEn extends L10n {
   String get boFeatures => 'Features on or off';
 
   @override
-  String get boFeaturesHelp =>
-      'Turn off what a mode does not need. It disappears from their screens.';
+  String get boFeaturesHelp => 'Turn off what a mode does not need. It disappears from their screens.';
 
   @override
   String get boVoice => '\"You can say\" phrases';
 
   @override
-  String get boVoiceHelp =>
-      'Add phrases people see under the mic, in English and Urdu. Tap × to remove one.';
+  String get boVoiceHelp => 'Add phrases people see under the mic, in English and Urdu. Tap × to remove one.';
 
   @override
   String get boAddPhrase => 'Add a phrase';
@@ -1465,9 +1452,120 @@ class L10nEn extends L10n {
   String get boReset => 'Reset';
 
   @override
-  String get boBraces =>
-      'Keep words in curly brackets as they are: the app fills them in.';
+  String get boBraces => 'Keep words in curly brackets as they are: the app fills them in.';
 
   @override
   String get boMain => 'Main headings';
+
+  @override
+  String get iWebBookings => 'Website bookings';
+
+  @override
+  String get srcWeb => 'Signed up on the website';
+
+  @override
+  String get webStaffTitle => 'Please use the phone app';
+
+  @override
+  String get webStaffBody =>
+      'The web portal is for customers and the owner. Barbers and the partner work from the USTARA phone app.';
+
+  @override
+  String get downloadAndroid => 'Download the Android app';
+
+  @override
+  String get webPortalNote => 'Barbers and the partner sign in on the phone app.';
+
+  @override
+  String get myProfile => 'My profile';
+
+  @override
+  String get myProfileSub => 'Your name, photo, email and the nightly report';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get emailHint => 'name@gmail.com';
+
+  @override
+  String get emailInvalid => 'Please check the email address';
+
+  @override
+  String get aboutMe => 'About you (optional)';
+
+  @override
+  String get dailyReportTitle => 'Nightly report email';
+
+  @override
+  String get dailyReportSub => 'Every night at 11 pm: today, the last 7 days and this month';
+
+  @override
+  String get sendReportNow => 'Send today\'s report now';
+
+  @override
+  String get reportSent => 'Report sent to your email';
+
+  @override
+  String get siteProfile => 'Website profile';
+
+  @override
+  String get siteProfileSub => 'Shop details, links, offer and photos on the website';
+
+  @override
+  String get siteAboutEn => 'About the shop (English)';
+
+  @override
+  String get siteAboutUr => 'About the shop (Urdu)';
+
+  @override
+  String get siteAddress => 'Address';
+
+  @override
+  String get siteDirections => 'How to find us';
+
+  @override
+  String get siteMaps => 'Google Maps link';
+
+  @override
+  String get sitePhone => 'Phone for calls';
+
+  @override
+  String get siteWhatsapp => 'WhatsApp number';
+
+  @override
+  String get siteInstagram => 'Instagram link';
+
+  @override
+  String get siteTiktok => 'TikTok link';
+
+  @override
+  String get siteFacebook => 'Facebook link';
+
+  @override
+  String get siteGoogleReview => 'Google review link';
+
+  @override
+  String get siteOfferEn => 'Offer on the website (English)';
+
+  @override
+  String get siteOfferUr => 'Offer on the website (Urdu)';
+
+  @override
+  String get siteGallery => 'Website photos';
+
+  @override
+  String get siteGalleryEmpty => 'No photos yet. The website shows USTARA artwork until you add real photos.';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get siteSection => 'Shop';
+
+  @override
+  String get siteLinks => 'Contact and links';
+
+  @override
+  String get siteOffer => 'Offer';
 }

@@ -440,6 +440,44 @@ const l10nDefaults = <String, Map<String, String>>{
     'boReset': 'Reset',
     'boBraces': 'Keep words in curly brackets as they are: the app fills them in.',
     'boMain': 'Main headings',
+    'iWebBookings': 'Website bookings',
+    'srcWeb': 'Signed up on the website',
+    'webStaffTitle': 'Please use the phone app',
+    'webStaffBody':
+        'The web portal is for customers and the owner. Barbers and the partner work from the USTARA phone app.',
+    'downloadAndroid': 'Download the Android app',
+    'webPortalNote': 'Barbers and the partner sign in on the phone app.',
+    'myProfile': 'My profile',
+    'myProfileSub': 'Your name, photo, email and the nightly report',
+    'emailLabel': 'Email',
+    'emailHint': 'name@gmail.com',
+    'emailInvalid': 'Please check the email address',
+    'aboutMe': 'About you (optional)',
+    'dailyReportTitle': 'Nightly report email',
+    'dailyReportSub': 'Every night at 11 pm: today, the last 7 days and this month',
+    'sendReportNow': 'Send today\'s report now',
+    'reportSent': 'Report sent to your email',
+    'siteProfile': 'Website profile',
+    'siteProfileSub': 'Shop details, links, offer and photos on the website',
+    'siteAboutEn': 'About the shop (English)',
+    'siteAboutUr': 'About the shop (Urdu)',
+    'siteAddress': 'Address',
+    'siteDirections': 'How to find us',
+    'siteMaps': 'Google Maps link',
+    'sitePhone': 'Phone for calls',
+    'siteWhatsapp': 'WhatsApp number',
+    'siteInstagram': 'Instagram link',
+    'siteTiktok': 'TikTok link',
+    'siteFacebook': 'Facebook link',
+    'siteGoogleReview': 'Google review link',
+    'siteOfferEn': 'Offer on the website (English)',
+    'siteOfferUr': 'Offer on the website (Urdu)',
+    'siteGallery': 'Website photos',
+    'siteGalleryEmpty': 'No photos yet. The website shows USTARA artwork until you add real photos.',
+    'addPhoto': 'Add photo',
+    'siteSection': 'Shop',
+    'siteLinks': 'Contact and links',
+    'siteOffer': 'Offer',
   },
   'ur': {
     'appName': 'استرا',
@@ -875,6 +913,43 @@ const l10nDefaults = <String, Map<String, String>>{
     'boReset': 'اصل پر واپس',
     'boBraces': 'گھنگریالے بریکٹ والے الفاظ ویسے ہی رہنے دیں، ایپ انہیں خود بھرتی ہے۔',
     'boMain': 'اہم عنوانات',
+    'iWebBookings': 'ویب سائٹ سے بکنگ',
+    'srcWeb': 'ویب سائٹ سے رجسٹر ہوا',
+    'webStaffTitle': 'براہ کرم فون ایپ استعمال کریں',
+    'webStaffBody': 'ویب پورٹل گاہکوں اور مالک کے لیے ہے۔ باربر اور پارٹنر استرا فون ایپ سے کام کرتے ہیں۔',
+    'downloadAndroid': 'اینڈرائیڈ ایپ ڈاؤن لوڈ کریں',
+    'webPortalNote': 'باربر اور پارٹنر فون ایپ پر سائن ان کرتے ہیں۔',
+    'myProfile': 'میری پروفائل',
+    'myProfileSub': 'آپ کا نام، تصویر، ای میل اور رات کی رپورٹ',
+    'emailLabel': 'ای میل',
+    'emailHint': 'name@gmail.com',
+    'emailInvalid': 'براہ کرم ای میل ایڈریس چیک کریں',
+    'aboutMe': 'آپ کے بارے میں (اختیاری)',
+    'dailyReportTitle': 'رات کی رپورٹ ای میل',
+    'dailyReportSub': 'ہر رات 11 بجے: آج، پچھلے 7 دن اور یہ مہینہ',
+    'sendReportNow': 'آج کی رپورٹ ابھی بھیجیں',
+    'reportSent': 'رپورٹ آپ کی ای میل پر بھیج دی گئی',
+    'siteProfile': 'ویب سائٹ پروفائل',
+    'siteProfileSub': 'ویب سائٹ پر دکان کی تفصیل، لنکس، آفر اور تصاویر',
+    'siteAboutEn': 'دکان کے بارے میں (انگریزی)',
+    'siteAboutUr': 'دکان کے بارے میں (اردو)',
+    'siteAddress': 'پتہ',
+    'siteDirections': 'ہم تک کیسے پہنچیں',
+    'siteMaps': 'گوگل میپس لنک',
+    'sitePhone': 'کال کے لیے فون',
+    'siteWhatsapp': 'واٹس ایپ نمبر',
+    'siteInstagram': 'انسٹاگرام لنک',
+    'siteTiktok': 'ٹک ٹاک لنک',
+    'siteFacebook': 'فیس بک لنک',
+    'siteGoogleReview': 'گوگل ریویو لنک',
+    'siteOfferEn': 'ویب سائٹ پر آفر (انگریزی)',
+    'siteOfferUr': 'ویب سائٹ پر آفر (اردو)',
+    'siteGallery': 'ویب سائٹ کی تصاویر',
+    'siteGalleryEmpty': 'ابھی کوئی تصویر نہیں۔ اصل تصاویر لگنے تک ویب سائٹ پر استرا کا ڈیزائن دکھایا جائے گا۔',
+    'addPhoto': 'تصویر شامل کریں',
+    'siteSection': 'دکان',
+    'siteLinks': 'رابطہ اور لنکس',
+    'siteOffer': 'آفر',
   },
 };
 
@@ -1607,6 +1682,80 @@ class L10nWithOverrides extends L10n {
   String get boBraces => overrides['boBraces'] ?? base.boBraces;
   @override
   String get boMain => overrides['boMain'] ?? base.boMain;
+  @override
+  String get iWebBookings => overrides['iWebBookings'] ?? base.iWebBookings;
+  @override
+  String get srcWeb => overrides['srcWeb'] ?? base.srcWeb;
+  @override
+  String get webStaffTitle => overrides['webStaffTitle'] ?? base.webStaffTitle;
+  @override
+  String get webStaffBody => overrides['webStaffBody'] ?? base.webStaffBody;
+  @override
+  String get downloadAndroid => overrides['downloadAndroid'] ?? base.downloadAndroid;
+  @override
+  String get webPortalNote => overrides['webPortalNote'] ?? base.webPortalNote;
+  @override
+  String get myProfile => overrides['myProfile'] ?? base.myProfile;
+  @override
+  String get myProfileSub => overrides['myProfileSub'] ?? base.myProfileSub;
+  @override
+  String get emailLabel => overrides['emailLabel'] ?? base.emailLabel;
+  @override
+  String get emailHint => overrides['emailHint'] ?? base.emailHint;
+  @override
+  String get emailInvalid => overrides['emailInvalid'] ?? base.emailInvalid;
+  @override
+  String get aboutMe => overrides['aboutMe'] ?? base.aboutMe;
+  @override
+  String get dailyReportTitle => overrides['dailyReportTitle'] ?? base.dailyReportTitle;
+  @override
+  String get dailyReportSub => overrides['dailyReportSub'] ?? base.dailyReportSub;
+  @override
+  String get sendReportNow => overrides['sendReportNow'] ?? base.sendReportNow;
+  @override
+  String get reportSent => overrides['reportSent'] ?? base.reportSent;
+  @override
+  String get siteProfile => overrides['siteProfile'] ?? base.siteProfile;
+  @override
+  String get siteProfileSub => overrides['siteProfileSub'] ?? base.siteProfileSub;
+  @override
+  String get siteAboutEn => overrides['siteAboutEn'] ?? base.siteAboutEn;
+  @override
+  String get siteAboutUr => overrides['siteAboutUr'] ?? base.siteAboutUr;
+  @override
+  String get siteAddress => overrides['siteAddress'] ?? base.siteAddress;
+  @override
+  String get siteDirections => overrides['siteDirections'] ?? base.siteDirections;
+  @override
+  String get siteMaps => overrides['siteMaps'] ?? base.siteMaps;
+  @override
+  String get sitePhone => overrides['sitePhone'] ?? base.sitePhone;
+  @override
+  String get siteWhatsapp => overrides['siteWhatsapp'] ?? base.siteWhatsapp;
+  @override
+  String get siteInstagram => overrides['siteInstagram'] ?? base.siteInstagram;
+  @override
+  String get siteTiktok => overrides['siteTiktok'] ?? base.siteTiktok;
+  @override
+  String get siteFacebook => overrides['siteFacebook'] ?? base.siteFacebook;
+  @override
+  String get siteGoogleReview => overrides['siteGoogleReview'] ?? base.siteGoogleReview;
+  @override
+  String get siteOfferEn => overrides['siteOfferEn'] ?? base.siteOfferEn;
+  @override
+  String get siteOfferUr => overrides['siteOfferUr'] ?? base.siteOfferUr;
+  @override
+  String get siteGallery => overrides['siteGallery'] ?? base.siteGallery;
+  @override
+  String get siteGalleryEmpty => overrides['siteGalleryEmpty'] ?? base.siteGalleryEmpty;
+  @override
+  String get addPhoto => overrides['addPhoto'] ?? base.addPhoto;
+  @override
+  String get siteSection => overrides['siteSection'] ?? base.siteSection;
+  @override
+  String get siteLinks => overrides['siteLinks'] ?? base.siteLinks;
+  @override
+  String get siteOffer => overrides['siteOffer'] ?? base.siteOffer;
   @override
   String hello(String name) {
     final t = overrides['hello'];

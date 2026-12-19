@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../config.dart';
 import '../../data/providers.dart';
 import '../../domain/models.dart';
 import '../../theme/ustara_theme.dart';
@@ -35,10 +36,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     final l = context.l10n;
     final backend = ref.watch(backendProvider);
     final lang = ref.watch(localeProvider);
+    final side = ((MediaQuery.sizeOf(context).width - 460) / 2).clamp(24.0, double.infinity);
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: EdgeInsets.symmetric(horizontal: side, vertical: 24),
           children: [
             const SizedBox(height: 32),
             const Center(child: BrandLogo(size: 96, fallback: _Badge())),
@@ -80,8 +82,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               const SizedBox(height: 12),
               for (final (role, label, icon) in [
                 (Role.customer, l.roleCustomer, Icons.person),
-                (Role.barber, l.roleBarber, Icons.content_cut),
-                (Role.partner, l.rolePartner, Icons.storefront),
+                if (!AppConfig.webPortal) (Role.barber, l.roleBarber, Icons.content_cut),
+                if (!AppConfig.webPortal) (Role.partner, l.rolePartner, Icons.storefront),
                 (Role.admin, l.roleAdmin, Icons.insights),
               ])
                 Padding(
@@ -129,6 +131,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   },
                   child: Text(l.sendCode),
                 ),
+            ],
+            if (AppConfig.webPortal) ...[
+              const SizedBox(height: 24),
+              Text(
+                l.webPortalNote,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: UstaraColors.ivoryMuted),
+              ),
             ],
           ],
         ),

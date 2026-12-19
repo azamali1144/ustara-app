@@ -20,6 +20,8 @@ const featureCatalog = <FeatureDef>[
   FeatureDef('customer.packages', Role.customer, 'Groom and event packages', 'دولہا اور تقریب پیکج'),
   FeatureDef('customer.referrals', Role.customer, 'Refer a friend', 'دوست کو بتائیں'),
   FeatureDef('customer.voice', Role.customer, 'Voice helper (mic)', 'آواز سے مدد (مائیک)'),
+  FeatureDef('web.booking', Role.customer, 'Book from the website', 'ویب سائٹ سے بکنگ'),
+  FeatureDef('web.queue', Role.customer, 'Join the line from the website', 'ویب سائٹ سے لائن میں شامل ہوں'),
   // Barber
   FeatureDef('barber.earnings', Role.barber, 'Earnings tab', 'کمائی', screen: 'earnings'),
   FeatureDef('barber.advance', Role.barber, 'Ask for advance', 'ایڈوانس کی درخواست'),
@@ -37,6 +39,93 @@ const featureCatalog = <FeatureDef>[
   FeatureDef('admin.voice', Role.admin, 'Voice helper (mic)', 'آواز سے مدد (مائیک)'),
 ];
 
+/// The shop's public profile on the website, edited by the owner in the app
+/// or the web portal. Until real photos exist the site uses brand artwork.
+class ShopSite {
+  const ShopSite({
+    this.aboutEn = '',
+    this.aboutUr = '',
+    this.address = '',
+    this.directions = '',
+    this.mapsUrl = '',
+    this.phone = '',
+    this.whatsapp = '',
+    this.instagram = '',
+    this.tiktok = '',
+    this.facebook = '',
+    this.googleReviewUrl = '',
+    this.offerEn = '',
+    this.offerUr = '',
+    this.gallery = const [],
+  });
+
+  final String aboutEn;
+  final String aboutUr;
+  final String address;
+  final String directions;
+  final String mapsUrl;
+  final String phone;
+  final String whatsapp;
+  final String instagram;
+  final String tiktok;
+  final String facebook;
+  final String googleReviewUrl;
+  final String offerEn;
+  final String offerUr;
+
+  /// Photo addresses for the website gallery. Empty means brand artwork.
+  final List<String> gallery;
+
+  static const fields = [
+    'aboutEn', 'aboutUr', 'address', 'directions', 'mapsUrl', 'phone', 'whatsapp', //
+    'instagram', 'tiktok', 'facebook', 'googleReviewUrl', 'offerEn', 'offerUr',
+  ];
+
+  Map<String, Object?> toMap() => {
+    'aboutEn': aboutEn,
+    'aboutUr': aboutUr,
+    'address': address,
+    'directions': directions,
+    'mapsUrl': mapsUrl,
+    'phone': phone,
+    'whatsapp': whatsapp,
+    'instagram': instagram,
+    'tiktok': tiktok,
+    'facebook': facebook,
+    'googleReviewUrl': googleReviewUrl,
+    'offerEn': offerEn,
+    'offerUr': offerUr,
+    'gallery': gallery,
+  };
+
+  factory ShopSite.fromMap(Map<String, Object?>? m) {
+    if (m == null) return const ShopSite();
+    String v(String k) => (m[k] as String?)?.trim() ?? '';
+    return ShopSite(
+      aboutEn: v('aboutEn'),
+      aboutUr: v('aboutUr'),
+      address: v('address'),
+      directions: v('directions'),
+      mapsUrl: v('mapsUrl'),
+      phone: v('phone'),
+      whatsapp: v('whatsapp'),
+      instagram: v('instagram'),
+      tiktok: v('tiktok'),
+      facebook: v('facebook'),
+      googleReviewUrl: v('googleReviewUrl'),
+      offerEn: v('offerEn'),
+      offerUr: v('offerUr'),
+      gallery: ((m['gallery'] as List?) ?? const []).whereType<String>().toList(),
+    );
+  }
+
+  /// Builds a copy from the editor's field values.
+  factory ShopSite.fromFields(Map<String, String> f, {List<String> gallery = const []}) =>
+      ShopSite.fromMap({...f, 'gallery': gallery});
+
+  String value(String field) => (toMap()[field] as String?) ?? '';
+}
+
 /// Everything the owner controls from Backoffice: switches, voice phrases,
 /// brand, theme and the app's own words.
 class AppConfig {
@@ -47,6 +136,7 @@ class AppConfig {
     this.logoUrl,
     this.theme = 'brass',
     this.texts = const {},
+    this.site = const ShopSite(),
   });
 
   /// Feature key to on/off. Missing means on.
@@ -64,6 +154,9 @@ class AppConfig {
 
   /// Language ('en'/'ur') to text key to the owner's text.
   final Map<String, Map<String, String>> texts;
+
+  /// The website's shop profile.
+  final ShopSite site;
 
   bool on(String key) => features[key] ?? true;
 
@@ -83,6 +176,7 @@ class AppConfig {
     bool clearLogo = false,
     String? theme,
     Map<String, Map<String, String>>? texts,
+    ShopSite? site,
   }) => AppConfig(
     features: features ?? this.features,
     voicePhrases: voicePhrases ?? this.voicePhrases,
@@ -90,6 +184,7 @@ class AppConfig {
     logoUrl: clearLogo ? null : (logoUrl ?? this.logoUrl),
     theme: theme ?? this.theme,
     texts: texts ?? this.texts,
+    site: site ?? this.site,
   );
 
   Map<String, Object?> toMap() => {
@@ -99,6 +194,7 @@ class AppConfig {
     'logoUrl': logoUrl,
     'theme': theme,
     'texts': texts,
+    'site': site.toMap(),
   };
 
   factory AppConfig.fromMap(Map<String, Object?>? m) {
@@ -113,6 +209,7 @@ class AppConfig {
       hideDefaultPhrases: ((m['hideDefaultPhrases'] as List?) ?? const []).whereType<String>().toSet(),
       logoUrl: m['logoUrl'] as String?,
       theme: (m['theme'] as String?) ?? 'brass',
+      site: ShopSite.fromMap((m['site'] as Map?)?.cast<String, Object?>()),
       texts: {
         for (final e in map(m['texts']).entries)
           e.key: {

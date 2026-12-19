@@ -191,8 +191,7 @@ class L10nUr extends L10n {
   String get rateVisit => 'آپ کا وزٹ کیسا رہا؟';
 
   @override
-  String get rateLowPrompt =>
-      'معذرت۔ ہمیں بتائیں کیا غلط ہوا؛ یہ سیدھا مالک کو جائے گا۔';
+  String get rateLowPrompt => 'معذرت۔ ہمیں بتائیں کیا غلط ہوا؛ یہ سیدھا مالک کو جائے گا۔';
 
   @override
   String get rateHighPrompt => 'شکریہ! کیا آپ گوگل پر ریویو دیں گے؟';
@@ -408,8 +407,7 @@ class L10nUr extends L10n {
   String get inviteStaff => 'اسٹاف شامل کریں';
 
   @override
-  String get inviteHint =>
-      'وہ اس فون نمبر سے سائن اِن کر کے رسائی حاصل کریں گے۔';
+  String get inviteHint => 'وہ اس فون نمبر سے سائن اِن کر کے رسائی حاصل کریں گے۔';
 
   @override
   String get staffAdded => 'اسٹاف شامل ہو گیا';
@@ -584,8 +582,7 @@ class L10nUr extends L10n {
   String get join => 'شامل ہوں';
 
   @override
-  String get membershipRequested =>
-      'درخواست ہو گئی۔ شروع کرنے کے لیے کاؤنٹر پر ادائیگی کریں۔';
+  String get membershipRequested => 'درخواست ہو گئی۔ شروع کرنے کے لیے کاؤنٹر پر ادائیگی کریں۔';
 
   @override
   String membershipActive(int n, String date) {
@@ -733,8 +730,7 @@ class L10nUr extends L10n {
   String get cardSlipNumber => 'کارڈ سلپ نمبر';
 
   @override
-  String get paymentRefHelp =>
-      'ادائیگی لیں دبانے سے پہلے دکان کے فون پر رقم آنے کی تصدیق کریں۔';
+  String get paymentRefHelp => 'ادائیگی لیں دبانے سے پہلے دکان کے فون پر رقم آنے کی تصدیق کریں۔';
 
   @override
   String get howJazzCash => 'گاہک اپنی جاز کیش ایپ سے اس نمبر پر رقم بھیجے:';
@@ -743,15 +739,13 @@ class L10nUr extends L10n {
   String get howEasypaisa => 'گاہک اپنی ایزی پیسہ ایپ سے اس نمبر پر رقم بھیجے:';
 
   @override
-  String get howRaast =>
-      'گاہک کسی بھی بینک ایپ میں راسٹ چنے اور اس راسٹ آئی ڈی پر بھیجے۔ رقم فوراً اور مفت آتی ہے۔';
+  String get howRaast => 'گاہک کسی بھی بینک ایپ میں راسٹ چنے اور اس راسٹ آئی ڈی پر بھیجے۔ رقم فوراً اور مفت آتی ہے۔';
 
   @override
   String get howCard => 'کارڈ مشین پر کارڈ لگائیں، پھر سلپ نمبر لکھیں۔';
 
   @override
-  String get noAccountSet =>
-      'مالک نے ابھی یہ اکاؤنٹ شامل نہیں کیا (مالک > میں > ادائیگی اکاؤنٹس)۔';
+  String get noAccountSet => 'مالک نے ابھی یہ اکاؤنٹ شامل نہیں کیا (مالک > میں > ادائیگی اکاؤنٹس)۔';
 
   @override
   String get accountTitle => 'اکاؤنٹ ٹائٹل (اکاؤنٹ پر نام)';
@@ -769,8 +763,7 @@ class L10nUr extends L10n {
   String get paymentAccounts => 'ادائیگی اکاؤنٹس';
 
   @override
-  String get paymentAccountsHint =>
-      'کاؤنٹر پر دکھائی جانے والی جاز کیش، ایزی پیسہ، راسٹ اور کارڈ کی تفصیل';
+  String get paymentAccountsHint => 'کاؤنٹر پر دکھائی جانے والی جاز کیش، ایزی پیسہ، راسٹ اور کارڈ کی تفصیل';
 
   @override
   String get waitingInQueue => 'قطار میں انتظار';
@@ -1372,8 +1365,7 @@ class L10nUr extends L10n {
   String get boTitle => 'بیک آفس';
 
   @override
-  String get boSubtitle =>
-      'کسی کی جگہ کام، فیچرز آن یا آف، آواز کے جملے، برانڈ، تھیم اور الفاظ';
+  String get boSubtitle => 'کسی کی جگہ کام، فیچرز آن یا آف، آواز کے جملے، برانڈ، تھیم اور الفاظ';
 
   @override
   String get boActAs => 'کسی کی جگہ کام کریں';
@@ -1389,15 +1381,13 @@ class L10nUr extends L10n {
   String get boFeatures => 'فیچرز آن یا آف';
 
   @override
-  String get boFeaturesHelp =>
-      'جس فیچر کی ضرورت نہیں اسے بند کریں۔ وہ ان کی سکرین سے ہٹ جائے گا۔';
+  String get boFeaturesHelp => 'جس فیچر کی ضرورت نہیں اسے بند کریں۔ وہ ان کی سکرین سے ہٹ جائے گا۔';
 
   @override
   String get boVoice => '\"آپ یہ کہہ سکتے ہیں\" جملے';
 
   @override
-  String get boVoiceHelp =>
-      'مائیک کے نیچے دکھنے والے جملے انگلش اور اردو میں شامل کریں۔ ہٹانے کے لیے × دبائیں۔';
+  String get boVoiceHelp => 'مائیک کے نیچے دکھنے والے جملے انگلش اور اردو میں شامل کریں۔ ہٹانے کے لیے × دبائیں۔';
 
   @override
   String get boAddPhrase => 'جملہ شامل کریں';
@@ -1445,8 +1435,7 @@ class L10nUr extends L10n {
   String get boTexts => 'عنوانات اور الفاظ';
 
   @override
-  String get boTextsHelp =>
-      'کوئی بھی عنوان یا تفصیل انگلش اور اردو میں بدلیں۔ خالی چھوڑیں تو اصل الفاظ رہیں گے۔';
+  String get boTextsHelp => 'کوئی بھی عنوان یا تفصیل انگلش اور اردو میں بدلیں۔ خالی چھوڑیں تو اصل الفاظ رہیں گے۔';
 
   @override
   String get boSearchTexts => 'سب الفاظ میں تلاش کریں';
@@ -1461,9 +1450,119 @@ class L10nUr extends L10n {
   String get boReset => 'اصل پر واپس';
 
   @override
-  String get boBraces =>
-      'گھنگریالے بریکٹ والے الفاظ ویسے ہی رہنے دیں، ایپ انہیں خود بھرتی ہے۔';
+  String get boBraces => 'گھنگریالے بریکٹ والے الفاظ ویسے ہی رہنے دیں، ایپ انہیں خود بھرتی ہے۔';
 
   @override
   String get boMain => 'اہم عنوانات';
+
+  @override
+  String get iWebBookings => 'ویب سائٹ سے بکنگ';
+
+  @override
+  String get srcWeb => 'ویب سائٹ سے رجسٹر ہوا';
+
+  @override
+  String get webStaffTitle => 'براہ کرم فون ایپ استعمال کریں';
+
+  @override
+  String get webStaffBody => 'ویب پورٹل گاہکوں اور مالک کے لیے ہے۔ باربر اور پارٹنر استرا فون ایپ سے کام کرتے ہیں۔';
+
+  @override
+  String get downloadAndroid => 'اینڈرائیڈ ایپ ڈاؤن لوڈ کریں';
+
+  @override
+  String get webPortalNote => 'باربر اور پارٹنر فون ایپ پر سائن ان کرتے ہیں۔';
+
+  @override
+  String get myProfile => 'میری پروفائل';
+
+  @override
+  String get myProfileSub => 'آپ کا نام، تصویر، ای میل اور رات کی رپورٹ';
+
+  @override
+  String get emailLabel => 'ای میل';
+
+  @override
+  String get emailHint => 'name@gmail.com';
+
+  @override
+  String get emailInvalid => 'براہ کرم ای میل ایڈریس چیک کریں';
+
+  @override
+  String get aboutMe => 'آپ کے بارے میں (اختیاری)';
+
+  @override
+  String get dailyReportTitle => 'رات کی رپورٹ ای میل';
+
+  @override
+  String get dailyReportSub => 'ہر رات 11 بجے: آج، پچھلے 7 دن اور یہ مہینہ';
+
+  @override
+  String get sendReportNow => 'آج کی رپورٹ ابھی بھیجیں';
+
+  @override
+  String get reportSent => 'رپورٹ آپ کی ای میل پر بھیج دی گئی';
+
+  @override
+  String get siteProfile => 'ویب سائٹ پروفائل';
+
+  @override
+  String get siteProfileSub => 'ویب سائٹ پر دکان کی تفصیل، لنکس، آفر اور تصاویر';
+
+  @override
+  String get siteAboutEn => 'دکان کے بارے میں (انگریزی)';
+
+  @override
+  String get siteAboutUr => 'دکان کے بارے میں (اردو)';
+
+  @override
+  String get siteAddress => 'پتہ';
+
+  @override
+  String get siteDirections => 'ہم تک کیسے پہنچیں';
+
+  @override
+  String get siteMaps => 'گوگل میپس لنک';
+
+  @override
+  String get sitePhone => 'کال کے لیے فون';
+
+  @override
+  String get siteWhatsapp => 'واٹس ایپ نمبر';
+
+  @override
+  String get siteInstagram => 'انسٹاگرام لنک';
+
+  @override
+  String get siteTiktok => 'ٹک ٹاک لنک';
+
+  @override
+  String get siteFacebook => 'فیس بک لنک';
+
+  @override
+  String get siteGoogleReview => 'گوگل ریویو لنک';
+
+  @override
+  String get siteOfferEn => 'ویب سائٹ پر آفر (انگریزی)';
+
+  @override
+  String get siteOfferUr => 'ویب سائٹ پر آفر (اردو)';
+
+  @override
+  String get siteGallery => 'ویب سائٹ کی تصاویر';
+
+  @override
+  String get siteGalleryEmpty => 'ابھی کوئی تصویر نہیں۔ اصل تصاویر لگنے تک ویب سائٹ پر استرا کا ڈیزائن دکھایا جائے گا۔';
+
+  @override
+  String get addPhoto => 'تصویر شامل کریں';
+
+  @override
+  String get siteSection => 'دکان';
+
+  @override
+  String get siteLinks => 'رابطہ اور لنکس';
+
+  @override
+  String get siteOffer => 'آفر';
 }

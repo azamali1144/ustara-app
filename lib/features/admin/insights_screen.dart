@@ -330,6 +330,7 @@ class _InsightsBody extends ConsumerWidget {
         _Panel(
           children: [
             _Line(l.iAppBookings, '${x.appBookings}'),
+            _Line(l.iWebBookings, '${x.webBookings}'),
             _Line(l.iWalkIns, '${x.walkIns}'),
             _Line(l.iNoShows, '${x.noShows}', warn: x.noShows > 0),
             _Line(l.iCancelled, '${x.cancelled}'),
@@ -369,6 +370,7 @@ String _sourceLabel(BuildContext context, String source) {
   return switch (source) {
     'counter' => l.srcCounter,
     'whatsapp' => l.srcWhatsapp,
+    'web' => l.srcWeb,
     _ => l.srcApp,
   };
 }
