@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// Build-time settings, passed with --dart-define (see docs/SETUP.md).
 ///
@@ -25,7 +26,7 @@ class AppConfig {
   /// Force demo mode even when Firebase values are present.
   static const forceDemo = bool.fromEnvironment('USTARA_DEMO');
 
-  static bool get hasFirebase => _apiKey.isNotEmpty && _projectId.isNotEmpty;
+  static bool get hasFirebase => _apiKey.isNotEmpty && _projectId.isNotEmpty && (!kIsWeb || _webAppId.isNotEmpty);
   static bool get useDemo => forceDemo || !hasFirebase;
 
   static FirebaseOptions firebaseOptions({required bool ios, bool web = false}) => FirebaseOptions(
