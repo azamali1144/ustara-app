@@ -69,6 +69,7 @@ const Map<Role, Map<String, List<String>>> voiceExamples = {
       'Shop mein kaun aaya?',
       'Pending approvals?',
       'Sab se zyada repeat customers kis ke hain?',
+      'Report kholo',
       'Team kholo',
       'Line mein kitne log hain?',
       'Urdu mein karo',
@@ -78,6 +79,7 @@ const Map<Role, Map<String, List<String>>> voiceExamples = {
       'دکان میں کون آیا؟',
       'کتنی منظوری باقی ہیں؟',
       'سب سے زیادہ گاہک کس کے ہیں؟',
+      'رپورٹ کھولو',
       'ٹیم کھولو',
       'لائن میں کتنے لوگ ہیں؟',
       'انگلش میں کرو',
@@ -521,6 +523,7 @@ String screenLabel(BuildContext context, String screen) {
     'stock' => l.navStock,
     'team' => l.navTeam,
     'inbox' => l.navInbox,
+    'insights' => l.navInsights,
     _ => l.navMe,
   };
 }

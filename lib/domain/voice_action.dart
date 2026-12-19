@@ -99,7 +99,7 @@ const Map<Role, List<String>> roleScreens = {
   Role.customer: ['home', 'book', 'queue', 'rewards', 'profile'],
   Role.barber: ['today', 'earnings', 'me'],
   Role.partner: ['floor', 'counter', 'cash', 'stock', 'me'],
-  Role.admin: ['home', 'team', 'floor', 'inbox', 'me'],
+  Role.admin: ['home', 'insights', 'team', 'inbox', 'me'],
 };
 
 /// Who is speaking and what they are looking at. Sent to the AI so a short
@@ -460,6 +460,7 @@ const _screenWords = {
   'counter': ['counter', 'bill', 'payment', 'کاؤنٹر', 'بل'],
   'cash': ['cash', 'drawer', 'galla', 'gallah', 'گلہ', 'دراز', 'کیش'],
   'stock': ['stock', 'saman', 'samaan', 'سٹاک', 'اسٹاک', 'سامان'],
+  'insights': ['insight', 'stats', 'report', 'riport', 'hisaab', 'hisab', 'analysis', 'رپورٹ', 'حساب', 'اعداد'],
   'team': ['team', 'staff', 'attendance', 'hazri', 'haazri', 'ٹیم', 'سٹاف', 'حاضری'],
   'inbox': ['inbox', 'approval', 'manzoori', 'request', 'درخواست', 'منظوری', 'ان باکس'],
   'me': ['my page', 'mera page', 'میرا صفحہ', 'میرا پیج'],
@@ -484,6 +485,7 @@ String? resolveScreen(String? target, Role role) {
     'inbox': 'home',
     'stock': 'me',
   };
+  if (role == Role.admin && const {'floor', 'queue', 'counter', 'cash', 'today'}.contains(target)) return 'home';
   final alt = aliases[target];
   if (alt != null && screens.contains(alt)) return alt;
   if (target == 'home') return screens.first;

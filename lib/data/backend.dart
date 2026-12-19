@@ -1,4 +1,5 @@
 import '../domain/growth.dart';
+import '../domain/insights.dart';
 import '../domain/models.dart';
 import '../domain/scale.dart';
 import '../domain/team.dart';
@@ -160,6 +161,11 @@ abstract class Backend {
 
   /// Profile picture: [bytes] is a small JPEG. Null removes it.
   Future<void> setPhoto(List<int>? bytes);
+
+  // Owner insights: every customer with when they registered, and bookings
+  // over a period (no-shows, cancellations, walk-ins, waits).
+  Stream<List<CustomerRecord>> watchCustomers();
+  Stream<List<Booking>> watchBookingsBetween(DateTime from, DateTime to);
 
   // Voice. [screen] is the tab on show, so short phrases make sense.
   Future<VoiceAction> interpretVoice({String? audioPath, String? text, required String language, String screen = ''});

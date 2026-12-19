@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../domain/insights.dart';
 import '../domain/models.dart';
 import '../domain/team.dart';
 import 'backend.dart';
@@ -217,3 +218,9 @@ class NavController extends Notifier<NavRequest?> {
 
 /// Set by the voice agent to switch tabs; the shell listens and obeys.
 final navRequestProvider = NotifierProvider<NavController, NavRequest?>(NavController.new);
+
+// Owner insights
+final customersProvider = StreamProvider<List<CustomerRecord>>((ref) => ref.watch(backendProvider).watchCustomers());
+final bookingsBetweenProvider = StreamProvider.family<List<Booking>, DayRange>(
+  (ref, r) => ref.watch(backendProvider).watchBookingsBetween(r.from, r.to),
+);

@@ -9,6 +9,7 @@ import '../../domain/voice_action.dart';
 import '../../domain/phone.dart';
 import '../../theme/ustara_theme.dart';
 import '../common/voice.dart';
+import 'insights_screen.dart';
 import '../common/widgets.dart';
 import '../customer/customer_shell.dart' show ProfileScreen;
 import '../growth/owner_tools.dart';
@@ -34,8 +35,8 @@ class AdminShell extends ConsumerWidget {
       screens: roleScreens[Role.admin]!,
       tabs: [
         (Icons.insights, l.navHome, const AdminDashboard()),
+        (Icons.bar_chart, l.navInsights, const InsightsScreen()),
         (Icons.groups_outlined, l.navTeam, const TeamScreen()),
-        (Icons.grid_view, l.navFloor, const FloorBoard()),
         (
           pending > 0 ? Icons.mark_email_unread : Icons.inbox_outlined,
           '${l.navInbox}${pending > 0 ? ' ($pending)' : ''}',
@@ -87,6 +88,20 @@ class AdminDashboard extends ConsumerWidget {
               icon: Icons.account_balance_wallet_outlined,
             ),
           ],
+        ),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          key: const Key('live-floor'),
+          icon: const Icon(Icons.grid_view),
+          label: Text(l.liveFloor),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => Scaffold(
+                appBar: AppBar(title: Text(l.navFloor)),
+                body: const FloorBoard(),
+              ),
+            ),
+          ),
         ),
         const SizedBox(height: 10),
         const FootfallTile(),

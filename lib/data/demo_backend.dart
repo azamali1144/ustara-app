@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:uuid/uuid.dart';
 
 import '../domain/billing.dart';
 import '../domain/growth.dart';
+import '../domain/insights.dart';
 import '../domain/models.dart';
 import '../domain/permissions.dart';
 import '../domain/scale.dart';
@@ -26,6 +28,9 @@ class DemoBackend implements Backend {
 
   AppUser? _session;
   final Map<String, AppUser> _users = {};
+
+  /// When and how each customer registered (for the owner's Insights).
+  final Map<String, (DateTime, String)> _registered = {};
   final List<Service> _services = [];
   final List<Barber> _barbers = [];
   final Map<String, Booking> _bookings = {};
@@ -127,6 +132,133 @@ class DemoBackend implements Backend {
     ]);
   }
 
+  /// Four weeks of past visits, new customers, no-shows and cancellations,
+  /// so the owner's Insights have something real-looking to show.
+  void _seedHistory(DateTime now, DateTime today) {
+    final rnd = Random(7);
+    const names = [
+      'Talha',
+      'Hassan',
+      'Umar',
+      'Fahad',
+      'Asad',
+      'Shoaib',
+      'Waqas',
+      'Noman',
+      'Arsalan',
+      'Salman',
+      'Rizwan',
+      'Atif',
+      'Yasir',
+      'Junaid',
+      'Shahzad',
+      'Nadeem',
+      'Tariq',
+      'Adil',
+      'Ibrahim',
+      'Zubair',
+    ];
+    const sources = ['app', 'counter', 'app', 'whatsapp', 'counter'];
+    _registered['c1'] = (today.subtract(const Duration(days: 150)), 'app');
+    _registered['c2'] = (today.subtract(const Duration(days: 90)), 'counter');
+    final ids = <String>[];
+    for (var i = 0; i < names.length; i++) {
+      final id = 'h$i';
+      ids.add(id);
+      // Two joined today, the rest spread over the last four weeks.
+      final at = i < 2
+          ? now.subtract(Duration(minutes: 40 + 70 * i))
+          : today.subtract(Duration(days: 1 + (i * 3) % 28, hours: -(11 + i % 9)));
+      _users[id] = AppUser(
+        id: id,
+        name: names[i],
+        phone: '+92300${(7000000 + i * 13579).toString()}',
+        role: Role.customer,
+      );
+      _registered[id] = (at, sources[i % sources.length]);
+    }
+    const combos = [
+      ['haircut'],
+      ['haircut'],
+      ['fade'],
+      ['fade', 'beard'],
+      ['beard'],
+      ['shave'],
+      ['haircut', 'beard'],
+      ['kids'],
+      ['facial'],
+      ['fade', 'hot_towel'],
+      ['haircut', 'facial'],
+      ['shave', 'hot_towel'],
+    ];
+    const methods = [
+      PaymentMethod.cash,
+      PaymentMethod.cash,
+      PaymentMethod.cash,
+      PaymentMethod.jazzCash,
+      PaymentMethod.easypaisa,
+      PaymentMethod.raast,
+      PaymentMethod.card,
+    ];
+    const barberIds = ['ali', 'bilal', 'usman'];
+    var n = 0;
+    for (var d = 1; d <= 28; d++) {
+      final day = today.subtract(Duration(days: d));
+      final busy = day.weekday == DateTime.friday || day.weekday == DateTime.saturday || day.weekday == DateTime.sunday;
+      final count = (busy ? 11 : 6) + rnd.nextInt(5);
+      for (var k = 0; k < count; k++) {
+        final services = combos[rnd.nextInt(combos.length)];
+        final hour = 11 + [0, 1, 2, 3, 5, 6, 7, 7, 8, 8, 9, 10][rnd.nextInt(12)];
+        final at = day.add(Duration(hours: hour, minutes: rnd.nextInt(60)));
+        // Only customers who had registered by then can visit by name.
+        final known = ids.where((id) => _registered[id]!.$1.isBefore(at)).toList();
+        final named = known.isNotEmpty && rnd.nextInt(10) < 6;
+        final customerId = named ? known[rnd.nextInt(known.length)] : 'walk-h${n++}';
+        final customerName = named ? _users[customerId]!.name : names[rnd.nextInt(names.length)];
+        final barber = barberIds[rnd.nextInt(3)];
+        final id = 'hb${n++}';
+        final status = rnd.nextInt(20) == 0
+            ? BookingStatus.noShow
+            : rnd.nextInt(20) == 0
+            ? BookingStatus.cancelled
+            : BookingStatus.done;
+        final walkIn = !named || rnd.nextBool();
+        final queuedAt = walkIn ? at.subtract(Duration(minutes: 5 + rnd.nextInt(25))) : null;
+        _bookings[id] = Booking(
+          id: id,
+          customerId: customerId,
+          customerName: customerName,
+          serviceIds: services,
+          start: walkIn ? queuedAt! : at,
+          minutes: totalMinutes(services, _serviceMap),
+          barberId: barber,
+          status: status,
+          source: walkIn ? BookingSource.walkIn : BookingSource.app,
+          queuedAt: queuedAt,
+          startedAt: status == BookingStatus.done ? at : null,
+        );
+        if (status != BookingStatus.done) continue;
+        final lines = [
+          for (final sId in services)
+            BillLine(serviceId: sId, name: _serviceMap[sId]!.nameEn, price: _serviceMap[sId]!.price),
+        ];
+        _bills['b$id'] = Bill(
+          id: 'b$id',
+          bookingId: id,
+          customerId: customerId,
+          customerName: customerName,
+          barberId: barber,
+          lines: lines,
+          discount: rnd.nextInt(12) == 0 ? 100 : 0,
+          method: methods[rnd.nextInt(methods.length)],
+          createdAt: at.add(Duration(minutes: totalMinutes(services, _serviceMap))),
+          createdBy: 'p1',
+          tip: rnd.nextInt(4) == 0 ? 100 : 0,
+        );
+      }
+    }
+  }
+
   void _seed() {
     _settings = const ShopSettings(
       accountTitle: 'USTARA Barber Co. (sample)',
@@ -144,6 +276,7 @@ class DemoBackend implements Backend {
       Service(id: 'shave', nameEn: 'Straight-razor shave', nameUr: 'شیو', price: 500, minutes: 20),
       Service(id: 'kids', nameEn: 'Kids cut', nameUr: 'بچوں کا کٹ', price: 600, minutes: 25),
       Service(id: 'hot_towel', nameEn: 'Hot towel', nameUr: 'گرم تولیہ', price: 200, minutes: 10),
+      Service(id: 'facial', nameEn: 'Facial', nameUr: 'فیشل', price: 1500, minutes: 30),
     ]);
     _barbers.addAll(const [
       Barber(id: 'ali', name: 'Ali', chair: 1, rating: 4.9),
@@ -336,6 +469,7 @@ class DemoBackend implements Backend {
     );
     _footfall[dayKey(now)] = 13;
     _seedTeamDay(now, today, doneAt);
+    _seedHistory(now, today);
     _payRules['ali'] = const PayRule(monthlySalary: 25000, commissionPercent: 30);
     _payRules['bilal'] = const PayRule(monthlySalary: 22000, commissionPercent: 30);
     _payRules['usman'] = const PayRule(monthlySalary: 20000, commissionPercent: 25);
@@ -557,6 +691,7 @@ class DemoBackend implements Backend {
           phone: customerPhone ?? '',
           role: Role.customer,
         );
+        _registered[customerId] = (now, 'counter');
       }
     }
     final b = Booking(
@@ -1306,6 +1441,29 @@ class DemoBackend implements Backend {
       return VoiceAction(intent: VoiceIntent.unknown, transcript: action.transcript);
     }
     return action;
+  }
+
+  @override
+  Stream<List<CustomerRecord>> watchCustomers() {
+    _require(_me.role == Role.admin);
+    return _watch(
+      () => [
+        for (final u in _users.values.where((u) => u.role == Role.customer))
+          CustomerRecord(
+            id: u.id,
+            name: u.name,
+            phone: u.phone,
+            registeredAt: _registered[u.id]?.$1,
+            source: _registered[u.id]?.$2 ?? 'app',
+          ),
+      ],
+    );
+  }
+
+  @override
+  Stream<List<Booking>> watchBookingsBetween(DateTime from, DateTime to) {
+    _require(can(_me.role, Permission.manageAllBookings));
+    return _watch(() => _bookings.values.where((b) => !b.start.isBefore(from) && b.start.isBefore(to)).toList());
   }
 
   /// Test hook: sign in as any stored user.

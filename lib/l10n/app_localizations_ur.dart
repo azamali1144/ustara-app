@@ -191,8 +191,7 @@ class L10nUr extends L10n {
   String get rateVisit => 'آپ کا وزٹ کیسا رہا؟';
 
   @override
-  String get rateLowPrompt =>
-      'معذرت۔ ہمیں بتائیں کیا غلط ہوا؛ یہ سیدھا مالک کو جائے گا۔';
+  String get rateLowPrompt => 'معذرت۔ ہمیں بتائیں کیا غلط ہوا؛ یہ سیدھا مالک کو جائے گا۔';
 
   @override
   String get rateHighPrompt => 'شکریہ! کیا آپ گوگل پر ریویو دیں گے؟';
@@ -408,8 +407,7 @@ class L10nUr extends L10n {
   String get inviteStaff => 'اسٹاف شامل کریں';
 
   @override
-  String get inviteHint =>
-      'وہ اس فون نمبر سے سائن اِن کر کے رسائی حاصل کریں گے۔';
+  String get inviteHint => 'وہ اس فون نمبر سے سائن اِن کر کے رسائی حاصل کریں گے۔';
 
   @override
   String get staffAdded => 'اسٹاف شامل ہو گیا';
@@ -584,8 +582,7 @@ class L10nUr extends L10n {
   String get join => 'شامل ہوں';
 
   @override
-  String get membershipRequested =>
-      'درخواست ہو گئی۔ شروع کرنے کے لیے کاؤنٹر پر ادائیگی کریں۔';
+  String get membershipRequested => 'درخواست ہو گئی۔ شروع کرنے کے لیے کاؤنٹر پر ادائیگی کریں۔';
 
   @override
   String membershipActive(int n, String date) {
@@ -733,8 +730,7 @@ class L10nUr extends L10n {
   String get cardSlipNumber => 'کارڈ سلپ نمبر';
 
   @override
-  String get paymentRefHelp =>
-      'ادائیگی لیں دبانے سے پہلے دکان کے فون پر رقم آنے کی تصدیق کریں۔';
+  String get paymentRefHelp => 'ادائیگی لیں دبانے سے پہلے دکان کے فون پر رقم آنے کی تصدیق کریں۔';
 
   @override
   String get howJazzCash => 'گاہک اپنی جاز کیش ایپ سے اس نمبر پر رقم بھیجے:';
@@ -743,15 +739,13 @@ class L10nUr extends L10n {
   String get howEasypaisa => 'گاہک اپنی ایزی پیسہ ایپ سے اس نمبر پر رقم بھیجے:';
 
   @override
-  String get howRaast =>
-      'گاہک کسی بھی بینک ایپ میں راسٹ چنے اور اس راسٹ آئی ڈی پر بھیجے۔ رقم فوراً اور مفت آتی ہے۔';
+  String get howRaast => 'گاہک کسی بھی بینک ایپ میں راسٹ چنے اور اس راسٹ آئی ڈی پر بھیجے۔ رقم فوراً اور مفت آتی ہے۔';
 
   @override
   String get howCard => 'کارڈ مشین پر کارڈ لگائیں، پھر سلپ نمبر لکھیں۔';
 
   @override
-  String get noAccountSet =>
-      'مالک نے ابھی یہ اکاؤنٹ شامل نہیں کیا (مالک > میں > ادائیگی اکاؤنٹس)۔';
+  String get noAccountSet => 'مالک نے ابھی یہ اکاؤنٹ شامل نہیں کیا (مالک > میں > ادائیگی اکاؤنٹس)۔';
 
   @override
   String get accountTitle => 'اکاؤنٹ ٹائٹل (اکاؤنٹ پر نام)';
@@ -769,8 +763,7 @@ class L10nUr extends L10n {
   String get paymentAccounts => 'ادائیگی اکاؤنٹس';
 
   @override
-  String get paymentAccountsHint =>
-      'کاؤنٹر پر دکھائی جانے والی جاز کیش، ایزی پیسہ، راسٹ اور کارڈ کی تفصیل';
+  String get paymentAccountsHint => 'کاؤنٹر پر دکھائی جانے والی جاز کیش، ایزی پیسہ، راسٹ اور کارڈ کی تفصیل';
 
   @override
   String get waitingInQueue => 'قطار میں انتظار';
@@ -1162,4 +1155,183 @@ class L10nUr extends L10n {
 
   @override
   String get vTalk => 'استرا سے بات کریں';
+
+  @override
+  String get navInsights => 'رپورٹ';
+
+  @override
+  String get pToday => 'آج';
+
+  @override
+  String get pWeek => '7 دن';
+
+  @override
+  String get pMonth => 'اس مہینے';
+
+  @override
+  String get p30 => '30 دن';
+
+  @override
+  String get iSales => 'سیل';
+
+  @override
+  String get iBills => 'بل';
+
+  @override
+  String get iAvgBill => 'اوسط بل';
+
+  @override
+  String get iProfit => 'خرچے کے بعد';
+
+  @override
+  String get iExpenses => 'خرچے';
+
+  @override
+  String get iTips => 'ٹپ';
+
+  @override
+  String get iClients => 'گاہک';
+
+  @override
+  String iServices(int count) {
+    return 'کی گئی سروسز ($count)';
+  }
+
+  @override
+  String iTimes(int count) {
+    return '$count بار';
+  }
+
+  @override
+  String get iMethods => 'ادائیگی کیسے ہوئی';
+
+  @override
+  String get iBarbers => 'باربر';
+
+  @override
+  String iBarberLine(int clients, String sales, String avg) {
+    return '$clients گاہک · $sales · اوسط $avg';
+  }
+
+  @override
+  String iTopService(String name) {
+    return 'سب سے زیادہ: $name';
+  }
+
+  @override
+  String get iBusyHours => 'رش کے اوقات (سیل)';
+
+  @override
+  String get iBusyDays => 'مصروف دن (سیل)';
+
+  @override
+  String iNewCustomers(int count) {
+    return 'نئے گاہک ($count)';
+  }
+
+  @override
+  String iTotalCustomers(int count) {
+    return 'کل $count گاہک رجسٹرڈ ہیں';
+  }
+
+  @override
+  String get iNoNew => 'اس عرصے میں کوئی نیا گاہک نہیں۔';
+
+  @override
+  String get iCopy => 'فہرست کاپی کریں';
+
+  @override
+  String get iCopied => 'کاپی ہو گئی۔ واٹس ایپ یا شیٹ میں پیسٹ کریں۔';
+
+  @override
+  String get srcApp => 'ایپ سے رجسٹر ہوا';
+
+  @override
+  String get srcCounter => 'کاؤنٹر پر شامل کیا';
+
+  @override
+  String get srcWhatsapp => 'واٹس ایپ سے آیا';
+
+  @override
+  String get iCustomers => 'گاہک';
+
+  @override
+  String iNewVsReturning(int total, int returning, int fresh) {
+    return '$total گاہک: $returning دوبارہ آئے، $fresh پہلی بار';
+  }
+
+  @override
+  String get iTopCustomers => 'سب سے اچھے گاہک';
+
+  @override
+  String iVisitsSpend(int visits, String spend) {
+    return '$spend · کل $visits بار آئے';
+  }
+
+  @override
+  String get iMissing => '30 دن سے نہ آنے والے مستقل گاہک';
+
+  @override
+  String iLastSeen(int days) {
+    return 'آخری بار $days دن پہلے آئے';
+  }
+
+  @override
+  String get iBookings => 'بکنگ اور لائن';
+
+  @override
+  String get iAppBookings => 'ایپ سے بکنگ';
+
+  @override
+  String get iWalkIns => 'بغیر بکنگ آئے';
+
+  @override
+  String get iNoShows => 'بکنگ کر کے نہیں آئے';
+
+  @override
+  String get iCancelled => 'منسوخ';
+
+  @override
+  String get iAvgWait => 'لائن میں اوسط انتظار';
+
+  @override
+  String iMinutes(int m) {
+    return '$m منٹ';
+  }
+
+  @override
+  String get iDiscounts => 'رعایت اور مفت کٹنگ';
+
+  @override
+  String get iDiscountGiven => 'دی گئی رعایت';
+
+  @override
+  String iFreeCuts(int count) {
+    return 'مفت کٹنگ ($count)';
+  }
+
+  @override
+  String get iMembership => 'ممبرشپ میں شامل';
+
+  @override
+  String iVoided(int count) {
+    return 'حذف شدہ بل ($count)';
+  }
+
+  @override
+  String get iRatings => 'ریٹنگ';
+
+  @override
+  String iRatingLine(String avg, int count) {
+    return '$count ریٹنگز سے $avg ★';
+  }
+
+  @override
+  String get iNewToday => 'نئے گاہک';
+
+  @override
+  String get liveFloor => 'لائیو فلور: کرسیاں اور لائن';
+
+  @override
+  String get iEmpty => 'اس عرصے میں ابھی کوئی سیل نہیں۔';
 }

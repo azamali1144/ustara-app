@@ -154,6 +154,8 @@ export const onboard = onCall(async (req) => {
       language: existing.get("language") ?? "en",
       promotionsOptIn: existing.get("promotionsOptIn") ?? true,
       referralCode: existing.get("referralCode") ?? referralCode(name, uid),
+      // First sign-in: when and how they joined, for the owner's Insights.
+      ...(existing.get("registeredAt") ? {} : { registeredAt: Timestamp.now(), registeredBy: "app" }),
     },
     { merge: true },
   );

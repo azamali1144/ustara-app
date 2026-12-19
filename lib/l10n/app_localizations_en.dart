@@ -191,8 +191,7 @@ class L10nEn extends L10n {
   String get rateVisit => 'How was your visit?';
 
   @override
-  String get rateLowPrompt =>
-      'Sorry. Tell us what went wrong; it goes straight to the owner.';
+  String get rateLowPrompt => 'Sorry. Tell us what went wrong; it goes straight to the owner.';
 
   @override
   String get rateHighPrompt => 'Thank you! Would you leave us a Google review?';
@@ -408,8 +407,7 @@ class L10nEn extends L10n {
   String get inviteStaff => 'Add staff member';
 
   @override
-  String get inviteHint =>
-      'They get access when they sign in with this phone number.';
+  String get inviteHint => 'They get access when they sign in with this phone number.';
 
   @override
   String get staffAdded => 'Staff member added';
@@ -584,8 +582,7 @@ class L10nEn extends L10n {
   String get join => 'Join';
 
   @override
-  String get membershipRequested =>
-      'Requested. Pay at the counter to start it.';
+  String get membershipRequested => 'Requested. Pay at the counter to start it.';
 
   @override
   String membershipActive(int n, String date) {
@@ -733,28 +730,23 @@ class L10nEn extends L10n {
   String get cardSlipNumber => 'Card slip number';
 
   @override
-  String get paymentRefHelp =>
-      'Check the payment arrived on the shop\'s phone before tapping Take payment.';
+  String get paymentRefHelp => 'Check the payment arrived on the shop\'s phone before tapping Take payment.';
 
   @override
-  String get howJazzCash =>
-      'Customer sends the money from their JazzCash app to:';
+  String get howJazzCash => 'Customer sends the money from their JazzCash app to:';
 
   @override
-  String get howEasypaisa =>
-      'Customer sends the money from their Easypaisa app to:';
+  String get howEasypaisa => 'Customer sends the money from their Easypaisa app to:';
 
   @override
   String get howRaast =>
       'Customer opens any bank app, chooses Raast, and sends to this Raast ID. It arrives in seconds, free.';
 
   @override
-  String get howCard =>
-      'Swipe or tap the card on the card machine, then enter the slip number.';
+  String get howCard => 'Swipe or tap the card on the card machine, then enter the slip number.';
 
   @override
-  String get noAccountSet =>
-      'The owner has not added this account yet (Owner > Me > Payment accounts).';
+  String get noAccountSet => 'The owner has not added this account yet (Owner > Me > Payment accounts).';
 
   @override
   String get accountTitle => 'Account title (name on the account)';
@@ -772,8 +764,7 @@ class L10nEn extends L10n {
   String get paymentAccounts => 'Payment accounts';
 
   @override
-  String get paymentAccountsHint =>
-      'JazzCash, Easypaisa, Raast and card details shown at the counter';
+  String get paymentAccountsHint => 'JazzCash, Easypaisa, Raast and card details shown at the counter';
 
   @override
   String get waitingInQueue => 'Waiting in queue';
@@ -1110,8 +1101,7 @@ class L10nEn extends L10n {
   String get vSayYesNo => 'Say \"yes\" to save or \"no\" to cancel.';
 
   @override
-  String get vNoSpeech =>
-      'Voice is not available on this phone. Please type below.';
+  String get vNoSpeech => 'Voice is not available on this phone. Please type below.';
 
   @override
   String get vYouCanSay => 'You can say:';
@@ -1166,4 +1156,183 @@ class L10nEn extends L10n {
 
   @override
   String get vTalk => 'Talk to USTARA';
+
+  @override
+  String get navInsights => 'Insights';
+
+  @override
+  String get pToday => 'Today';
+
+  @override
+  String get pWeek => '7 days';
+
+  @override
+  String get pMonth => 'This month';
+
+  @override
+  String get p30 => '30 days';
+
+  @override
+  String get iSales => 'Sales';
+
+  @override
+  String get iBills => 'Bills';
+
+  @override
+  String get iAvgBill => 'Average bill';
+
+  @override
+  String get iProfit => 'After expenses';
+
+  @override
+  String get iExpenses => 'Expenses';
+
+  @override
+  String get iTips => 'Tips';
+
+  @override
+  String get iClients => 'Clients';
+
+  @override
+  String iServices(int count) {
+    return 'Services done ($count)';
+  }
+
+  @override
+  String iTimes(int count) {
+    return '$count×';
+  }
+
+  @override
+  String get iMethods => 'How customers paid';
+
+  @override
+  String get iBarbers => 'Barbers';
+
+  @override
+  String iBarberLine(int clients, String sales, String avg) {
+    return '$clients clients · $sales · average $avg';
+  }
+
+  @override
+  String iTopService(String name) {
+    return 'Most done: $name';
+  }
+
+  @override
+  String get iBusyHours => 'Busy hours (sales)';
+
+  @override
+  String get iBusyDays => 'Busy days (sales)';
+
+  @override
+  String iNewCustomers(int count) {
+    return 'New customers ($count)';
+  }
+
+  @override
+  String iTotalCustomers(int count) {
+    return '$count customers registered in total';
+  }
+
+  @override
+  String get iNoNew => 'No new customers in this period.';
+
+  @override
+  String get iCopy => 'Copy list';
+
+  @override
+  String get iCopied => 'Copied. Paste it in WhatsApp or a sheet.';
+
+  @override
+  String get srcApp => 'Signed up in the app';
+
+  @override
+  String get srcCounter => 'Added at the counter';
+
+  @override
+  String get srcWhatsapp => 'Came through WhatsApp';
+
+  @override
+  String get iCustomers => 'Customers';
+
+  @override
+  String iNewVsReturning(int total, int returning, int fresh) {
+    return '$total clients: $returning came back, $fresh first visit';
+  }
+
+  @override
+  String get iTopCustomers => 'Top customers';
+
+  @override
+  String iVisitsSpend(int visits, String spend) {
+    return '$spend · $visits visits in all';
+  }
+
+  @override
+  String get iMissing => 'Regulars not seen for 30+ days';
+
+  @override
+  String iLastSeen(int days) {
+    return 'Last visit $days days ago';
+  }
+
+  @override
+  String get iBookings => 'Bookings and queue';
+
+  @override
+  String get iAppBookings => 'Booked in the app';
+
+  @override
+  String get iWalkIns => 'Walk-ins';
+
+  @override
+  String get iNoShows => 'No-shows';
+
+  @override
+  String get iCancelled => 'Cancelled';
+
+  @override
+  String get iAvgWait => 'Average wait in the queue';
+
+  @override
+  String iMinutes(int m) {
+    return '$m min';
+  }
+
+  @override
+  String get iDiscounts => 'Discounts and free cuts';
+
+  @override
+  String get iDiscountGiven => 'Discounts given';
+
+  @override
+  String iFreeCuts(int count) {
+    return 'Free cuts ($count)';
+  }
+
+  @override
+  String get iMembership => 'Covered by memberships';
+
+  @override
+  String iVoided(int count) {
+    return 'Deleted bills ($count)';
+  }
+
+  @override
+  String get iRatings => 'Ratings';
+
+  @override
+  String iRatingLine(String avg, int count) {
+    return '$avg ★ from $count ratings';
+  }
+
+  @override
+  String get iNewToday => 'New customers';
+
+  @override
+  String get liveFloor => 'Live floor: chairs and queue';
+
+  @override
+  String get iEmpty => 'No sales in this period yet.';
 }

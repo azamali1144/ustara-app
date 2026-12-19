@@ -53,6 +53,9 @@ Every screen of every mode is also checked automatically in English and Urdu on 
 - Queue shows each customer's wait. Reject asks for a reason. Pay rules have an Edit pay button. Reviews list with reply helper. Alerts moved to Inbox.
 - Ask the shop: mic, quick questions, answers in Urdu.
 
+### Owner Insights
+Owner > Insights, for today, 7 days, this month or 30 days: sales, clients, average bill, expenses and what is left; every service done (count and money); new customers with name, phone, time and how they joined (app, counter, WhatsApp) with a Copy list button; each barber's clients, sales, average, most-done service, tips and rating; payment methods; busy hours and days; new vs returning clients, top customers, regulars not seen for 30+ days; app bookings, walk-ins, no-shows, cancellations, average queue wait; discounts, free cuts, memberships, deleted bills; ratings. The live floor moved to a button on Home.
+
 ## Try it now (demo mode)
 
 Open this link on an Android phone and install the file (allow "install unknown apps" when asked):

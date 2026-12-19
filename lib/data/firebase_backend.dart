@@ -9,6 +9,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart' show Uint8List;
 
 import '../domain/growth.dart';
+import '../domain/insights.dart';
 import '../domain/models.dart';
 import '../domain/scale.dart';
 import '../domain/team.dart';
@@ -588,6 +589,22 @@ class FirebaseBackend implements Backend {
     await _db.doc('users/$uid').update({'photoUrl': url});
     if (barberId != null) await _db.doc('barbers/$barberId').update({'photoUrl': url});
   }
+
+  // Insights ----------------------------------------------------------------
+  @override
+  Stream<List<CustomerRecord>> watchCustomers() => _db
+      .collection('users')
+      .where('role', isEqualTo: 'customer')
+      .snapshots()
+      .map((q) => q.docs.map((d) => CustomerRecord.fromMap(d.id, d.data(), _date)).toList());
+
+  @override
+  Stream<List<Booking>> watchBookingsBetween(DateTime from, DateTime to) => _db
+      .collection('bookings')
+      .where('start', isGreaterThanOrEqualTo: from)
+      .where('start', isLessThan: to)
+      .snapshots()
+      .map((q) => q.docs.map((d) => Booking.fromMap(d.id, d.data(), _date)).toList());
 
   // Voice --------------------------------------------------------------------
   @override

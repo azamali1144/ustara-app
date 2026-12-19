@@ -62,8 +62,7 @@ import 'app_localizations_ur.dart';
 /// be consistent with the languages listed in the L10n.supportedLocales
 /// property.
 abstract class L10n {
-  L10n(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  L10n(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -82,17 +81,13 @@ abstract class L10n {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('ur'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('ur')];
 
   /// No description provided for @appName.
   ///
@@ -2145,6 +2140,312 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Talk to USTARA'**
   String get vTalk;
+
+  /// No description provided for @navInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Insights'**
+  String get navInsights;
+
+  /// No description provided for @pToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get pToday;
+
+  /// No description provided for @pWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get pWeek;
+
+  /// No description provided for @pMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get pMonth;
+
+  /// No description provided for @p30.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get p30;
+
+  /// No description provided for @iSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get iSales;
+
+  /// No description provided for @iBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get iBills;
+
+  /// No description provided for @iAvgBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Average bill'**
+  String get iAvgBill;
+
+  /// No description provided for @iProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'After expenses'**
+  String get iProfit;
+
+  /// No description provided for @iExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get iExpenses;
+
+  /// No description provided for @iTips.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips'**
+  String get iTips;
+
+  /// No description provided for @iClients.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients'**
+  String get iClients;
+
+  /// No description provided for @iServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Services done ({count})'**
+  String iServices(int count);
+
+  /// No description provided for @iTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}×'**
+  String iTimes(int count);
+
+  /// No description provided for @iMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'How customers paid'**
+  String get iMethods;
+
+  /// No description provided for @iBarbers.
+  ///
+  /// In en, this message translates to:
+  /// **'Barbers'**
+  String get iBarbers;
+
+  /// No description provided for @iBarberLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{clients} clients · {sales} · average {avg}'**
+  String iBarberLine(int clients, String sales, String avg);
+
+  /// No description provided for @iTopService.
+  ///
+  /// In en, this message translates to:
+  /// **'Most done: {name}'**
+  String iTopService(String name);
+
+  /// No description provided for @iBusyHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy hours (sales)'**
+  String get iBusyHours;
+
+  /// No description provided for @iBusyDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy days (sales)'**
+  String get iBusyDays;
+
+  /// No description provided for @iNewCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'New customers ({count})'**
+  String iNewCustomers(int count);
+
+  /// No description provided for @iTotalCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} customers registered in total'**
+  String iTotalCustomers(int count);
+
+  /// No description provided for @iNoNew.
+  ///
+  /// In en, this message translates to:
+  /// **'No new customers in this period.'**
+  String get iNoNew;
+
+  /// No description provided for @iCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy list'**
+  String get iCopy;
+
+  /// No description provided for @iCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied. Paste it in WhatsApp or a sheet.'**
+  String get iCopied;
+
+  /// No description provided for @srcApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed up in the app'**
+  String get srcApp;
+
+  /// No description provided for @srcCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Added at the counter'**
+  String get srcCounter;
+
+  /// No description provided for @srcWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'Came through WhatsApp'**
+  String get srcWhatsapp;
+
+  /// No description provided for @iCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get iCustomers;
+
+  /// No description provided for @iNewVsReturning.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} clients: {returning} came back, {fresh} first visit'**
+  String iNewVsReturning(int total, int returning, int fresh);
+
+  /// No description provided for @iTopCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Top customers'**
+  String get iTopCustomers;
+
+  /// No description provided for @iVisitsSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'{spend} · {visits} visits in all'**
+  String iVisitsSpend(int visits, String spend);
+
+  /// No description provided for @iMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Regulars not seen for 30+ days'**
+  String get iMissing;
+
+  /// No description provided for @iLastSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Last visit {days} days ago'**
+  String iLastSeen(int days);
+
+  /// No description provided for @iBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings and queue'**
+  String get iBookings;
+
+  /// No description provided for @iAppBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Booked in the app'**
+  String get iAppBookings;
+
+  /// No description provided for @iWalkIns.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-ins'**
+  String get iWalkIns;
+
+  /// No description provided for @iNoShows.
+  ///
+  /// In en, this message translates to:
+  /// **'No-shows'**
+  String get iNoShows;
+
+  /// No description provided for @iCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get iCancelled;
+
+  /// No description provided for @iAvgWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Average wait in the queue'**
+  String get iAvgWait;
+
+  /// No description provided for @iMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{m} min'**
+  String iMinutes(int m);
+
+  /// No description provided for @iDiscounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Discounts and free cuts'**
+  String get iDiscounts;
+
+  /// No description provided for @iDiscountGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Discounts given'**
+  String get iDiscountGiven;
+
+  /// No description provided for @iFreeCuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Free cuts ({count})'**
+  String iFreeCuts(int count);
+
+  /// No description provided for @iMembership.
+  ///
+  /// In en, this message translates to:
+  /// **'Covered by memberships'**
+  String get iMembership;
+
+  /// No description provided for @iVoided.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted bills ({count})'**
+  String iVoided(int count);
+
+  /// No description provided for @iRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'Ratings'**
+  String get iRatings;
+
+  /// No description provided for @iRatingLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{avg} ★ from {count} ratings'**
+  String iRatingLine(String avg, int count);
+
+  /// No description provided for @iNewToday.
+  ///
+  /// In en, this message translates to:
+  /// **'New customers'**
+  String get iNewToday;
+
+  /// No description provided for @liveFloor.
+  ///
+  /// In en, this message translates to:
+  /// **'Live floor: chairs and queue'**
+  String get liveFloor;
+
+  /// No description provided for @iEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sales in this period yet.'**
+  String get iEmpty;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
@@ -2156,8 +2457,7 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'ur'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'ur'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_L10nDelegate old) => false;
