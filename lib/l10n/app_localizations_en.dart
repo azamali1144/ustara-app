@@ -191,7 +191,8 @@ class L10nEn extends L10n {
   String get rateVisit => 'How was your visit?';
 
   @override
-  String get rateLowPrompt => 'Sorry. Tell us what went wrong; it goes straight to the owner.';
+  String get rateLowPrompt =>
+      'Sorry. Tell us what went wrong; it goes straight to the owner.';
 
   @override
   String get rateHighPrompt => 'Thank you! Would you leave us a Google review?';
@@ -407,7 +408,8 @@ class L10nEn extends L10n {
   String get inviteStaff => 'Add staff member';
 
   @override
-  String get inviteHint => 'They get access when they sign in with this phone number.';
+  String get inviteHint =>
+      'They get access when they sign in with this phone number.';
 
   @override
   String get staffAdded => 'Staff member added';
@@ -582,7 +584,8 @@ class L10nEn extends L10n {
   String get join => 'Join';
 
   @override
-  String get membershipRequested => 'Requested. Pay at the counter to start it.';
+  String get membershipRequested =>
+      'Requested. Pay at the counter to start it.';
 
   @override
   String membershipActive(int n, String date) {
@@ -730,23 +733,28 @@ class L10nEn extends L10n {
   String get cardSlipNumber => 'Card slip number';
 
   @override
-  String get paymentRefHelp => 'Check the payment arrived on the shop\'s phone before tapping Take payment.';
+  String get paymentRefHelp =>
+      'Check the payment arrived on the shop\'s phone before tapping Take payment.';
 
   @override
-  String get howJazzCash => 'Customer sends the money from their JazzCash app to:';
+  String get howJazzCash =>
+      'Customer sends the money from their JazzCash app to:';
 
   @override
-  String get howEasypaisa => 'Customer sends the money from their Easypaisa app to:';
+  String get howEasypaisa =>
+      'Customer sends the money from their Easypaisa app to:';
 
   @override
   String get howRaast =>
       'Customer opens any bank app, chooses Raast, and sends to this Raast ID. It arrives in seconds, free.';
 
   @override
-  String get howCard => 'Swipe or tap the card on the card machine, then enter the slip number.';
+  String get howCard =>
+      'Swipe or tap the card on the card machine, then enter the slip number.';
 
   @override
-  String get noAccountSet => 'The owner has not added this account yet (Owner > Me > Payment accounts).';
+  String get noAccountSet =>
+      'The owner has not added this account yet (Owner > Me > Payment accounts).';
 
   @override
   String get accountTitle => 'Account title (name on the account)';
@@ -764,7 +772,8 @@ class L10nEn extends L10n {
   String get paymentAccounts => 'Payment accounts';
 
   @override
-  String get paymentAccountsHint => 'JazzCash, Easypaisa, Raast and card details shown at the counter';
+  String get paymentAccountsHint =>
+      'JazzCash, Easypaisa, Raast and card details shown at the counter';
 
   @override
   String get waitingInQueue => 'Waiting in queue';
@@ -1101,7 +1110,8 @@ class L10nEn extends L10n {
   String get vSayYesNo => 'Say \"yes\" to save or \"no\" to cancel.';
 
   @override
-  String get vNoSpeech => 'Voice is not available on this phone. Please type below.';
+  String get vNoSpeech =>
+      'Voice is not available on this phone. Please type below.';
 
   @override
   String get vYouCanSay => 'You can say:';
@@ -1366,7 +1376,8 @@ class L10nEn extends L10n {
   String get boTitle => 'Backoffice';
 
   @override
-  String get boSubtitle => 'Act for anyone, turn features on or off, voice phrases, brand, theme and texts';
+  String get boSubtitle =>
+      'Act for anyone, turn features on or off, voice phrases, brand, theme and texts';
 
   @override
   String get boActAs => 'Act as someone';
@@ -1382,13 +1393,15 @@ class L10nEn extends L10n {
   String get boFeatures => 'Features on or off';
 
   @override
-  String get boFeaturesHelp => 'Turn off what a mode does not need. It disappears from their screens.';
+  String get boFeaturesHelp =>
+      'Turn off what a mode does not need. It disappears from their screens.';
 
   @override
   String get boVoice => '\"You can say\" phrases';
 
   @override
-  String get boVoiceHelp => 'Add phrases people see under the mic, in English and Urdu. Tap × to remove one.';
+  String get boVoiceHelp =>
+      'Add phrases people see under the mic, in English and Urdu. Tap × to remove one.';
 
   @override
   String get boAddPhrase => 'Add a phrase';
@@ -1452,7 +1465,8 @@ class L10nEn extends L10n {
   String get boReset => 'Reset';
 
   @override
-  String get boBraces => 'Keep words in curly brackets as they are: the app fills them in.';
+  String get boBraces =>
+      'Keep words in curly brackets as they are: the app fills them in.';
 
   @override
   String get boMain => 'Main headings';

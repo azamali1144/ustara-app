@@ -191,7 +191,8 @@ class L10nUr extends L10n {
   String get rateVisit => 'آپ کا وزٹ کیسا رہا؟';
 
   @override
-  String get rateLowPrompt => 'معذرت۔ ہمیں بتائیں کیا غلط ہوا؛ یہ سیدھا مالک کو جائے گا۔';
+  String get rateLowPrompt =>
+      'معذرت۔ ہمیں بتائیں کیا غلط ہوا؛ یہ سیدھا مالک کو جائے گا۔';
 
   @override
   String get rateHighPrompt => 'شکریہ! کیا آپ گوگل پر ریویو دیں گے؟';
@@ -407,7 +408,8 @@ class L10nUr extends L10n {
   String get inviteStaff => 'اسٹاف شامل کریں';
 
   @override
-  String get inviteHint => 'وہ اس فون نمبر سے سائن اِن کر کے رسائی حاصل کریں گے۔';
+  String get inviteHint =>
+      'وہ اس فون نمبر سے سائن اِن کر کے رسائی حاصل کریں گے۔';
 
   @override
   String get staffAdded => 'اسٹاف شامل ہو گیا';
@@ -582,7 +584,8 @@ class L10nUr extends L10n {
   String get join => 'شامل ہوں';
 
   @override
-  String get membershipRequested => 'درخواست ہو گئی۔ شروع کرنے کے لیے کاؤنٹر پر ادائیگی کریں۔';
+  String get membershipRequested =>
+      'درخواست ہو گئی۔ شروع کرنے کے لیے کاؤنٹر پر ادائیگی کریں۔';
 
   @override
   String membershipActive(int n, String date) {
@@ -730,7 +733,8 @@ class L10nUr extends L10n {
   String get cardSlipNumber => 'کارڈ سلپ نمبر';
 
   @override
-  String get paymentRefHelp => 'ادائیگی لیں دبانے سے پہلے دکان کے فون پر رقم آنے کی تصدیق کریں۔';
+  String get paymentRefHelp =>
+      'ادائیگی لیں دبانے سے پہلے دکان کے فون پر رقم آنے کی تصدیق کریں۔';
 
   @override
   String get howJazzCash => 'گاہک اپنی جاز کیش ایپ سے اس نمبر پر رقم بھیجے:';
@@ -739,13 +743,15 @@ class L10nUr extends L10n {
   String get howEasypaisa => 'گاہک اپنی ایزی پیسہ ایپ سے اس نمبر پر رقم بھیجے:';
 
   @override
-  String get howRaast => 'گاہک کسی بھی بینک ایپ میں راسٹ چنے اور اس راسٹ آئی ڈی پر بھیجے۔ رقم فوراً اور مفت آتی ہے۔';
+  String get howRaast =>
+      'گاہک کسی بھی بینک ایپ میں راسٹ چنے اور اس راسٹ آئی ڈی پر بھیجے۔ رقم فوراً اور مفت آتی ہے۔';
 
   @override
   String get howCard => 'کارڈ مشین پر کارڈ لگائیں، پھر سلپ نمبر لکھیں۔';
 
   @override
-  String get noAccountSet => 'مالک نے ابھی یہ اکاؤنٹ شامل نہیں کیا (مالک > میں > ادائیگی اکاؤنٹس)۔';
+  String get noAccountSet =>
+      'مالک نے ابھی یہ اکاؤنٹ شامل نہیں کیا (مالک > میں > ادائیگی اکاؤنٹس)۔';
 
   @override
   String get accountTitle => 'اکاؤنٹ ٹائٹل (اکاؤنٹ پر نام)';
@@ -763,7 +769,8 @@ class L10nUr extends L10n {
   String get paymentAccounts => 'ادائیگی اکاؤنٹس';
 
   @override
-  String get paymentAccountsHint => 'کاؤنٹر پر دکھائی جانے والی جاز کیش، ایزی پیسہ، راسٹ اور کارڈ کی تفصیل';
+  String get paymentAccountsHint =>
+      'کاؤنٹر پر دکھائی جانے والی جاز کیش، ایزی پیسہ، راسٹ اور کارڈ کی تفصیل';
 
   @override
   String get waitingInQueue => 'قطار میں انتظار';
@@ -1365,7 +1372,8 @@ class L10nUr extends L10n {
   String get boTitle => 'بیک آفس';
 
   @override
-  String get boSubtitle => 'کسی کی جگہ کام، فیچرز آن یا آف، آواز کے جملے، برانڈ، تھیم اور الفاظ';
+  String get boSubtitle =>
+      'کسی کی جگہ کام، فیچرز آن یا آف، آواز کے جملے، برانڈ، تھیم اور الفاظ';
 
   @override
   String get boActAs => 'کسی کی جگہ کام کریں';
@@ -1381,13 +1389,15 @@ class L10nUr extends L10n {
   String get boFeatures => 'فیچرز آن یا آف';
 
   @override
-  String get boFeaturesHelp => 'جس فیچر کی ضرورت نہیں اسے بند کریں۔ وہ ان کی سکرین سے ہٹ جائے گا۔';
+  String get boFeaturesHelp =>
+      'جس فیچر کی ضرورت نہیں اسے بند کریں۔ وہ ان کی سکرین سے ہٹ جائے گا۔';
 
   @override
   String get boVoice => '\"آپ یہ کہہ سکتے ہیں\" جملے';
 
   @override
-  String get boVoiceHelp => 'مائیک کے نیچے دکھنے والے جملے انگلش اور اردو میں شامل کریں۔ ہٹانے کے لیے × دبائیں۔';
+  String get boVoiceHelp =>
+      'مائیک کے نیچے دکھنے والے جملے انگلش اور اردو میں شامل کریں۔ ہٹانے کے لیے × دبائیں۔';
 
   @override
   String get boAddPhrase => 'جملہ شامل کریں';
@@ -1435,7 +1445,8 @@ class L10nUr extends L10n {
   String get boTexts => 'عنوانات اور الفاظ';
 
   @override
-  String get boTextsHelp => 'کوئی بھی عنوان یا تفصیل انگلش اور اردو میں بدلیں۔ خالی چھوڑیں تو اصل الفاظ رہیں گے۔';
+  String get boTextsHelp =>
+      'کوئی بھی عنوان یا تفصیل انگلش اور اردو میں بدلیں۔ خالی چھوڑیں تو اصل الفاظ رہیں گے۔';
 
   @override
   String get boSearchTexts => 'سب الفاظ میں تلاش کریں';
@@ -1450,7 +1461,8 @@ class L10nUr extends L10n {
   String get boReset => 'اصل پر واپس';
 
   @override
-  String get boBraces => 'گھنگریالے بریکٹ والے الفاظ ویسے ہی رہنے دیں، ایپ انہیں خود بھرتی ہے۔';
+  String get boBraces =>
+      'گھنگریالے بریکٹ والے الفاظ ویسے ہی رہنے دیں، ایپ انہیں خود بھرتی ہے۔';
 
   @override
   String get boMain => 'اہم عنوانات';
