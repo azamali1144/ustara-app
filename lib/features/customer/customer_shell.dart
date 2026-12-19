@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/providers.dart';
 import '../../domain/billing.dart';
 import '../../domain/models.dart';
+import '../../domain/voice_action.dart';
 import '../../domain/scheduling.dart';
 import '../../theme/ustara_theme.dart';
 import '../../domain/phone.dart';
 import '../common/photo.dart';
+import '../common/voice.dart';
 import '../common/widgets.dart';
 import '../growth/rewards_extras.dart';
 import '../scale/customer_scale.dart';
@@ -21,6 +23,8 @@ class CustomerShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     return RoleShell(
+      floatingAction: const VoiceFab(),
+      screens: roleScreens[Role.customer]!,
       tabs: [
         (Icons.home_outlined, l.navHome, const CustomerHome()),
         (Icons.event_available, l.navBook, const BookScreen()),

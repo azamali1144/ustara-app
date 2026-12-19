@@ -161,8 +161,8 @@ abstract class Backend {
   /// Profile picture: [bytes] is a small JPEG. Null removes it.
   Future<void> setPhoto(List<int>? bytes);
 
-  // Voice
-  Future<VoiceAction> interpretVoice({String? audioPath, String? text, required String language});
+  // Voice. [screen] is the tab on show, so short phrases make sense.
+  Future<VoiceAction> interpretVoice({String? audioPath, String? text, required String language, String screen = ''});
 }
 
 class BackendException implements Exception {

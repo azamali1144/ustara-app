@@ -294,31 +294,70 @@ ShopStats shopStats(
   );
 }
 
-/// Offline answers for demo mode; the live app asks the AI with the same stats.
-String answerFromStats(String question, ShopStats s, {String Function(int)? rs}) {
+const _weekdaysUr = ['پیر', 'منگل', 'بدھ', 'جمعرات', 'جمعہ', 'ہفتہ', 'اتوار'];
+
+/// Offline answers for demo mode and when the AI cannot be reached; the
+/// live app asks the AI with the same stats. Understands English, Roman Urdu
+/// and Urdu script, and answers in [lang].
+String answerFromStats(String question, ShopStats s, {String Function(int)? rs, String lang = 'en'}) {
   final money = rs ?? (int v) => 'Rs $v';
+  final ur = lang == 'ur';
   final q = question.toLowerCase();
+  bool has(List<String> words) => words.any(q.contains);
   MapEntry<K, int>? top<K>(Map<K, int> m) => m.isEmpty ? null : m.entries.reduce((a, b) => a.value >= b.value ? a : b);
-  if (q.contains('repeat') || q.contains('regular') || q.contains('wapas')) {
+  String day(int d) => ur ? _weekdaysUr[d - 1] : weekdayName(d);
+  final none = ur ? 'ابھی کوئی ریکارڈ نہیں۔' : 'No sales yet.';
+
+  String repeat() {
     final t = top(s.repeatCustomersByBarber);
-    return t == null ? 'No repeat customers yet.' : '${t.key} has the most repeat customers: ${t.value}.';
+    if (t == null) return ur ? 'ابھی کوئی واپس آنے والا گاہک نہیں۔' : 'No repeat customers yet.';
+    return ur
+        ? 'سب سے زیادہ واپس آنے والے گاہک ${t.key} کے ہیں: ${t.value}۔'
+        : '${t.key} has the most repeat customers: ${t.value}.';
   }
-  if (q.contains('busiest day') || q.contains('busy din') || q.contains('day')) {
+
+  String busiestDay() {
     final t = top(s.salesByWeekday);
-    return t == null ? 'No sales yet.' : 'The busiest day is ${weekdayName(t.key)} with ${money(t.value)}.';
+    if (t == null) return none;
+    return ur
+        ? 'سب سے مصروف دن ${day(t.key)} ہے، ${money(t.value)}۔'
+        : 'The busiest day is ${day(t.key)} with ${money(t.value)}.';
   }
-  if (q.contains('hour') || q.contains('time') || q.contains('waqt')) {
+
+  String busiestHour() {
     final t = top(s.salesByHour);
-    return t == null ? 'No sales yet.' : 'The busiest hour starts at ${t.key}:00.';
+    if (t == null) return none;
+    return ur ? 'سب سے زیادہ رش ${t.key} بجے شروع ہوتا ہے۔' : 'The busiest hour starts at ${t.key}:00.';
   }
-  if (q.contains('new')) {
-    return '${s.newCustomers} new and ${s.returningCustomers} returning customers.';
-  }
-  if (q.contains('barber') || q.contains('best')) {
+
+  String customers() => ur
+      ? '${s.newCustomers} نئے اور ${s.returningCustomers} پرانے گاہک۔'
+      : '${s.newCustomers} new and ${s.returningCustomers} returning customers.';
+
+  String bestBarber() {
     final t = top(s.byBarber);
-    return t == null ? 'No cuts yet.' : '${t.key} did the most cuts: ${t.value}.';
+    if (t == null) return none;
+    return ur ? 'سب سے زیادہ کٹنگ ${t.key} نے کی: ${t.value}۔' : '${t.key} did the most cuts: ${t.value}.';
   }
-  return 'Sales ${money(s.sales)} from ${s.cuts} cuts; ${s.newCustomers} new customers.';
+
+  if (has(['repeat', 'regular', 'wapas', 'purane', 'واپس', 'پرانے', 'ریگولر', 'کس کے'])) return repeat();
+  if (has(['busiest day', 'busy din', 'day', 'din', 'دن'])) return busiestDay();
+  if (has(['hour', 'time', 'waqt', 'baje', 'rush', 'وقت', 'بجے', 'رش'])) return busiestHour();
+  if (has(['new', 'naye', 'naya', 'نئے', 'نیا'])) return customers();
+  if (has(['barber', 'best', 'most cuts', 'sab se', 'zyada', 'حجام', 'باربر', 'سب سے', 'زیادہ'])) return bestBarber();
+  if (has(['average', 'avg', 'ausat', 'اوسط'])) {
+    final avg = s.cuts == 0 ? 0 : s.sales ~/ s.cuts;
+    return ur ? 'ایک گاہک سے اوسطاً ${money(avg)}۔' : 'Average bill: ${money(avg)}.';
+  }
+  final head = ur
+      ? 'پچھلے 30 دن: ${money(s.sales)}، ${s.cuts} کٹنگ۔'
+      : 'Last 30 days: ${money(s.sales)} from ${s.cuts} cuts.';
+  return [
+    head,
+    customers(),
+    if (s.byBarber.isNotEmpty) bestBarber(),
+    if (s.salesByWeekday.isNotEmpty) busiestDay(),
+  ].join('\n');
 }
 
 /// Everything taken off a bill, in the order the server applies it: discount,

@@ -546,7 +546,9 @@ class DemoBackend implements Backend {
     final now = _now();
     var customerId = me.id;
     if (atCounter) {
-      final existing = _users.values.where((u) => u.phone == customerPhone).firstOrNull;
+      final existing = (customerPhone ?? '').isEmpty
+          ? null
+          : _users.values.where((u) => u.phone == customerPhone).firstOrNull;
       customerId = existing?.id ?? _uuid.v4();
       if (existing == null) {
         _users[customerId] = AppUser(
@@ -1155,7 +1157,7 @@ class DemoBackend implements Backend {
     final bills = _bills.values.where((b) => b.createdAt.isAfter(from) && b.barberId.isNotEmpty);
     final earlier = _bills.values.where((b) => !b.createdAt.isAfter(from)).map((b) => b.customerId).toSet();
     final stats = shopStats(bills, earlierCustomerIds: earlier, barberNames: {for (final b in _barbers) b.id: b.name});
-    return answerFromStats(question, stats, rs: formatRs);
+    return answerFromStats(question, stats, rs: formatRs, lang: language);
   }
 
   @override
@@ -1288,8 +1290,18 @@ class DemoBackend implements Backend {
 
   // Voice --------------------------------------------------------------------
   @override
-  Future<VoiceAction> interpretVoice({String? audioPath, String? text, required String language}) async {
-    final action = parseVoiceText(text ?? '', services: _services, barbers: _barbers);
+  Future<VoiceAction> interpretVoice({
+    String? audioPath,
+    String? text,
+    required String language,
+    String screen = '',
+  }) async {
+    final action = parseVoiceText(
+      text ?? '',
+      services: _services,
+      barbers: _barbers,
+      context: VoiceContext(role: _me.role, screen: screen),
+    );
     if (!roleMayUse(_me.role, action.intent)) {
       return VoiceAction(intent: VoiceIntent.unknown, transcript: action.transcript);
     }

@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/providers.dart';
 import '../../domain/billing.dart';
 import '../../domain/models.dart';
+import '../../domain/voice_action.dart';
 import '../../domain/phone.dart';
 import '../../theme/ustara_theme.dart';
+import '../common/voice.dart';
 import '../common/widgets.dart';
 import '../customer/customer_shell.dart' show ProfileScreen;
 import '../growth/owner_tools.dart';
@@ -28,6 +30,8 @@ class AdminShell extends ConsumerWidget {
         .where((a) => a.status == ApprovalStatus.pending)
         .length;
     return RoleShell(
+      floatingAction: const VoiceFab(),
+      screens: roleScreens[Role.admin]!,
       tabs: [
         (Icons.insights, l.navHome, const AdminDashboard()),
         (Icons.groups_outlined, l.navTeam, const TeamScreen()),
@@ -191,7 +195,7 @@ class ApprovalCard extends ConsumerWidget {
               if (request.reason.isNotEmpty)
                 Text('${l.reason}: ${request.reason}', style: const TextStyle(color: UstaraColors.ivoryMuted)),
               Text(
-                DateFormat.jm(context.lang).format(request.createdAt),
+                formatTime(context, request.createdAt),
                 style: const TextStyle(color: UstaraColors.ivoryMuted, fontSize: 12),
               ),
               const SizedBox(height: 10),

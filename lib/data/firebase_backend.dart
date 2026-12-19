@@ -591,7 +591,12 @@ class FirebaseBackend implements Backend {
 
   // Voice --------------------------------------------------------------------
   @override
-  Future<VoiceAction> interpretVoice({String? audioPath, String? text, required String language}) async {
+  Future<VoiceAction> interpretVoice({
+    String? audioPath,
+    String? text,
+    required String language,
+    String screen = '',
+  }) async {
     String? audio;
     if (audioPath != null) audio = base64Encode(await File(audioPath).readAsBytes());
     final r = await _call('interpretVoice', {
@@ -599,6 +604,7 @@ class FirebaseBackend implements Backend {
       'mimeType': 'audio/mp4',
       'text': text,
       'language': language,
+      'screen': screen,
     });
     return VoiceAction.fromMap(r);
   }

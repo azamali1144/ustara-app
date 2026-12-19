@@ -45,6 +45,9 @@ ThemeData ustaraTheme({required bool urdu}) {
       headlineMedium: text.headlineMedium?.copyWith(fontFamily: heading, color: UstaraColors.brass, letterSpacing: 1.2),
       headlineSmall: text.headlineSmall?.copyWith(fontFamily: heading, color: UstaraColors.brass, letterSpacing: 1),
       titleLarge: text.titleLarge?.copyWith(fontFamily: heading, letterSpacing: 0.8),
+      // Nastaliq reads small: body text in Urdu is a step larger.
+      bodyMedium: urdu ? text.bodyMedium?.copyWith(fontSize: 15) : text.bodyMedium,
+      bodyLarge: urdu ? text.bodyLarge?.copyWith(fontSize: 17) : text.bodyLarge,
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: UstaraColors.charcoal,
@@ -92,7 +95,7 @@ ThemeData ustaraTheme({required bool urdu}) {
       iconTheme: WidgetStateProperty.resolveWith(
         (s) => IconThemeData(color: s.contains(WidgetState.selected) ? UstaraColors.charcoal : UstaraColors.ivoryMuted),
       ),
-      labelTextStyle: WidgetStateProperty.all(const TextStyle(fontSize: 12, color: UstaraColors.ivory)),
+      labelTextStyle: WidgetStateProperty.all(TextStyle(fontSize: urdu ? 13 : 12, color: UstaraColors.ivory)),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

@@ -13,7 +13,7 @@ import { onSchedule } from "firebase-functions/v2/scheduler";
 import { defineSecret, defineString } from "firebase-functions/params";
 
 import { logActivity } from "./activity";
-import { interpret } from "./ai";
+import { INTENT_ROLES, interpret } from "./ai";
 import { creditToUse, referralCode } from "./growth";
 import { depositRequired, membershipCover } from "./scale";
 import { alertOwner, messageCustomer, messageOwner } from "./notify";
@@ -656,22 +656,24 @@ export const staffRequest = onCall(async (req) => {
 // Voice
 
 export const interpretVoice = onCall({ secrets: [GEMINI_API_KEY, GROQ_API_KEY], timeoutSeconds: 60 }, async (req) => {
-  const me = await caller(req, ["barber", "partner", "admin"]);
+  const me = await caller(req, ["customer", "barber", "partner", "admin"]);
   const audio = str(req.data?.audioBase64, 12_000_000) || null;
   const text = str(req.data?.text, 500) || null;
   if (!audio && !text) throw new HttpsError("invalid-argument", "Say or type something");
   const [services, barbers] = await Promise.all([db.collection("services").where("active", "==", true).get(), activeBarbers()]);
   const action = await interpret(
     { audioBase64: audio, text, mimeType: str(req.data?.mimeType, 40) || "audio/mp4" },
-    { services: services.docs.map((d) => ({ id: d.id, nameEn: d.get("nameEn") })), barbers: barbers.map((b) => b.name), language: str(req.data?.language, 5) },
+    {
+      services: services.docs.map((d) => ({ id: d.id, nameEn: d.get("nameEn") })),
+      barbers: barbers.map((b) => b.name),
+      language: str(req.data?.language, 5),
+      role: me.role,
+      screen: str(req.data?.screen, 20),
+    },
   );
-  const allowed: Record<string, Role[]> = {
-    requestLeave: ["barber"],
-    moveBooking: ["partner", "admin"],
-    recordExpense: ["partner", "admin"],
-  };
-  if (allowed[action.intent] && !allowed[action.intent].includes(me.role)) return { intent: "unknown", transcript: action.transcript };
-  await db.collection("voiceLog").add({ uid: me.uid, intent: action.intent, transcript: action.transcript, createdAt: Timestamp.now() });
+  // The AI only suggests; every save goes through its own role-checked call.
+  if (!INTENT_ROLES[action.intent].includes(me.role)) return { intent: "unknown", transcript: action.transcript };
+  await db.collection("voiceLog").add({ uid: me.uid, role: me.role, intent: action.intent, transcript: action.transcript, createdAt: Timestamp.now() });
   return action;
 });
 

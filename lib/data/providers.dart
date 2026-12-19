@@ -193,3 +193,27 @@ final myAttendanceProvider = StreamProvider<AttendanceRecord?>((ref) {
   if (me == null || (me.role != Role.barber && me.role != Role.partner)) return Stream.value(null);
   return ref.watch(backendProvider).watchAttendance(_today(ref), uid: me.id).map((l) => l.firstOrNull);
 });
+
+// Voice agent: which tab is showing, and a way to open another one.
+class ScreenController extends Notifier<String> {
+  @override
+  String build() => '';
+  void set(String screen) => state = screen;
+}
+
+/// The tab the person is looking at, e.g. 'counter'. Sent with voice notes.
+final currentScreenProvider = NotifierProvider<ScreenController, String>(ScreenController.new);
+
+class NavRequest {
+  NavRequest(this.screen);
+  final String screen;
+}
+
+class NavController extends Notifier<NavRequest?> {
+  @override
+  NavRequest? build() => null;
+  void go(String screen) => state = NavRequest(screen);
+}
+
+/// Set by the voice agent to switch tabs; the shell listens and obeys.
+final navRequestProvider = NotifierProvider<NavController, NavRequest?>(NavController.new);

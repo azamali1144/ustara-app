@@ -5,6 +5,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/backend.dart';
+import '../../data/providers.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/ustara_theme.dart';
 import '../../domain/models.dart';
@@ -14,7 +15,23 @@ extension L10nX on BuildContext {
   String get lang => Localizations.localeOf(this).languageCode;
 }
 
-String formatTime(BuildContext context, DateTime t) => DateFormat.jm(context.lang).format(t);
+String formatTime(BuildContext context, DateTime t) => formatTimeIn(context.lang, t);
+
+/// "2:57 PM", or in Urdu "2:57 دوپہر": time-of-day words read easier than AM/PM.
+String formatTimeIn(String lang, DateTime t) {
+  if (lang != 'ur') return DateFormat.jm(lang).format(t);
+  final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+  final part = t.hour < 4
+      ? 'رات'
+      : t.hour < 12
+      ? 'صبح'
+      : t.hour < 16
+      ? 'دوپہر'
+      : t.hour < 19
+      ? 'شام'
+      : 'رات';
+  return '$h:${t.minute.toString().padLeft(2, '0')} $part';
+}
 
 /// Shows loading and error states for an [AsyncValue] with one line.
 class AsyncView<T> extends StatelessWidget {
@@ -158,32 +175,59 @@ class Avatar extends StatelessWidget {
   }
 }
 
-/// Bottom-tab scaffold shared by every role.
-class RoleShell extends StatefulWidget {
-  const RoleShell({super.key, required this.tabs, this.floatingAction, this.title});
+/// Bottom-tab scaffold shared by every role. [screens] names each tab so
+/// the voice agent knows what is on screen and can open another tab.
+class RoleShell extends ConsumerStatefulWidget {
+  const RoleShell({super.key, required this.tabs, this.floatingAction, this.title, this.screens = const []});
   final List<(IconData, String, Widget)> tabs;
   final Widget? floatingAction;
   final String? title;
+  final List<String> screens;
 
   @override
-  State<RoleShell> createState() => _RoleShellState();
+  ConsumerState<RoleShell> createState() => _RoleShellState();
 }
 
-class _RoleShellState extends State<RoleShell> {
+class _RoleShellState extends ConsumerState<RoleShell> {
   int _index = 0;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.title ?? context.l10n.appName)),
-    body: IndexedStack(index: _index, children: [for (final t in widget.tabs) t.$3]),
-    floatingActionButton: widget.floatingAction,
-    floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: _index,
-      onDestinationSelected: (i) => setState(() => _index = i),
-      destinations: [for (final t in widget.tabs) NavigationDestination(icon: Icon(t.$1), label: t.$2)],
-    ),
-  );
+  void initState() {
+    super.initState();
+    _report();
+  }
+
+  void _report() {
+    if (widget.screens.length <= _index) return;
+    final name = widget.screens[_index];
+    Future.microtask(() {
+      if (mounted) ref.read(currentScreenProvider.notifier).set(name);
+    });
+  }
+
+  void _select(int i) {
+    setState(() => _index = i);
+    _report();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(navRequestProvider, (_, req) {
+      final i = req == null ? -1 : widget.screens.indexOf(req.screen);
+      if (i >= 0) _select(i);
+    });
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.title ?? context.l10n.appName)),
+      body: IndexedStack(index: _index, children: [for (final t in widget.tabs) t.$3]),
+      floatingActionButton: widget.floatingAction,
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: _select,
+        destinations: [for (final t in widget.tabs) NavigationDestination(icon: Icon(t.$1), label: t.$2)],
+      ),
+    );
+  }
 }
 
 class DemoBanner extends ConsumerWidget {

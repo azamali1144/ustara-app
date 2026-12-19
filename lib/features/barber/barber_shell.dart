@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/providers.dart';
 import '../../domain/billing.dart';
 import '../../domain/models.dart';
+import '../../domain/voice_action.dart';
 import '../../domain/scheduling.dart';
 import '../../theme/ustara_theme.dart';
 import '../common/voice.dart';
@@ -21,6 +22,7 @@ class BarberShell extends ConsumerWidget {
     return PresencePinger(
       child: RoleShell(
         floatingAction: const VoiceFab(),
+        screens: roleScreens[Role.barber]!,
         tabs: [
           (Icons.today, l.navToday, const BarberToday()),
           (Icons.payments_outlined, l.navEarnings, const BarberEarnings()),

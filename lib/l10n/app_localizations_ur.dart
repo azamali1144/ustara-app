@@ -1035,4 +1035,124 @@ class L10nUr extends L10n {
 
   @override
   String get noReviewsYet => 'ابھی کوئی ریویو نہیں۔';
+
+  @override
+  String vCheckedIn(String time) {
+    return 'خوش آمدید! آپ کی حاضری $time پر لگ گئی۔';
+  }
+
+  @override
+  String vCheckedOut(String time) {
+    return '$time پر چھٹی لگ گئی۔ اللہ حافظ!';
+  }
+
+  @override
+  String get vBreakOn => 'وقفہ شروع۔ واپس آ کر کہیں \"وقفہ ختم\"۔';
+
+  @override
+  String get vBreakOff => 'خوش آمدید۔ آپ اگلے گاہک کے لیے فارغ ہیں۔';
+
+  @override
+  String vQueue(int count, int minutes) {
+    return '$count لوگ انتظار میں ہیں۔ نئے آنے والے کو تقریباً $minutes منٹ لگیں گے۔';
+  }
+
+  @override
+  String get vQueueEmpty => 'کوئی انتظار میں نہیں۔ ابھی آ جائیں!';
+
+  @override
+  String vMyWait(int pos, int minutes) {
+    return 'لائن میں آپ کا نمبر $pos ہے۔ تقریباً $minutes منٹ۔';
+  }
+
+  @override
+  String get vNotInQueue => 'آپ لائن میں نہیں ہیں۔ کہیں \"لائن میں لگا دو\"۔';
+
+  @override
+  String vStamps(int stamps, int free) {
+    return 'آپ کے $stamps سٹیمپ اور $free مفت کٹنگ ہیں۔';
+  }
+
+  @override
+  String vSales(int count, String amount) {
+    return 'آج اب تک: $count گاہک، $amount۔';
+  }
+
+  @override
+  String vTeam(int present, int busy, int free, int away) {
+    return 'دکان میں $present: $busy مصروف، $free فارغ، $away وقفے پر۔';
+  }
+
+  @override
+  String vPending(int count) {
+    return 'ان باکس میں $count درخواستیں آپ کی منظوری کی منتظر ہیں۔';
+  }
+
+  @override
+  String vOpening(String screen) {
+    return '$screen کھول رہے ہیں۔';
+  }
+
+  @override
+  String get vLanguageDone => 'زبان بدل دی گئی۔';
+
+  @override
+  String get vSayYesNo => 'محفوظ کرنے کے لیے \"ہاں\" کہیں، ورنہ \"نہیں\"۔';
+
+  @override
+  String get vNoSpeech => 'اس فون پر آواز دستیاب نہیں۔ نیچے لکھ کر بتائیں۔';
+
+  @override
+  String get vYouCanSay => 'آپ یہ کہہ سکتے ہیں:';
+
+  @override
+  String get vHeard => 'میں نے سنا';
+
+  @override
+  String get vNoBooking => 'آپ کی کوئی آنے والی بکنگ نہیں۔';
+
+  @override
+  String vCancelLine(String time) {
+    return '$time والی بکنگ منسوخ کریں';
+  }
+
+  @override
+  String get vJoinLine => 'آج کی لائن میں نام لکھیں';
+
+  @override
+  String vWalkInLine(String name) {
+    return 'نیا گاہک: $name';
+  }
+
+  @override
+  String vAdvanceLine(String amount) {
+    return 'مالک سے $amount ایڈوانس کی درخواست';
+  }
+
+  @override
+  String get vCheckInLine => 'ابھی میری حاضری لگا دیں';
+
+  @override
+  String get vCheckOutLine => 'آج کی چھٹی لگا دیں';
+
+  @override
+  String get vBreakOnLine => 'میرا وقفہ شروع کریں';
+
+  @override
+  String get vBreakOffLine => 'میرا وقفہ ختم کریں';
+
+  @override
+  String get vSignOutLine => 'ایپ سے سائن آؤٹ کریں';
+
+  @override
+  String get vNeedName => 'گاہک کا نام بھی بتائیں۔';
+
+  @override
+  String get vNeedAmount => 'رقم بھی بتائیں، جیسے \"پانچ سو\"۔';
+
+  @override
+  String get vAskMic => 'بول کر پوچھیں';
+
+  @override
+  String get vTalk => 'استرا سے بات کریں';
 }

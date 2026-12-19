@@ -5,6 +5,9 @@ import 'package:ustara/app.dart';
 import 'package:ustara/data/demo_backend.dart';
 import 'package:ustara/data/providers.dart';
 import 'package:ustara/domain/models.dart';
+import 'package:ustara/features/common/voice_io.dart';
+
+import 'fake_voice.dart';
 
 /// End-to-end flows on the demo backend, one per role.
 /// Scrolls the visible tab's list until [finder] is built and on screen.
@@ -26,7 +29,11 @@ void main() {
     final backend = DemoBackend(clock: () => now);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [backendProvider.overrideWithValue(backend), clockProvider.overrideWithValue(() => now)],
+        overrides: [
+          backendProvider.overrideWithValue(backend),
+          clockProvider.overrideWithValue(() => now),
+          voiceIoProvider.overrideWithValue(FakeVoiceIO()),
+        ],
         child: const UstaraApp(),
       ),
     );
@@ -83,13 +90,15 @@ void main() {
     await tester.tap(find.byKey(const Key('demo-barber')));
     await tester.pumpAndSettle();
     expect(find.text('Bilal Ahmed'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.mic));
+    await tester.tap(find.byKey(const Key('voice-fab')));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Bilal bhai ka fade aur beard ho gaya, 1400 cash diye');
+    await tester.enterText(find.byKey(const Key('voice-text')), 'Bilal bhai ka fade aur beard ho gaya, 1400 cash diye');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(find.text('Save this?'), findsOneWidget);
     final billsBefore = (await backend.watchBillsForDay(now).first).length;
+    await tester.ensureVisible(find.byKey(const Key('voice-confirm')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('voice-confirm')));
     await tester.pumpAndSettle();
     final bills = await backend.watchBillsForDay(now).first;

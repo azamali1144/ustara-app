@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { sanitize } from "../ai";
+import { INTENT_ROLES, INTENTS, sanitize } from "../ai";
 import { creditToUse, rebookNudge, referralCode, usualGapDays } from "../growth";
 import {
   addVisit, barberFreeAt, checkDiscount, dailySummaryText, DEFAULT_SETTINGS, expectedCash, fastestBarber,
@@ -78,6 +78,16 @@ test("AI output is limited to known values", () => {
   assert.equal(a.amount, null);
   assert.equal(a.method, null);
   assert.equal(a.toBarberName, null);
+});
+
+test("voice agent: screens and roles are checked", () => {
+  const ctx = { services: [], barbers: [], language: "ur", role: "partner", screen: "counter" };
+  assert.equal(sanitize({ intent: "navigate", target: "cash" }, ctx, "t").target, "cash");
+  assert.equal(sanitize({ intent: "navigate", target: "inbox" }, ctx, "t").target, null);
+  assert.equal(sanitize({ intent: "switchLanguage", language: "fr" }, ctx, "t").language, null);
+  for (const i of INTENTS) assert.ok(INTENT_ROLES[i].length > 0, i);
+  assert.ok(!INTENT_ROLES.pendingApprovals.includes("partner"));
+  assert.ok(!INTENT_ROLES.completeService.includes("customer"));
 });
 
 

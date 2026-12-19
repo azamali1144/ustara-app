@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart';
@@ -7,6 +7,7 @@ import '../../domain/billing.dart';
 import '../../domain/models.dart';
 import '../../domain/scale.dart';
 import '../../theme/ustara_theme.dart';
+import '../common/voice_io.dart';
 import '../common/widgets.dart';
 
 /// Partner's requests: memberships to start, deposits to confirm and
@@ -160,6 +161,7 @@ class _AskShopCardState extends ConsumerState<AskShopCard> {
   final _q = TextEditingController();
   String? _answer;
   bool _busy = false;
+  bool _listening = false;
 
   @override
   void dispose() {
@@ -167,12 +169,40 @@ class _AskShopCardState extends ConsumerState<AskShopCard> {
     super.dispose();
   }
 
-  Future<void> _ask() async {
+  Future<void> _speak() async {
+    final io = ref.read(voiceIoProvider);
+    if (_listening) {
+      await io.stop();
+      setState(() => _listening = false);
+      return;
+    }
+    if (!await io.init()) {
+      if (mounted) setState(() => _answer = context.l10n.vNoSpeech);
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _listening = true);
+    await io.listen(
+      language: context.lang,
+      onWords: (words, done) {
+        if (!mounted) return;
+        _q.text = words;
+        if (done) {
+          setState(() => _listening = false);
+          _ask(speak: true);
+        }
+      },
+    );
+  }
+
+  Future<void> _ask({bool speak = false}) async {
     if (_q.text.trim().isEmpty) return;
     setState(() => _busy = true);
+    final lang = context.lang;
     await runAction(context, () async {
-      final a = await ref.read(backendProvider).askShop(_q.text.trim(), language: context.lang);
+      final a = await ref.read(backendProvider).askShop(_q.text.trim(), language: lang);
       if (mounted) setState(() => _answer = a);
+      if (speak) await ref.read(voiceIoProvider).speak(a, language: lang);
     });
     if (mounted) setState(() => _busy = false);
   }
@@ -202,18 +232,46 @@ class _AskShopCardState extends ConsumerState<AskShopCard> {
             TextField(
               key: const Key('ask-shop'),
               controller: _q,
+              textDirection: context.lang == 'ur' ? TextDirection.rtl : TextDirection.ltr,
               decoration: InputDecoration(
                 hintText: l.askHint,
+                prefixIcon: IconButton(
+                  key: const Key('ask-mic'),
+                  tooltip: l.vAskMic,
+                  icon: Icon(_listening ? Icons.stop_circle : Icons.mic, color: UstaraColors.brass),
+                  onPressed: _speak,
+                ),
                 suffixIcon: _busy
                     ? const Padding(
                         padding: EdgeInsets.all(12),
                         child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
                       )
-                    : IconButton(icon: const Icon(Icons.send), onPressed: _ask),
+                    : IconButton(key: const Key('ask-send'), icon: const Icon(Icons.send), onPressed: _ask),
               ),
               onSubmitted: (_) => _ask(),
             ),
-            if (_answer != null) ...[const SizedBox(height: 12), Text(_answer!, style: const TextStyle(fontSize: 16))],
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final e
+                    in context.lang == 'ur'
+                        ? const ['سب سے مصروف دن؟', 'واپس آنے والے گاہک کس کے ہیں؟', 'نئے گاہک کتنے؟']
+                        : const ['Busiest day?', 'Who has the most repeat customers?', 'How many new customers?'])
+                  ActionChip(
+                    label: Text(e, style: const TextStyle(fontSize: 12)),
+                    onPressed: () {
+                      _q.text = e;
+                      _ask();
+                    },
+                  ),
+              ],
+            ),
+            if (_answer != null) ...[
+              const SizedBox(height: 12),
+              Text(_answer!, key: const Key('ask-answer'), style: const TextStyle(fontSize: 16, height: 1.5)),
+            ],
           ],
         ),
       ),

@@ -1036,4 +1036,124 @@ class L10nEn extends L10n {
 
   @override
   String get noReviewsYet => 'No reviews yet.';
+
+  @override
+  String vCheckedIn(String time) {
+    return 'Welcome! You are marked in at $time.';
+  }
+
+  @override
+  String vCheckedOut(String time) {
+    return 'Marked out at $time. Allah hafiz!';
+  }
+
+  @override
+  String get vBreakOn => 'Break started. Say \"break over\" when you are back.';
+
+  @override
+  String get vBreakOff => 'Welcome back. You are free for the next client.';
+
+  @override
+  String vQueue(int count, int minutes) {
+    return '$count waiting. A new walk-in waits about $minutes minutes.';
+  }
+
+  @override
+  String get vQueueEmpty => 'Nobody is waiting. Come now!';
+
+  @override
+  String vMyWait(int pos, int minutes) {
+    return 'You are number $pos in the line. About $minutes minutes.';
+  }
+
+  @override
+  String get vNotInQueue => 'You are not in the line. Say \"join the line\".';
+
+  @override
+  String vStamps(int stamps, int free) {
+    return 'You have $stamps stamps and $free free cuts.';
+  }
+
+  @override
+  String vSales(int count, String amount) {
+    return 'Today so far: $count clients, $amount.';
+  }
+
+  @override
+  String vTeam(int present, int busy, int free, int away) {
+    return '$present in the shop: $busy busy, $free free, $away on break.';
+  }
+
+  @override
+  String vPending(int count) {
+    return '$count requests are waiting for you in the Inbox.';
+  }
+
+  @override
+  String vOpening(String screen) {
+    return 'Opening $screen.';
+  }
+
+  @override
+  String get vLanguageDone => 'Language changed.';
+
+  @override
+  String get vSayYesNo => 'Say \"yes\" to save or \"no\" to cancel.';
+
+  @override
+  String get vNoSpeech => 'Voice is not available on this phone. Please type below.';
+
+  @override
+  String get vYouCanSay => 'You can say:';
+
+  @override
+  String get vHeard => 'I heard';
+
+  @override
+  String get vNoBooking => 'You have no upcoming booking.';
+
+  @override
+  String vCancelLine(String time) {
+    return 'Cancel your booking at $time';
+  }
+
+  @override
+  String get vJoinLine => 'Join today\'s line';
+
+  @override
+  String vWalkInLine(String name) {
+    return 'New walk-in: $name';
+  }
+
+  @override
+  String vAdvanceLine(String amount) {
+    return 'Ask the owner for an advance of $amount';
+  }
+
+  @override
+  String get vCheckInLine => 'Mark me in now';
+
+  @override
+  String get vCheckOutLine => 'Mark me out for today';
+
+  @override
+  String get vBreakOnLine => 'Start my break';
+
+  @override
+  String get vBreakOffLine => 'End my break';
+
+  @override
+  String get vSignOutLine => 'Sign out of the app';
+
+  @override
+  String get vNeedName => 'Say the customer\'s name too.';
+
+  @override
+  String get vNeedAmount => 'Say the amount too, for example \"500\".';
+
+  @override
+  String get vAskMic => 'Ask by voice';
+
+  @override
+  String get vTalk => 'Talk to USTARA';
 }

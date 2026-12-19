@@ -93,3 +93,9 @@ Install the APK on an Android TV box, sign in as the partner, then **Me > Open s
 ## 10. iPhone
 
 The cloud build compiles the iPhone app without signing. To install it on iPhones (TestFlight or the App Store) you need an Apple Developer account (about USD 99 a year). Decide if iPhone goes live at launch; see DECISIONS.md.
+
+## 11. Voice on the phones
+Voice uses the phone's own Google speech service. On each shop phone: open Google app settings > Voice > Languages and add **Urdu (Pakistan)**, and turn on offline speech if offered. For spoken answers, add Urdu under Settings > Text-to-speech (Google). Without these the mic still works through the AI (needs the AI keys in step 3), and typing always works.
+
+## 12. Payment accounts
+Owner > Me > Payment accounts: account title, JazzCash, Easypaisa, Raast ID, bank and IBAN, card machine. These show on Take Payment so the partner can tell customers where to send money.

@@ -9,6 +9,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ustara/app.dart';
 import 'package:ustara/data/demo_backend.dart';
 import 'package:ustara/data/providers.dart';
+import 'package:ustara/features/common/voice.dart';
+import 'package:ustara/features/common/voice_io.dart';
+
+import 'fake_voice.dart';
 
 /// Visits every tab of every role in English and Urdu on a small phone
 /// and scrolls each one to the end. Any overflow or exception fails.
@@ -64,7 +68,11 @@ void main() {
         final backend = DemoBackend(clock: () => now);
         await tester.pumpWidget(
           ProviderScope(
-            overrides: [backendProvider.overrideWithValue(backend), clockProvider.overrideWithValue(() => now)],
+            overrides: [
+              backendProvider.overrideWithValue(backend),
+              clockProvider.overrideWithValue(() => now),
+              voiceIoProvider.overrideWithValue(FakeVoiceIO()),
+            ],
             child: const RepaintBoundary(key: boundary, child: UstaraApp()),
           ),
         );
@@ -84,6 +92,13 @@ void main() {
           await snap(tester, '${lang}_${role}_$i');
           await scrollToEnd(tester);
         }
+        // The voice agent sheet, with a spoken question answered.
+        await tester.tap(find.byKey(const Key('voice-fab')));
+        await tester.pumpAndSettle();
+        await snap(tester, '${lang}_${role}_voice');
+        await tester.tap(find.descendant(of: find.byType(VoiceSheet), matching: find.byType(ActionChip)).first);
+        await tester.pumpAndSettle();
+        await snap(tester, '${lang}_${role}_voice_answer');
       });
     }
   }

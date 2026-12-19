@@ -670,5 +670,142 @@
   "attendanceAuto": "Your attendance is also recorded automatically when you use the app at the shop. You can also say 'main aa gaya' to the mic.",
   "reviewHelperExplain": "Reviews customers leave in the app appear here. Tap one, or paste a Google or Facebook review, and the AI drafts a polite reply you can copy.",
   "customerReviews": "Customer reviews",
-  "noReviewsYet": "No reviews yet."
+  "noReviewsYet": "No reviews yet.",
+  "vCheckedIn": "Welcome! You are marked in at {time}.",
+  "@vCheckedIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vCheckedOut": "Marked out at {time}. Allah hafiz!",
+  "@vCheckedOut": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vBreakOn": "Break started. Say \"break over\" when you are back.",
+  "vBreakOff": "Welcome back. You are free for the next client.",
+  "vQueue": "{count} waiting. A new walk-in waits about {minutes} minutes.",
+  "@vQueue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "vQueueEmpty": "Nobody is waiting. Come now!",
+  "vMyWait": "You are number {pos} in the line. About {minutes} minutes.",
+  "@vMyWait": {
+    "placeholders": {
+      "pos": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "vNotInQueue": "You are not in the line. Say \"join the line\".",
+  "vStamps": "You have {stamps} stamps and {free} free cuts.",
+  "@vStamps": {
+    "placeholders": {
+      "stamps": {
+        "type": "int"
+      },
+      "free": {
+        "type": "int"
+      }
+    }
+  },
+  "vSales": "Today so far: {count} clients, {amount}.",
+  "@vSales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "vTeam": "{present} in the shop: {busy} busy, {free} free, {away} on break.",
+  "@vTeam": {
+    "placeholders": {
+      "present": {
+        "type": "int"
+      },
+      "busy": {
+        "type": "int"
+      },
+      "free": {
+        "type": "int"
+      },
+      "away": {
+        "type": "int"
+      }
+    }
+  },
+  "vPending": "{count} requests are waiting for you in the Inbox.",
+  "@vPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vOpening": "Opening {screen}.",
+  "@vOpening": {
+    "placeholders": {
+      "screen": {
+        "type": "String"
+      }
+    }
+  },
+  "vLanguageDone": "Language changed.",
+  "vSayYesNo": "Say \"yes\" to save or \"no\" to cancel.",
+  "vNoSpeech": "Voice is not available on this phone. Please type below.",
+  "vYouCanSay": "You can say:",
+  "vHeard": "I heard",
+  "vNoBooking": "You have no upcoming booking.",
+  "vCancelLine": "Cancel your booking at {time}",
+  "@vCancelLine": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "vJoinLine": "Join today's line",
+  "vWalkInLine": "New walk-in: {name}",
+  "@vWalkInLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "vAdvanceLine": "Ask the owner for an advance of {amount}",
+  "@vAdvanceLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "vCheckInLine": "Mark me in now",
+  "vCheckOutLine": "Mark me out for today",
+  "vBreakOnLine": "Start my break",
+  "vBreakOffLine": "End my break",
+  "vSignOutLine": "Sign out of the app",
+  "vNeedName": "Say the customer's name too.",
+  "vNeedAmount": "Say the amount too, for example \"500\".",
+  "vAskMic": "Ask by voice",
+  "vTalk": "Talk to USTARA"
 }

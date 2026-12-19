@@ -5,6 +5,7 @@ import '../../data/backend.dart';
 import '../../data/providers.dart';
 import '../../domain/billing.dart';
 import '../../domain/models.dart';
+import '../../domain/voice_action.dart';
 import '../../domain/permissions.dart';
 import '../../domain/phone.dart';
 import '../../domain/scale.dart';
@@ -26,6 +27,7 @@ class PartnerShell extends ConsumerWidget {
     return PresencePinger(
       child: RoleShell(
         floatingAction: const VoiceFab(),
+        screens: roleScreens[Role.partner]!,
         tabs: [
           (Icons.grid_view, l.navFloor, const FloorBoard()),
           (Icons.point_of_sale, l.navCounter, const CounterScreen()),

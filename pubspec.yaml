@@ -48,6 +48,8 @@ dependencies:
     sdk: flutter
   material_ui: ^1.14.0
   image_picker: ^1.2.4
+  speech_to_text: ^7.5.0
+  flutter_tts: ^4.2.5
 
 dev_dependencies:
   flutter_test:

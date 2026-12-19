@@ -39,3 +39,9 @@ Other choices made while building:
 - **Footfall**: 15% of door counts are treated as companions (friends, kids) before comparing with cuts; a gap of 5 or more is flagged.
 - **Ask the shop** answers only from the shop's numbers for the last 30 days and says so when it does not know.
 - **Branches**: barbers, bookings and bills carry a branch; everything uses the main branch until a second one is added.
+
+## Round 2 defaults
+- Attendance comes from app use: the first "seen" of the day is arrival, the last is leaving; 90 minutes with no sign of the phone counts as left. Late means more than 15 minutes after opening. Shop Wi-Fi detection can be added later for even better accuracy.
+- Voice: phone speech recognition first (ur-PK when the phone has it, else en-US), AI only for phrases the phone cannot place. Nothing is saved without a tick or a spoken "yes". The server checks the role again for every intent.
+- Customers can use voice for questions, joining the line and cancelling their own booking only.
+- Urdu times use صبح / دوپہر / شام / رات instead of AM/PM.

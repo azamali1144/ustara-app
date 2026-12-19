@@ -17,6 +17,25 @@ export const INTENTS = [
   "requestLeave",
   "moveBooking",
   "recordExpense",
+  "requestAdvance",
+  "checkIn",
+  "checkOut",
+  "startBreak",
+  "endBreak",
+  "addWalkIn",
+  "todaySales",
+  "teamStatus",
+  "pendingApprovals",
+  "askShop",
+  "joinQueue",
+  "myWaitTime",
+  "myStamps",
+  "cancelBooking",
+  "queueStatus",
+  "navigate",
+  "switchLanguage",
+  "signOut",
+  "help",
   "unknown",
 ] as const;
 export type Intent = (typeof INTENTS)[number];
@@ -33,12 +52,57 @@ export interface VoiceAction {
   item?: string | null;
   when?: string | null;
   toBarberName?: string | null;
+  target?: string | null;
+  language?: string | null;
 }
+
+/** Screens the app can open, per role (same names as the app's tabs). */
+export const SCREENS: Record<string, string[]> = {
+  customer: ["home", "book", "queue", "rewards", "profile"],
+  barber: ["today", "earnings", "me"],
+  partner: ["floor", "counter", "cash", "stock", "me"],
+  admin: ["home", "team", "floor", "inbox", "me"],
+};
+
+/** Which roles may use each intent. The server checks this after the AI. */
+export const INTENT_ROLES: Record<Intent, string[]> = {
+  nextClient: ["barber", "partner", "admin"],
+  startService: ["barber", "partner", "admin"],
+  completeService: ["barber", "partner", "admin"],
+  reportLowStock: ["barber", "partner", "admin"],
+  myEarnings: ["barber", "partner", "admin"],
+  requestLeave: ["barber", "partner"],
+  requestAdvance: ["barber", "partner"],
+  checkIn: ["barber", "partner"],
+  checkOut: ["barber", "partner"],
+  startBreak: ["barber", "partner"],
+  endBreak: ["barber", "partner"],
+  moveBooking: ["partner", "admin"],
+  recordExpense: ["partner", "admin"],
+  addWalkIn: ["partner", "admin"],
+  todaySales: ["partner", "admin"],
+  teamStatus: ["partner", "admin"],
+  pendingApprovals: ["admin"],
+  askShop: ["admin"],
+  joinQueue: ["customer"],
+  myWaitTime: ["customer"],
+  myStamps: ["customer"],
+  cancelBooking: ["customer"],
+  queueStatus: ["customer", "barber", "partner", "admin"],
+  navigate: ["customer", "barber", "partner", "admin"],
+  switchLanguage: ["customer", "barber", "partner", "admin"],
+  signOut: ["customer", "barber", "partner", "admin"],
+  help: ["customer", "barber", "partner", "admin"],
+  unknown: ["customer", "barber", "partner", "admin"],
+};
 
 export interface AiContext {
   services: { id: string; nameEn: string }[];
   barbers: string[];
   language: string;
+  /** Who is speaking and which tab they are on. */
+  role?: string;
+  screen?: string;
 }
 
 export interface AiInput {
@@ -47,14 +111,29 @@ export interface AiInput {
   mimeType?: string;
 }
 
-const SYSTEM = (c: AiContext) => `You turn short voice notes from barbers and the shop manager at USTARA, a barber shop in Pakistan, into one action.
-They speak Urdu, Punjabi, Roman Urdu or English, often mixed. Always call record_action exactly once.
+const SYSTEM = (c: AiContext) => {
+  const role = c.role || "barber";
+  const intents = INTENTS.filter((i) => INTENT_ROLES[i].includes(role));
+  return `You are the voice helper of USTARA, a barber shop in Pakistan. You turn one short voice note or typed line into one action.
+People speak Urdu, Punjabi, Roman Urdu or English, often mixed, and many cannot read well, so be forgiving with spelling and grammar.
+Always call record_action exactly once.
+The speaker is a ${role}${c.screen ? ` looking at the "${c.screen}" screen` : ""}. Use the screen to break ties: "ho gaya" on a barber's screen means the client in their chair is done.
 Services (use these ids): ${c.services.map((s) => `${s.id} = ${s.nameEn}`).join("; ")}.
 Barbers: ${c.barbers.join(", ")}.
-Intents: nextClient (who is next), startService (client sits in the chair), completeService (service finished, maybe with amount and payment method),
+Allowed intents for this speaker: ${intents.join(", ")}.
+Meanings: nextClient (who is next), startService (client sits in the chair), completeService (service finished, maybe with amount and payment method),
 reportLowStock (an item is running out), myEarnings (how much did I earn), requestLeave (time off, put the time phrase in "when"),
-moveBooking (move a client's booking to another barber), recordExpense (shop spending with amount), unknown (anything else).
-"transcript" is what was said, written in Roman Urdu or English. Amounts are whole rupees. Do not invent names or amounts that were not said.`;
+requestAdvance (asks the owner for money in advance, with amount), checkIn (I have arrived), checkOut (I am leaving for the day),
+startBreak (prayer, tea, food or any break), endBreak (back from break), moveBooking (move a client to another barber),
+recordExpense (shop spending with amount), addWalkIn (a new customer arrived at the counter, with name and services),
+todaySales (today's sales), teamStatus (who is in the shop and busy), pendingApprovals (requests waiting for the owner),
+askShop (any other question about the shop's numbers), joinQueue (customer wants to join today's line), myWaitTime (how long until my turn),
+myStamps (loyalty stamps and free cuts), cancelBooking (cancel my booking), queueStatus (how many are waiting),
+navigate (open a screen; put one of ${(SCREENS[role] || []).join(", ")} in "target"), switchLanguage (put "ur" or "en" in "language"),
+signOut, help (what can I say), unknown (anything else).
+"transcript" is exactly what was said, in the script it was said in. Write names in "customerName" in English letters (بلال = Bilal).
+Amounts are whole rupees ("chaudah sau" = 1400, "ڈیڑھ ہزار" = 1500). Do not invent names or amounts that were not said.`;
+};
 
 const PARAMS = (c: AiContext) => ({
   type: Type.OBJECT,
@@ -68,6 +147,8 @@ const PARAMS = (c: AiContext) => ({
     item: { type: Type.STRING, nullable: true },
     when: { type: Type.STRING, nullable: true },
     toBarberName: { type: Type.STRING, nullable: true },
+    target: { type: Type.STRING, nullable: true },
+    language: { type: Type.STRING, enum: ["ur", "en"], nullable: true },
   },
   required: ["intent", "transcript"],
 });
@@ -90,6 +171,8 @@ export function sanitize(raw: Record<string, unknown>, c: AiContext, fallbackTra
     item: str(raw.item),
     when: str(raw.when),
     toBarberName: barber && c.barbers.includes(barber) ? barber : null,
+    target: typeof raw.target === "string" && (SCREENS[c.role || "barber"] || []).includes(raw.target) ? raw.target : null,
+    language: raw.language === "ur" || raw.language === "en" ? raw.language : null,
   };
 }
 

@@ -40,6 +40,19 @@ This covers **Stage 1 (core app)**, **Stage 2 (growth)** and **Stage 3 (scale)**
 
 Every screen of every mode is also checked automatically in English and Urdu on a small phone (`test/tour_test.dart`); run it with `SHOTS=1` to save screenshots to `build/tour/`.
 
+### Round 2 (after the first phone test)
+- **Voice agent on every screen, for all four roles.** Tap the brass mic and speak in Urdu, Roman Urdu or English. It knows who you are and which screen you are on, answers aloud, and for anything that saves shows a big card and asks "yes or no" by voice. Uses the phone's own speech recognition (free, works in demo mode too); the AI is only asked when the phone cannot place the words.
+  - Barbers and partner: next client, start, done with amount and payment, I'm in, break, break over, I'm leaving, advance, leave, low stock.
+  - Counter and owner: new walk-in, move a client, expense, today's sales, who is in the shop, pending approvals, any question about the numbers.
+  - Customers: how long is the line, my turn, join the line, my stamps, cancel my booking.
+  - Everyone: open a screen, change language, sign out, help.
+- **Attendance without taps.** The first and last time a barber or partner uses the app each day are their arrival and leaving (90 quiet minutes counts as left). "I'm in" / "I'm leaving" buttons and voice too.
+- **Owner's Team tab.** Each person's day: arrived, left, time with clients, breaks, waiting time, clients, sales, late flag, and a full activity log (who took which client, start, done, services, payment, breaks, stock, cash drawer).
+- Raast, card, JazzCash and Easypaisa details on Take Payment (set by the owner), back button, free-cut switch, payment reference.
+- Profile photos in every mode. Phone numbers without +92. New staff get the next chair number.
+- Queue shows each customer's wait. Reject asks for a reason. Pay rules have an Edit pay button. Reviews list with reply helper. Alerts moved to Inbox.
+- Ask the shop: mic, quick questions, answers in Urdu.
+
 ## Try it now (demo mode)
 
 Open this link on an Android phone and install the file (allow "install unknown apps" when asked):

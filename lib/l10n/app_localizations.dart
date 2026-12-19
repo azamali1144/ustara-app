@@ -1948,6 +1948,198 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'No reviews yet.'**
   String get noReviewsYet;
+
+  /// No description provided for @vCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome! You are marked in at {time}.'**
+  String vCheckedIn(String time);
+
+  /// No description provided for @vCheckedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked out at {time}. Allah hafiz!'**
+  String vCheckedOut(String time);
+
+  /// No description provided for @vBreakOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Break started. Say \"break over\" when you are back.'**
+  String get vBreakOn;
+
+  /// No description provided for @vBreakOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back. You are free for the next client.'**
+  String get vBreakOff;
+
+  /// No description provided for @vQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} waiting. A new walk-in waits about {minutes} minutes.'**
+  String vQueue(int count, int minutes);
+
+  /// No description provided for @vQueueEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is waiting. Come now!'**
+  String get vQueueEmpty;
+
+  /// No description provided for @vMyWait.
+  ///
+  /// In en, this message translates to:
+  /// **'You are number {pos} in the line. About {minutes} minutes.'**
+  String vMyWait(int pos, int minutes);
+
+  /// No description provided for @vNotInQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not in the line. Say \"join the line\".'**
+  String get vNotInQueue;
+
+  /// No description provided for @vStamps.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {stamps} stamps and {free} free cuts.'**
+  String vStamps(int stamps, int free);
+
+  /// No description provided for @vSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Today so far: {count} clients, {amount}.'**
+  String vSales(int count, String amount);
+
+  /// No description provided for @vTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'{present} in the shop: {busy} busy, {free} free, {away} on break.'**
+  String vTeam(int present, int busy, int free, int away);
+
+  /// No description provided for @vPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} requests are waiting for you in the Inbox.'**
+  String vPending(int count);
+
+  /// No description provided for @vOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening {screen}.'**
+  String vOpening(String screen);
+
+  /// No description provided for @vLanguageDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Language changed.'**
+  String get vLanguageDone;
+
+  /// No description provided for @vSayYesNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Say \"yes\" to save or \"no\" to cancel.'**
+  String get vSayYesNo;
+
+  /// No description provided for @vNoSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice is not available on this phone. Please type below.'**
+  String get vNoSpeech;
+
+  /// No description provided for @vYouCanSay.
+  ///
+  /// In en, this message translates to:
+  /// **'You can say:'**
+  String get vYouCanSay;
+
+  /// No description provided for @vHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'I heard'**
+  String get vHeard;
+
+  /// No description provided for @vNoBooking.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no upcoming booking.'**
+  String get vNoBooking;
+
+  /// No description provided for @vCancelLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel your booking at {time}'**
+  String vCancelLine(String time);
+
+  /// No description provided for @vJoinLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Join today\'s line'**
+  String get vJoinLine;
+
+  /// No description provided for @vWalkInLine.
+  ///
+  /// In en, this message translates to:
+  /// **'New walk-in: {name}'**
+  String vWalkInLine(String name);
+
+  /// No description provided for @vAdvanceLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the owner for an advance of {amount}'**
+  String vAdvanceLine(String amount);
+
+  /// No description provided for @vCheckInLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark me in now'**
+  String get vCheckInLine;
+
+  /// No description provided for @vCheckOutLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark me out for today'**
+  String get vCheckOutLine;
+
+  /// No description provided for @vBreakOnLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Start my break'**
+  String get vBreakOnLine;
+
+  /// No description provided for @vBreakOffLine.
+  ///
+  /// In en, this message translates to:
+  /// **'End my break'**
+  String get vBreakOffLine;
+
+  /// No description provided for @vSignOutLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of the app'**
+  String get vSignOutLine;
+
+  /// No description provided for @vNeedName.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the customer\'s name too.'**
+  String get vNeedName;
+
+  /// No description provided for @vNeedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the amount too, for example \"500\".'**
+  String get vNeedAmount;
+
+  /// No description provided for @vAskMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask by voice'**
+  String get vAskMic;
+
+  /// No description provided for @vTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to USTARA'**
+  String get vTalk;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
