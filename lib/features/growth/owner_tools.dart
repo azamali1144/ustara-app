@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/providers.dart';
 import '../../domain/billing.dart';
 import '../../domain/growth.dart';
+import '../../domain/team.dart';
 import '../../domain/models.dart';
 import '../../theme/ustara_theme.dart';
 import '../common/widgets.dart';
@@ -58,23 +59,20 @@ class PayrollCard extends ConsumerWidget {
                     children: [
                       Row(
                         children: [
-                          Avatar(b.name, radius: 16),
+                          Avatar(b.name, radius: 16, photoUrl: b.photoUrl),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(b.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
                           ),
-                          Flexible(
-                            child: TextButton(
-                              onPressed: () => _editRule(context, ref, b, rule),
-                              child: Text(
-                                '${rule.commissionPercent}% · ${l.editPay}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
+                          OutlinedButton.icon(
+                            key: Key('edit-pay-${b.id}'),
+                            icon: const Icon(Icons.edit_outlined, size: 18),
+                            label: Text(l.editPay),
+                            onPressed: () => _editRule(context, ref, b, rule),
                           ),
                         ],
                       ),
+                      _line(l.payRuleNow, '${formatRs(rule.monthlySalary)} + ${rule.commissionPercent}%'),
                       _line(l.cuts, '${slip.cuts} · ${formatRs(slip.sales)}'),
                       _line(l.salary, formatRs(slip.salary)),
                       _line(l.commission, formatRs(slip.commission)),
@@ -185,6 +183,8 @@ class _ReviewHelperCardState extends ConsumerState<ReviewHelperCard> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final reviews = ref.watch(reviewsProvider).value ?? const <Review>[];
+    final barbers = ref.watch(barberMapProvider);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -192,6 +192,29 @@ class _ReviewHelperCardState extends ConsumerState<ReviewHelperCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l.reviewHelper, style: Theme.of(context).textTheme.titleLarge?.copyWith(color: UstaraColors.brass)),
+            const SizedBox(height: 4),
+            Text(l.reviewHelperExplain, style: const TextStyle(color: UstaraColors.ivoryMuted, fontSize: 13)),
+            const SizedBox(height: 10),
+            Text(l.customerReviews, style: const TextStyle(fontWeight: FontWeight.w700)),
+            if (reviews.isEmpty) Text(l.noReviewsYet, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+            for (final r in reviews.take(10))
+              ListTile(
+                key: Key('review-${r.id}'),
+                contentPadding: EdgeInsets.zero,
+                leading: Text(
+                  '★' * r.stars,
+                  style: TextStyle(color: r.stars <= 2 ? UstaraColors.danger : UstaraColors.brass),
+                ),
+                title: Text(r.comment.isEmpty ? '-' : r.comment),
+                subtitle: Text(
+                  '${r.customerName}${barbers[r.barberId] == null ? '' : ' · ${barbers[r.barberId]!.name}'} · ${formatTime(context, r.createdAt)}',
+                ),
+                trailing: const Icon(Icons.edit_note),
+                onTap: () => setState(() {
+                  _review.text = r.comment;
+                  _reply = null;
+                }),
+              ),
             const SizedBox(height: 10),
             TextField(
               controller: _review,

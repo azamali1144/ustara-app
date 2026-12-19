@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/providers.dart';
@@ -7,6 +7,8 @@ import '../../domain/billing.dart';
 import '../../domain/models.dart';
 import '../../domain/scheduling.dart';
 import '../../theme/ustara_theme.dart';
+import '../../domain/phone.dart';
+import '../common/photo.dart';
 import '../common/widgets.dart';
 import '../growth/rewards_extras.dart';
 import '../scale/customer_scale.dart';
@@ -433,14 +435,18 @@ class ProfileScreen extends ConsumerWidget {
       children: [
         Row(
           children: [
-            Avatar(me.name, radius: 30),
+            ProfilePhoto(user: me),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(me.name, style: Theme.of(context).textTheme.titleLarge),
-                  Text(me.phone, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+                  Text(
+                    displayPkPhone(me.phone),
+                    textDirection: TextDirection.ltr,
+                    style: const TextStyle(color: UstaraColors.ivoryMuted),
+                  ),
                 ],
               ),
             ),

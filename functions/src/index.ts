@@ -12,6 +12,7 @@ import { CallableRequest, HttpsError, onCall } from "firebase-functions/v2/https
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { defineSecret, defineString } from "firebase-functions/params";
 
+import { logActivity } from "./activity";
 import { interpret } from "./ai";
 import { creditToUse, referralCode } from "./growth";
 import { depositRequired, membershipCover } from "./scale";
@@ -166,12 +167,17 @@ export const inviteStaff = onCall(async (req) => {
   const phone = str(req.data?.phone, 20);
   const role = str(req.data?.role, 20) as Role;
   const name = str(req.data?.name, 60);
-  if (!/^\+92\d{10}$/.test(phone)) throw new HttpsError("invalid-argument", "Phone must look like +923001234567");
+  if (!/^\+92\d{10}$/.test(phone)) throw new HttpsError("invalid-argument", "Phone must look like 0300 1234567");
   if (!["barber", "partner", "admin"].includes(role)) throw new HttpsError("invalid-argument", "Unknown role");
   if (me.role === "partner" && role !== "barber") throw new HttpsError("permission-denied", "Partner can add barbers only");
+  if (!name) throw new HttpsError("invalid-argument", "Name is required");
   let barberId: string | null = null;
-  if (role === "barber") {
-    const b = await db.collection("barbers").add({ name, chair: int(req.data?.chair), active: true, onBreak: false, rating: 0 });
+  if (role === "barber" || role === "partner") {
+    // The partner also cuts hair, so both get a chair: the next free number.
+    const all = await db.collection("barbers").where("active", "==", true).get();
+    const next = all.docs.reduce((m, d) => Math.max(m, (d.get("chair") as number) ?? 0), 0) + 1;
+    const chair = int(req.data?.chair) > 0 ? int(req.data?.chair) : next;
+    const b = await db.collection("barbers").add({ name, chair, active: true, onBreak: false, rating: 0, branchId: "main" });
     barberId = b.id;
   }
   await db.doc(`staffInvites/${phone}`).set({ role, name, barberId, invitedBy: me.uid, createdAt: Timestamp.now() });
@@ -187,6 +193,22 @@ export const removeStaff = onCall(async (req) => {
   await user.ref.update({ role: "customer", barberId: null });
   await getAuth().setCustomUserClaims(uid, { role: "customer" });
   await getAuth().revokeRefreshTokens(uid);
+  return {};
+});
+
+// ---------------------------------------------------------------------------
+// Attendance: "I'm in", "I'm leaving", breaks, and a quiet "seen" when the
+// app opens at the shop. The first and last of these each day are the
+// arrival and leaving times, so attendance works without taps too.
+
+export const presence = onCall(async (req) => {
+  const me = await caller(req, ["barber", "partner"]);
+  const kind = str(req.data?.kind, 20);
+  if (!["checkIn", "checkOut", "breakStart", "breakEnd", "seen"].includes(kind)) throw new HttpsError("invalid-argument", "Unknown");
+  if (kind === "breakStart" || kind === "breakEnd") {
+    if (me.barberId) await db.doc(`barbers/${me.barberId}`).update({ onBreak: kind === "breakStart" });
+  }
+  await logActivity(me, kind, { note: str(req.data?.note, 120) });
   return {};
 });
 
@@ -281,6 +303,7 @@ export const joinQueue = onCall(async (req) => {
     queuedAt: Timestamp.now(),
     notes: "",
   });
+  if (atCounter) await logActivity(me, "walkIn", { bookingId: ref.id, customerName, serviceIds: services.map((x) => x.id) });
   return { id: ref.id };
 });
 
@@ -295,10 +318,19 @@ export const setBookingStatus = onCall(async (req) => {
   const status = str(req.data?.status, 20);
   const ref = db.doc(`bookings/${str(req.data?.bookingId, 128)}`);
   const s = await settings();
+  let info: Record<string, unknown> = {};
   await db.runTransaction(async (t) => {
     const b = await t.get(ref);
     if (!b.exists) throw new HttpsError("not-found", "Booking not found");
     if (!(TRANSITIONS[b.get("status")] ?? []).includes(status)) throw new HttpsError("failed-precondition", "Not allowed now");
+    info = {
+      bookingId: ref.id,
+      customerName: b.get("customerName"),
+      serviceIds: b.get("serviceIds"),
+      forBarberId: b.get("barberId") ?? me.barberId ?? null,
+      waitedMinutes: status === "inChair" ? Math.round((Date.now() - ((b.get("queuedAt") ?? b.get("start")) as Timestamp).toMillis()) / 60_000) : undefined,
+      minutes: status === "done" && b.get("startedAt") ? Math.round((Date.now() - (b.get("startedAt") as Timestamp).toMillis()) / 60_000) : undefined,
+    };
     if (me.role === "customer") {
       if (b.get("customerId") !== me.uid || status !== "cancelled") throw new HttpsError("permission-denied", "Not your booking");
       const start = (b.get("start") as Timestamp).toMillis();
@@ -321,11 +353,13 @@ export const setBookingStatus = onCall(async (req) => {
     const b = await ref.get();
     await db.doc(`users/${b.get("customerId")}`).set({ noShows: FieldValue.increment(1) }, { merge: true }).catch(() => undefined);
   }
+  const kind = { inChair: "clientStart", done: "clientDone", noShow: "noShow", cancelled: "cancel" }[status];
+  if (kind && me.role !== "customer") await logActivity(me, kind, info);
   return {};
 });
 
 export const moveBooking = onCall(async (req) => {
-  await caller(req, ["partner", "admin"]);
+  const me = await caller(req, ["partner", "admin"]);
   const ref = db.doc(`bookings/${str(req.data?.bookingId, 128)}`);
   const barberId = str(req.data?.barberId, 60);
   await db.runTransaction(async (t) => {
@@ -338,6 +372,8 @@ export const moveBooking = onCall(async (req) => {
     }
     t.update(ref, { barberId });
   });
+  const moved = await ref.get();
+  await logActivity(me, "move", { bookingId: ref.id, customerName: moved.get("customerName"), forBarberId: barberId });
   return {};
 });
 
@@ -359,6 +395,7 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
   const billRef = db.collection("bills").doc();
   let customerId = "";
   let customerName = "";
+  let servedBy: string | null = null;
   let total = 0;
   let card = { stamps: 0, freeCuts: 0, visits: 0 };
   await db.runTransaction(async (t) => {
@@ -370,6 +407,7 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
     }
     customerId = b.get("customerId");
     customerName = b.get("customerName");
+    servedBy = b.get("barberId") ?? me.barberId ?? null;
     const loyaltyRef = db.doc(`loyalty/${customerId}`);
     const l = await t.get(loyaltyRef);
     card = { stamps: l.get("stamps") ?? 0, freeCuts: l.get("freeCuts") ?? 0, visits: l.get("visits") ?? 0 };
@@ -416,6 +454,7 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
       depositApplied: depositPaid,
       discountApproval: decision === "needsApproval" ? "pending" : null,
       discountReason: str(req.data?.discountReason, 200),
+      paymentRef: str(req.data?.paymentRef, 60),
       createdAt: Timestamp.now(),
       createdBy: me.uid,
       voided: false,
@@ -426,6 +465,16 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
     t.set(loyaltyRef, { ...card, credit: credit - creditUsed, lastVisitAt: Timestamp.now() }, { merge: true });
   });
 
+  await logActivity(me, "payment", {
+    bookingId: bookingRef.id,
+    billId: billRef.id,
+    customerName,
+    forBarberId: servedBy,
+    serviceIds: services.map((x) => x.id),
+    amount: total,
+    method,
+    discount,
+  });
   if (decision === "needsApproval") {
     await addApproval("discount", `${me.name}: ${formatRs(discount)} discount for ${customerName}`, me, {
       amount: discount,
@@ -462,6 +511,7 @@ export const voidBill = onCall(async (req) => {
   const ageMin = (Date.now() - (bill.get("createdAt") as Timestamp).toMillis()) / 60_000;
   const ownRecent = me.role === "barber" && bill.get("barberId") === me.barberId && ageMin < s.barberEditWindowMinutes;
   const label = `${bill.get("customerName")} (${formatRs(bill.get("total"))})`;
+  await logActivity(me, "voidBill", { billId: ref.id, customerName: bill.get("customerName"), amount: bill.get("total"), note: reason });
   if (me.role === "admin" || ownRecent) {
     await ref.update({ voided: true, voidedBy: me.uid, voidReason: reason, voidedAt: Timestamp.now() });
     await alertOwner("billDeleted", `Bill for ${label} deleted by ${me.name}: ${reason}`);
@@ -479,6 +529,7 @@ export const rateVisit = onCall(async (req) => {
   const comment = str(req.data?.comment, 500);
   await db.doc(`ratings/${booking.id}`).set({
     customerId: me.uid,
+    customerName: me.name,
     barberId: booking.get("barberId"),
     stars,
     comment,
@@ -509,6 +560,7 @@ export const openDrawer = onCall(async (req) => {
     if ((await t.get(ref)).exists) throw new HttpsError("already-exists", "Drawer already opened today");
     t.create(ref, { openingCash: Math.max(0, int(req.data?.openingCash)), openedBy: me.name, openedAt: Timestamp.now() });
   });
+  await logActivity(me, "cashOpen", { amount: Math.max(0, int(req.data?.openingCash)) });
   return {};
 });
 
@@ -538,6 +590,7 @@ export const closeDrawer = onCall(async (req) => {
   }
   await ref.update({ countedCash: counted, expectedCash: expected, closedAt: Timestamp.now(), closedBy: me.name, photoPath });
   const diff = counted - expected;
+  await logActivity(me, "cashClose", { amount: counted, note: `expected ${formatRs(expected)}` });
   if (Math.abs(diff) > s.cashDifferenceAlert) {
     await alertOwner("cashDifference", `Cash ${diff < 0 ? "short" : "over"} by ${formatRs(Math.abs(diff))} at closing (${me.name})`);
   }
@@ -551,9 +604,12 @@ export const decideApproval = onCall(async (req) => {
   const me = await caller(req, ["admin"]);
   const ref = db.doc(`approvals/${str(req.data?.id, 128)}`);
   const approve = req.data?.approve === true;
+  const note = str(req.data?.note, 300);
+  if (!approve && !note) throw new HttpsError("invalid-argument", "Please give a reason");
   const a = await ref.get();
   if (!a.exists || a.get("status") !== "pending") throw new HttpsError("failed-precondition", "Already decided");
-  await ref.update({ status: approve ? "approved" : "rejected", decidedBy: me.uid, decidedAt: Timestamp.now() });
+  await ref.update({ status: approve ? "approved" : "rejected", decisionNote: note, decidedBy: me.uid, decidedAt: Timestamp.now() });
+  await logActivity(me, "approval", { note: `${approve ? "Approved" : "Rejected"}: ${a.get("summary")}${note ? ` (${note})` : ""}` });
   const refId: string | undefined = a.get("refId");
   if (refId && a.get("type") === "deleteBill" && approve) {
     await db.doc(`bills/${refId}`).update({ voided: true, voidedBy: me.uid, voidReason: a.get("reason") ?? "", voidedAt: Timestamp.now() });
@@ -568,6 +624,10 @@ export const staffRequest = onCall(async (req) => {
   const me = await caller(req, ["barber", "partner", "admin"]);
   const s = await settings();
   const kind = str(req.data?.kind, 20);
+  await logActivity(me, kind === "lowStock" ? "lowStock" : kind === "leave" ? "leaveRequest" : kind === "advance" ? "advanceRequest" : "expense", {
+    note: str(req.data?.item ?? req.data?.when ?? req.data?.note, 200),
+    amount: int(req.data?.amount),
+  });
   if (kind === "lowStock") {
     const item = str(req.data?.item, 80);
     await db.collection("stockReports").add({ item, by: me.uid, createdAt: Timestamp.now() });

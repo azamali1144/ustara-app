@@ -34,6 +34,7 @@ class AppUser {
     this.referralCode,
     this.noShows = 0,
     this.branchId = 'main',
+    this.photoUrl,
   });
 
   final String id;
@@ -55,7 +56,16 @@ class AppUser {
   /// Branch a staff member works at.
   final String branchId;
 
-  AppUser copyWith({String? name, String? language, bool? promotionsOptIn}) => AppUser(
+  /// Profile picture: a web address, or a data: URI in demo mode.
+  final String? photoUrl;
+
+  AppUser copyWith({
+    String? name,
+    String? language,
+    bool? promotionsOptIn,
+    String? photoUrl,
+    bool clearPhoto = false,
+  }) => AppUser(
     id: id,
     name: name ?? this.name,
     phone: phone,
@@ -66,11 +76,13 @@ class AppUser {
     referralCode: referralCode,
     noShows: noShows,
     branchId: branchId,
+    photoUrl: clearPhoto ? null : (photoUrl ?? this.photoUrl),
   );
 
   Map<String, Object?> toMap() => {
     'name': name,
     'phone': phone,
+    'photoUrl': photoUrl,
     'role': role.name,
     'language': language,
     'barberId': barberId,
@@ -88,6 +100,7 @@ class AppUser {
     referralCode: m['referralCode'] as String?,
     noShows: (m['noShows'] as num?)?.toInt() ?? 0,
     branchId: (m['branchId'] as String?) ?? 'main',
+    photoUrl: m['photoUrl'] as String?,
   );
 }
 
@@ -137,10 +150,12 @@ class Barber {
     this.onBreak = false,
     this.rating = 0,
     this.branchId = 'main',
+    this.photoUrl,
   });
 
   final String id;
   final String name;
+  final String? photoUrl;
 
   /// Chair number 1 to 3; 0 means not assigned today.
   final int chair;
@@ -149,7 +164,7 @@ class Barber {
   final double rating;
   final String branchId;
 
-  Barber copyWith({bool? onBreak, int? chair}) => Barber(
+  Barber copyWith({bool? onBreak, int? chair, String? photoUrl, bool clearPhoto = false}) => Barber(
     id: id,
     name: name,
     chair: chair ?? this.chair,
@@ -157,6 +172,7 @@ class Barber {
     onBreak: onBreak ?? this.onBreak,
     rating: rating,
     branchId: branchId,
+    photoUrl: clearPhoto ? null : (photoUrl ?? this.photoUrl),
   );
 
   Map<String, Object?> toMap() => {
@@ -166,6 +182,7 @@ class Barber {
     'onBreak': onBreak,
     'rating': rating,
     'branchId': branchId,
+    'photoUrl': photoUrl,
   };
 
   factory Barber.fromMap(String id, Map<String, Object?> m) => Barber(
@@ -176,6 +193,7 @@ class Barber {
     onBreak: (m['onBreak'] as bool?) ?? false,
     rating: (m['rating'] as num?)?.toDouble() ?? 0,
     branchId: (m['branchId'] as String?) ?? 'main',
+    photoUrl: m['photoUrl'] as String?,
   );
 }
 
@@ -321,6 +339,7 @@ class Bill {
     this.voided = false,
     this.branchId = 'main',
     this.membershipCovered = 0,
+    this.paymentRef = '',
   });
 
   final String id;
@@ -341,6 +360,9 @@ class Bill {
   /// Part of the discount paid for by the customer's membership.
   final int membershipCovered;
 
+  /// Transaction ID or card slip number for money that is not cash.
+  final String paymentRef;
+
   int get subtotal => lines.fold(0, (sum, l) => sum + l.price);
   int get total => (subtotal - discount).clamp(0, subtotal);
 
@@ -359,6 +381,7 @@ class Bill {
     'voided': voided,
     'branchId': branchId,
     'membershipCovered': membershipCovered,
+    'paymentRef': paymentRef,
     'subtotal': subtotal,
     'total': total,
   };
@@ -381,6 +404,7 @@ class Bill {
     voided: (m['voided'] as bool?) ?? false,
     branchId: (m['branchId'] as String?) ?? 'main',
     membershipCovered: (m['membershipCovered'] as num?)?.toInt() ?? 0,
+    paymentRef: (m['paymentRef'] as String?) ?? '',
   );
 }
 
@@ -472,6 +496,7 @@ class ApprovalRequest {
     this.reason = '',
     this.status = ApprovalStatus.pending,
     this.refId,
+    this.decisionNote = '',
   });
 
   final String id;
@@ -486,7 +511,10 @@ class ApprovalRequest {
   /// The bill, booking or staff id the request is about.
   final String? refId;
 
-  ApprovalRequest copyWith({ApprovalStatus? status}) => ApprovalRequest(
+  /// Why the owner said no (shown to the person who asked).
+  final String decisionNote;
+
+  ApprovalRequest copyWith({ApprovalStatus? status, String? decisionNote}) => ApprovalRequest(
     id: id,
     type: type,
     summary: summary,
@@ -496,6 +524,7 @@ class ApprovalRequest {
     reason: reason,
     status: status ?? this.status,
     refId: refId,
+    decisionNote: decisionNote ?? this.decisionNote,
   );
 
   factory ApprovalRequest.fromMap(String id, Map<String, Object?> m, DateTime? Function(Object?) toDate) =>
@@ -509,6 +538,7 @@ class ApprovalRequest {
         reason: (m['reason'] as String?) ?? '',
         status: _enumByName(ApprovalStatus.values, m['status'], ApprovalStatus.pending),
         refId: m['refId'] as String?,
+        decisionNote: (m['decisionNote'] as String?) ?? '',
       );
 }
 
@@ -544,6 +574,13 @@ class ShopSettings {
     this.referralReward = 200,
     this.depositAmount = 300,
     this.noShowsForDeposit = 2,
+    this.accountTitle = '',
+    this.jazzCashNumber = '',
+    this.easypaisaNumber = '',
+    this.raastId = '',
+    this.bankName = '',
+    this.iban = '',
+    this.cardMachine = '',
   });
 
   final int openHour;
@@ -560,6 +597,62 @@ class ShopSettings {
   final int referralReward;
   final int depositAmount;
   final int noShowsForDeposit;
+
+  /// Where customers send money when they don't pay cash. Set by the owner.
+  final String accountTitle;
+  final String jazzCashNumber;
+  final String easypaisaNumber;
+
+  /// Raast ID: the mobile number (or IBAN) the shop's bank account is linked to.
+  final String raastId;
+  final String bankName;
+  final String iban;
+
+  /// Name of the card machine's bank (empty if the shop has none yet).
+  final String cardMachine;
+
+  /// The account details to show for [m], or empty when none are set.
+  List<(String, String)> accountFor(PaymentMethod m) => switch (m) {
+    PaymentMethod.cash => const [],
+    PaymentMethod.jazzCash => [if (jazzCashNumber.isNotEmpty) ('JazzCash', jazzCashNumber)],
+    PaymentMethod.easypaisa => [if (easypaisaNumber.isNotEmpty) ('Easypaisa', easypaisaNumber)],
+    PaymentMethod.raast => [
+      if (raastId.isNotEmpty) ('Raast ID', raastId),
+      if (bankName.isNotEmpty) ('Bank', bankName),
+      if (iban.isNotEmpty) ('IBAN', iban),
+    ],
+    PaymentMethod.card => [if (cardMachine.isNotEmpty) ('Card machine', cardMachine)],
+  };
+
+  Map<String, Object?> paymentAccountsMap() => {
+    'accountTitle': accountTitle,
+    'jazzCashNumber': jazzCashNumber,
+    'easypaisaNumber': easypaisaNumber,
+    'raastId': raastId,
+    'bankName': bankName,
+    'iban': iban,
+    'cardMachine': cardMachine,
+  };
+
+  ShopSettings withPaymentAccounts(Map<String, String> a) => ShopSettings.fromMap({...toMap(), ...a});
+
+  Map<String, Object?> toMap() => {
+    'openHour': openHour,
+    'closeHour': closeHour,
+    'slotMinutes': slotMinutes,
+    'chairs': chairs,
+    'partnerDiscountLimit': partnerDiscountLimit,
+    'partnerAdvanceLimit': partnerAdvanceLimit,
+    'partnerPurchaseLimit': partnerPurchaseLimit,
+    'cashDifferenceAlert': cashDifferenceAlert,
+    'stampsForFreeCut': stampsForFreeCut,
+    'cancelCutoffHours': cancelCutoffHours,
+    'barberEditWindowMinutes': barberEditWindowMinutes,
+    'referralReward': referralReward,
+    'depositAmount': depositAmount,
+    'noShowsForDeposit': noShowsForDeposit,
+    ...paymentAccountsMap(),
+  };
 
   factory ShopSettings.fromMap(Map<String, Object?> m) {
     int v(String k, int d) => (m[k] as num?)?.toInt() ?? d;
@@ -579,6 +672,13 @@ class ShopSettings {
       referralReward: v('referralReward', d.referralReward),
       depositAmount: v('depositAmount', d.depositAmount),
       noShowsForDeposit: v('noShowsForDeposit', d.noShowsForDeposit),
+      accountTitle: (m['accountTitle'] as String?) ?? '',
+      jazzCashNumber: (m['jazzCashNumber'] as String?) ?? '',
+      easypaisaNumber: (m['easypaisaNumber'] as String?) ?? '',
+      raastId: (m['raastId'] as String?) ?? '',
+      bankName: (m['bankName'] as String?) ?? '',
+      iban: (m['iban'] as String?) ?? '',
+      cardMachine: (m['cardMachine'] as String?) ?? '',
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/providers.dart';
 import '../../domain/models.dart';
 import '../../theme/ustara_theme.dart';
+import '../../domain/phone.dart';
 import '../common/widgets.dart';
 
 /// Phone number and one-time code; no password, no long form. In demo mode
@@ -16,7 +17,7 @@ class SignInScreen extends ConsumerStatefulWidget {
 }
 
 class _SignInScreenState extends ConsumerState<SignInScreen> {
-  final _phone = TextEditingController(text: '+92');
+  final _phone = TextEditingController();
   final _name = TextEditingController();
   final _code = TextEditingController();
   bool _codeSent = false;
@@ -101,11 +102,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 decoration: InputDecoration(labelText: l.yourName),
               ),
               const SizedBox(height: 12),
-              TextField(
-                controller: _phone,
-                keyboardType: TextInputType.phone,
-                decoration: InputDecoration(labelText: l.phoneNumber),
-              ),
+              PhoneField(controller: _phone),
               const SizedBox(height: 12),
               if (_codeSent) ...[
                 TextField(
@@ -124,7 +121,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               ] else
                 FilledButton(
                   onPressed: () async {
-                    final ok = await runAction(context, () => backend.requestOtp(_phone.text.replaceAll(' ', '')));
+                    final ok = await runAction(
+                      context,
+                      () => backend.requestOtp(normalizePkPhone(_phone.text) ?? _phone.text),
+                    );
                     if (ok) setState(() => _codeSent = true);
                   },
                   child: Text(l.sendCode),

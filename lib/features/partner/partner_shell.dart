@@ -6,8 +6,11 @@ import '../../data/providers.dart';
 import '../../domain/billing.dart';
 import '../../domain/models.dart';
 import '../../domain/permissions.dart';
+import '../../domain/phone.dart';
+import '../../domain/scale.dart';
 import '../../domain/scheduling.dart';
 import '../../theme/ustara_theme.dart';
+import '../common/attendance.dart';
 import '../common/voice.dart';
 import '../common/widgets.dart';
 import '../customer/customer_shell.dart' show ProfileScreen;
@@ -20,15 +23,17 @@ class PartnerShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    return RoleShell(
-      floatingAction: const VoiceFab(),
-      tabs: [
-        (Icons.grid_view, l.navFloor, const FloorBoard()),
-        (Icons.point_of_sale, l.navCounter, const CounterScreen()),
-        (Icons.account_balance_wallet_outlined, l.navCash, const CashDrawerScreen()),
-        (Icons.inventory_2_outlined, l.navStock, const StockScreen()),
-        (Icons.person_outline, l.navMe, const PartnerMe()),
-      ],
+    return PresencePinger(
+      child: RoleShell(
+        floatingAction: const VoiceFab(),
+        tabs: [
+          (Icons.grid_view, l.navFloor, const FloorBoard()),
+          (Icons.point_of_sale, l.navCounter, const CounterScreen()),
+          (Icons.account_balance_wallet_outlined, l.navCash, const CashDrawerScreen()),
+          (Icons.inventory_2_outlined, l.navStock, const StockScreen()),
+          (Icons.person_outline, l.navMe, const PartnerMe()),
+        ],
+      ),
     );
   }
 }
@@ -77,7 +82,15 @@ class FloorBoard extends ConsumerWidget {
             ),
             if (queue.isEmpty) EmptyNote(l.queueEmpty),
             for (final (i, b) in queue.indexed)
-              _BookingRow(booking: b, leading: '${i + 1}', services: services, barbers: barbers, backend: backend),
+              _BookingRow(
+                booking: b,
+                leading: '${i + 1}',
+                services: services,
+                barbers: barbers,
+                backend: backend,
+                waitingSince: b.queuedAt ?? b.start,
+                now: now,
+              ),
             SectionTitle(l.upcoming),
             for (final b in upcoming)
               _BookingRow(
@@ -122,7 +135,15 @@ class _ChairTile extends StatelessWidget {
               l.chair(barber.chair),
               style: TextStyle(color: color, fontWeight: FontWeight.w700),
             ),
-            Text(barber.name, style: const TextStyle(fontSize: 18)),
+            Row(
+              children: [
+                Avatar(barber.name, radius: 14, photoUrl: barber.photoUrl),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(barber.name, style: const TextStyle(fontSize: 18), overflow: TextOverflow.ellipsis),
+                ),
+              ],
+            ),
             const SizedBox(height: 4),
             Text(
               barber.onBreak ? l.onBreak : (busy ? '${booking!.customerName}\n${l.busyLeft(left)}' : l.free),
@@ -142,12 +163,18 @@ class _BookingRow extends StatelessWidget {
     required this.services,
     required this.barbers,
     required this.backend,
+    this.waitingSince,
+    this.now,
   });
   final Booking booking;
   final String leading;
   final Map<String, Service> services;
   final List<Barber> barbers;
   final Backend backend;
+
+  /// Set for the queue: shows how long the customer has been waiting.
+  final DateTime? waitingSince;
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context) {
@@ -165,8 +192,14 @@ class _BookingRow extends StatelessWidget {
             ),
           ),
           title: Text(b.customerName),
-          subtitle: Text(
-            '${b.serviceIds.map((s) => services[s]?.name(context.lang) ?? s).join(' + ')} · ${barber?.name ?? l.anyBarber}',
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${b.serviceIds.map((s) => services[s]?.name(context.lang) ?? s).join(' + ')} · ${barber?.name ?? l.anyBarber}',
+              ),
+              if (waitingSince != null && now != null) WaitingBadge(minutes: now!.difference(waitingSince!).inMinutes),
+            ],
           ),
           trailing: PopupMenuButton<String>(
             onSelected: (v) {
@@ -196,7 +229,7 @@ class _WalkInSheet extends ConsumerStatefulWidget {
 
 class _WalkInSheetState extends ConsumerState<_WalkInSheet> {
   final _name = TextEditingController();
-  final _phone = TextEditingController(text: '+92');
+  final _phone = TextEditingController();
   final Set<String> _services = {};
 
   @override
@@ -223,11 +256,7 @@ class _WalkInSheetState extends ConsumerState<_WalkInSheet> {
             decoration: InputDecoration(labelText: l.customerName),
           ),
           const SizedBox(height: 10),
-          TextField(
-            controller: _phone,
-            keyboardType: TextInputType.phone,
-            decoration: InputDecoration(labelText: l.phoneNumber),
-          ),
+          PhoneField(controller: _phone),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -253,7 +282,7 @@ class _WalkInSheetState extends ConsumerState<_WalkInSheet> {
                           .joinQueue(
                             serviceIds: _services.isEmpty ? ['haircut'] : _services.toList(),
                             customerName: _name.text.trim(),
-                            customerPhone: _phone.text.replaceAll(' ', ''),
+                            customerPhone: normalizePkPhone(_phone.text) ?? '',
                           ),
                     );
                     if (ok && context.mounted) Navigator.of(context).pop();
@@ -371,16 +400,33 @@ class BillSheet extends ConsumerStatefulWidget {
 class _BillSheetState extends ConsumerState<BillSheet> {
   late final Set<String> _services = {...widget.booking.serviceIds};
   PaymentMethod _method = PaymentMethod.cash;
-  final _discount = TextEditingController(text: '0');
+  final _discount = TextEditingController();
   final _reason = TextEditingController();
-  bool _freeCut = false;
+  final _ref = TextEditingController();
+  bool? _freeCut;
 
   @override
   void dispose() {
     _discount.dispose();
     _reason.dispose();
+    _ref.dispose();
     super.dispose();
   }
+
+  Widget _line(String label, int amount, {Color? color}) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(label, style: TextStyle(color: color)),
+        ),
+        Text(
+          '-${formatRs(amount)}',
+          style: TextStyle(color: color, fontWeight: FontWeight.w600),
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -389,103 +435,236 @@ class _BillSheetState extends ConsumerState<BillSheet> {
     final settings = ref.watch(settingsProvider).value ?? const ShopSettings();
     final services = ref.watch(servicesProvider).value ?? const <Service>[];
     final card = ref.watch(loyaltyProvider(widget.booking.customerId)).value;
+    final membership = ref.watch(membershipProvider(widget.booking.customerId)).value;
     final map = {for (final s in services) s.id: s};
-    final subtotal = totalPrice(_services, map);
+    final lines = [
+      for (final id in _services)
+        if (map[id] != null) BillLine(serviceId: id, name: map[id]!.nameEn, price: map[id]!.price),
+    ];
     final discount = int.tryParse(_discount.text) ?? 0;
+    final hasFreeCut = (card?.freeCuts ?? 0) > 0;
+    final useFree = _freeCut ?? hasFreeCut;
+    final br = billBreakdown(
+      lines: lines,
+      now: ref.watch(clockProvider)(),
+      discount: discount,
+      useFreeCut: useFree,
+      card: card,
+      membership: membership,
+      depositPaid: widget.booking.depositPaid ? widget.booking.deposit : 0,
+    );
     final decision = checkDiscount(me.role, discount, settings);
+    final accounts = settings.accountFor(_method);
+    final stampsLeft = settings.stampsForFreeCut - (card?.stamps ?? 0);
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.viewInsetsOf(context).bottom + 20),
+      padding: EdgeInsets.fromLTRB(8, 8, 20, MediaQuery.viewInsetsOf(context).bottom + 20),
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.booking.customerName, style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            Row(
               children: [
-                for (final s in services)
-                  FilterChip(
-                    selected: _services.contains(s.id),
-                    label: Text('${s.name(context.lang)} · ${formatRs(s.price)}'),
-                    onSelected: (v) => setState(() => v ? _services.add(s.id) : _services.remove(s.id)),
-                  ),
+                IconButton(
+                  key: const Key('bill-back'),
+                  tooltip: l.back,
+                  icon: const BackButtonIcon(),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+                Expanded(child: Text(widget.booking.customerName, style: Theme.of(context).textTheme.titleLarge)),
               ],
             ),
-            const SizedBox(height: 12),
-            if ((card?.credit ?? 0) > 0)
-              ListTile(
-                leading: const Icon(Icons.redeem, color: UstaraColors.ok),
-                title: Text('${l.credit}: -${formatRs(card!.credit)}'),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final s in services)
+                        FilterChip(
+                          selected: _services.contains(s.id),
+                          label: Text('${s.name(context.lang)} · ${formatRs(s.price)}'),
+                          onSelected: (v) => setState(() => v ? _services.add(s.id) : _services.remove(s.id)),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  // Stamp card: always visible so staff know where the customer stands.
+                  Card(
+                    margin: EdgeInsets.zero,
+                    child: hasFreeCut
+                        ? SwitchListTile(
+                            key: const Key('bill-free-cut'),
+                            value: useFree,
+                            onChanged: (v) => setState(() => _freeCut = v),
+                            secondary: const Icon(Icons.card_giftcard, color: UstaraColors.ok),
+                            title: Text(l.useFreeCut),
+                            subtitle: Text(l.freeCutsReady(card!.freeCuts)),
+                          )
+                        : ListTile(
+                            leading: const Icon(Icons.card_giftcard, color: UstaraColors.ivoryMuted),
+                            title: Text(l.freeCutNotYet),
+                            subtitle: Text(l.stampsToFreeCut(card?.stamps ?? 0, settings.stampsForFreeCut, stampsLeft)),
+                          ),
+                  ),
+                  const SizedBox(height: 12),
+                  if (can(me.role, Permission.giveDiscount)) ...[
+                    TextField(
+                      controller: _discount,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: l.discount,
+                        hintText: '0',
+                        helperText: decision == DiscountDecision.needsApproval ? l.requestSent : null,
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    if (discount > 0) ...[
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _reason,
+                        decoration: InputDecoration(labelText: l.discountReason),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                  ],
+                  Text(l.paymentMethod),
+                  const SizedBox(height: 6),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final m in PaymentMethod.values)
+                        ChoiceChip(
+                          key: Key('method-${m.name}'),
+                          selected: _method == m,
+                          label: Text(paymentLabel(context, m)),
+                          onSelected: (_) => setState(() => _method = m),
+                        ),
+                    ],
+                  ),
+                  if (_method != PaymentMethod.cash) ...[
+                    const SizedBox(height: 10),
+                    PaymentDetailsCard(method: _method, accounts: accounts, title: settings.accountTitle),
+                    const SizedBox(height: 8),
+                    TextField(
+                      key: const Key('payment-ref'),
+                      controller: _ref,
+                      textDirection: TextDirection.ltr,
+                      decoration: InputDecoration(
+                        labelText: _method == PaymentMethod.card ? l.cardSlipNumber : l.transactionId,
+                        helperText: l.paymentRefHelp,
+                        helperMaxLines: 2,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(child: Text(l.subtotal)),
+                      Text(formatRs(br.subtotal)),
+                    ],
+                  ),
+                  if (br.freeCut > 0) _line(l.freeCut, br.freeCut, color: UstaraColors.ok),
+                  if (br.membership > 0) _line(l.membership, br.membership, color: UstaraColors.ok),
+                  if (br.deposit > 0) _line(l.depositPaidLine, br.deposit, color: UstaraColors.ok),
+                  if (br.discount > 0) _line(l.discount, br.discount),
+                  if (br.credit > 0) _line(l.credit, br.credit, color: UstaraColors.ok),
+                  const Divider(),
+                  Text(
+                    '${l.total}: ${formatRs(br.total)}',
+                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    key: const Key('bill-confirm'),
+                    onPressed: _services.isEmpty
+                        ? null
+                        : () async {
+                            final ok = await runAction(
+                              context,
+                              () => ref
+                                  .read(backendProvider)
+                                  .completeService(
+                                    bookingId: widget.booking.id,
+                                    serviceIds: _services.toList(),
+                                    method: _method,
+                                    discount: discount,
+                                    useFreeCut: useFree,
+                                    discountReason: _reason.text,
+                                    paymentRef: _ref.text,
+                                  ),
+                              success: l.saved,
+                            );
+                            if (ok && context.mounted) Navigator.of(context).pop();
+                          },
+                    child: Text(l.takePayment),
+                  ),
+                ],
               ),
-            if ((card?.freeCuts ?? 0) > 0)
-              CheckboxListTile(
-                value: _freeCut,
-                onChanged: (v) => setState(() => _freeCut = v ?? false),
-                title: Text(l.useFreeCut),
-              ),
-            if (can(me.role, Permission.giveDiscount)) ...[
-              TextField(
-                controller: _discount,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: l.discount,
-                  helperText: decision == DiscountDecision.needsApproval ? l.requestSent : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Where the customer sends the money, large enough to read out or show.
+class PaymentDetailsCard extends StatelessWidget {
+  const PaymentDetailsCard({super.key, required this.method, required this.accounts, required this.title});
+  final PaymentMethod method;
+  final List<(String, String)> accounts;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final howTo = switch (method) {
+      PaymentMethod.jazzCash => l.howJazzCash,
+      PaymentMethod.easypaisa => l.howEasypaisa,
+      PaymentMethod.raast => l.howRaast,
+      PaymentMethod.card => l.howCard,
+      PaymentMethod.cash => '',
+    };
+    return Card(
+      margin: EdgeInsets.zero,
+      color: UstaraColors.charcoal,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: UstaraColors.brass),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(howTo),
+            const SizedBox(height: 8),
+            if (accounts.isEmpty)
+              Text(l.noAccountSet, style: const TextStyle(color: UstaraColors.warn))
+            else ...[
+              if (title.isNotEmpty) Text(title, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+              for (final (label, value) in accounts)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(label, style: const TextStyle(color: UstaraColors.ivoryMuted)),
+                      ),
+                      SelectableText(
+                        value,
+                        textDirection: TextDirection.ltr,
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: UstaraColors.brass),
+                      ),
+                    ],
+                  ),
                 ),
-                onChanged: (_) => setState(() {}),
-              ),
-              if (discount > 0) ...[
-                const SizedBox(height: 8),
-                TextField(
-                  controller: _reason,
-                  decoration: InputDecoration(labelText: l.discountReason),
-                ),
-              ],
             ],
-            const SizedBox(height: 12),
-            Text(l.paymentMethod),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final m in PaymentMethod.values)
-                  ChoiceChip(
-                    selected: _method == m,
-                    label: Text(paymentLabel(context, m)),
-                    onSelected: (_) => setState(() => _method = m),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              '${l.total}: ${formatRs((subtotal - discount - (card?.credit ?? 0)).clamp(0, subtotal))}',
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              key: const Key('bill-confirm'),
-              onPressed: _services.isEmpty
-                  ? null
-                  : () async {
-                      final ok = await runAction(
-                        context,
-                        () => ref
-                            .read(backendProvider)
-                            .completeService(
-                              bookingId: widget.booking.id,
-                              serviceIds: _services.toList(),
-                              method: _method,
-                              discount: discount,
-                              useFreeCut: _freeCut,
-                              discountReason: _reason.text,
-                            ),
-                        success: l.saved,
-                      );
-                      if (ok && context.mounted) Navigator.of(context).pop();
-                    },
-              child: Text(l.takePayment),
-            ),
           ],
         ),
       ),
@@ -579,6 +758,7 @@ class PartnerMe extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(
     children: [
+      const Padding(padding: EdgeInsets.fromLTRB(16, 16, 16, 0), child: AttendanceCard()),
       Padding(
         padding: const EdgeInsets.all(16),
         child: OutlinedButton.icon(
@@ -590,4 +770,32 @@ class PartnerMe extends StatelessWidget {
       const SizedBox(height: 480, child: ProfileScreen()),
     ],
   );
+}
+
+/// "Waiting 12 min": green under 10 minutes, amber to 20, red after.
+class WaitingBadge extends StatelessWidget {
+  const WaitingBadge({super.key, required this.minutes});
+  final int minutes;
+
+  @override
+  Widget build(BuildContext context) {
+    final m = minutes < 0 ? 0 : minutes;
+    final color = m < 10 ? UstaraColors.ok : (m < 20 ? UstaraColors.warn : UstaraColors.danger);
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.hourglass_bottom, size: 16, color: color),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              m >= 20 ? '${context.l10n.waitingFor(m)} · ${context.l10n.nobodyTookYet}' : context.l10n.waitingFor(m),
+              style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 13),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

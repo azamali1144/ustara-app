@@ -59,6 +59,8 @@ void main() {
     final billsBefore = (await backend.watchBillsForDay(now).first).length;
     await tester.tap(payButtons.first);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('bill-confirm')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('bill-confirm')));
     await tester.pumpAndSettle();
     expect((await backend.watchBillsForDay(now).first).length, billsBefore + 1);

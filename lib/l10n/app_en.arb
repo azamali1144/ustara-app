@@ -264,7 +264,7 @@
   "net": "To pay",
   "markPaid": "Mark paid",
   "paid": "Paid",
-  "editPay": "Pay rule",
+  "editPay": "Edit pay",
   "commissionPercent": "Commission %",
   "save": "Save",
   "reviewHelper": "Review reply helper",
@@ -369,5 +369,306 @@
         "type": "String"
       }
     }
-  }
+  },
+  "back": "Back",
+  "subtotal": "Price",
+  "freeCut": "Free cut",
+  "freeCutNotYet": "No free cut yet",
+  "stampsToFreeCut": "{stamps} of {target} stamps · {left} more visits to a free cut",
+  "@stampsToFreeCut": {
+    "placeholders": {
+      "stamps": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "depositPaidLine": "Advance already paid",
+  "transactionId": "Transaction ID (last digits)",
+  "cardSlipNumber": "Card slip number",
+  "paymentRefHelp": "Check the payment arrived on the shop's phone before tapping Take payment.",
+  "howJazzCash": "Customer sends the money from their JazzCash app to:",
+  "howEasypaisa": "Customer sends the money from their Easypaisa app to:",
+  "howRaast": "Customer opens any bank app, chooses Raast, and sends to this Raast ID. It arrives in seconds, free.",
+  "howCard": "Swipe or tap the card on the card machine, then enter the slip number.",
+  "noAccountSet": "The owner has not added this account yet (Owner > Me > Payment accounts).",
+  "accountTitle": "Account title (name on the account)",
+  "raastId": "Raast ID (mobile number linked to the bank account)",
+  "bankName": "Bank name",
+  "cardMachine": "Card machine (bank)",
+  "paymentAccounts": "Payment accounts",
+  "paymentAccountsHint": "JazzCash, Easypaisa, Raast and card details shown at the counter",
+  "waitingInQueue": "Waiting in queue",
+  "rejectWhy": "Why are you saying no?",
+  "rejectNoBudget": "Not in budget this month",
+  "rejectTooMuch": "Amount is too high",
+  "rejectTalkFirst": "Talk to me first",
+  "rejectNotNow": "Not now, ask later",
+  "doorCheckTitle": "Door camera check (today)",
+  "doorCheckExplain": "The door camera counts everyone who walks in. We compare it with paid bills to spot customers who were served but not billed.",
+  "doorWalkedIn": "People who walked in",
+  "doorPaid": "Customers who paid",
+  "doorInShop": "In a chair or waiting now",
+  "doorCompanions": "Friends or kids with them (about 15%)",
+  "doorUnexplained": "Not explained",
+  "doorOk": "Everything adds up.",
+  "doorWarn": "{n} people are not explained. Check the camera recording and today's bills.",
+  "@doorWarn": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "waitingFor": "Waiting {m} min",
+  "@waitingFor": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "nobodyTookYet": "no barber has taken them",
+  "payRuleNow": "Salary + commission",
+  "takePhoto": "Take a photo",
+  "choosePhoto": "Choose from gallery",
+  "removePhoto": "Remove photo",
+  "changePhoto": "Change profile picture",
+  "navTeam": "Team",
+  "teamInNow": "At the shop now",
+  "teamWaitingTime": "Free time waiting for customers",
+  "teamExplain": "Arrival and leaving are recorded automatically from each person's phone (first and last use of the app at the shop), even if they forget to tap I'm in. Tap a person to see everything they did today.",
+  "allActivity": "Everything that happened today",
+  "noActivityYet": "Nothing recorded yet today.",
+  "minutesShort": "{m} min",
+  "@minutesShort": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursMinutes": "{h} h {m} min",
+  "@hoursMinutes": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "statusNotIn": "Not in yet",
+  "statusLeft": "Left at {time}",
+  "@statusLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "statusWithClient": "With {name}",
+  "@statusWithClient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "statusWaiting": "Waiting for customers",
+  "arrived": "Arrived",
+  "late": "late",
+  "lateNote": "Came more than 15 minutes after opening.",
+  "atShop": "At shop",
+  "withClients": "With clients",
+  "waitingForCustomers": "Waiting",
+  "clients": "Clients",
+  "avgPerClient": "Per client",
+  "actCheckIn": "Arrived (tapped I'm in)",
+  "actCheckOut": "Left for the day",
+  "actBreakStart": "Started a break",
+  "actBreakEnd": "Back from break",
+  "actClientStart": "Started {name}: {work}",
+  "@actClientStart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "work": {
+        "type": "String"
+      }
+    }
+  },
+  "actWaited": "customer waited {m} min",
+  "@actWaited": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "actClientDone": "Finished {name}: {work}",
+  "@actClientDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "work": {
+        "type": "String"
+      }
+    }
+  },
+  "actPayment": "Took {amount} from {name} {method}",
+  "@actPayment": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "actWalkIn": "Added walk-in {name}",
+  "@actWalkIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actNoShow": "{name} did not come",
+  "@actNoShow": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actCancel": "{name} cancelled",
+  "@actCancel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "actMove": "Moved {name} to {barber}",
+  "@actMove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "barber": {
+        "type": "String"
+      }
+    }
+  },
+  "actVoid": "Deleted bill of {name} {amount}: {reason}",
+  "@actVoid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "actLowStock": "Reported low stock: {item}",
+  "@actLowStock": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "actLeave": "Asked for leave: {when}",
+  "@actLeave": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "actAdvance": "Asked for an advance of {amount}",
+  "@actAdvance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "actExpense": "Spent {amount}: {note}",
+  "@actExpense": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "actCashOpen": "Opened the cash drawer with {amount}",
+  "@actCashOpen": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "actCashClose": "Closed the day, counted {amount}",
+  "@actCashClose": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "forBarber": "for {name}",
+  "@forBarber": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "navInbox": "Inbox",
+  "attendanceToday": "Today's attendance",
+  "notCheckedIn": "Not marked in yet",
+  "inSince": "At the shop since {time}",
+  "@inSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "leftAt": "Left at {time}",
+  "@leftAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "imIn": "I'm in",
+  "imLeaving": "I'm leaving for today",
+  "attendanceAuto": "Your attendance is also recorded automatically when you use the app at the shop. You can also say 'main aa gaya' to the mic.",
+  "reviewHelperExplain": "Reviews customers leave in the app appear here. Tap one, or paste a Google or Facebook review, and the AI drafts a polite reply you can copy.",
+  "customerReviews": "Customer reviews",
+  "noReviewsYet": "No reviews yet."
 }

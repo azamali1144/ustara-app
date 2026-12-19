@@ -7,6 +7,7 @@ import '../../domain/models.dart';
 import '../../domain/scheduling.dart';
 import '../../theme/ustara_theme.dart';
 import '../common/voice.dart';
+import '../common/attendance.dart';
 import '../common/widgets.dart';
 import '../customer/customer_shell.dart' show ProfileScreen;
 
@@ -17,13 +18,15 @@ class BarberShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
-    return RoleShell(
-      floatingAction: const VoiceFab(),
-      tabs: [
-        (Icons.today, l.navToday, const BarberToday()),
-        (Icons.payments_outlined, l.navEarnings, const BarberEarnings()),
-        (Icons.person_outline, l.navMe, const BarberMe()),
-      ],
+    return PresencePinger(
+      child: RoleShell(
+        floatingAction: const VoiceFab(),
+        tabs: [
+          (Icons.today, l.navToday, const BarberToday()),
+          (Icons.payments_outlined, l.navEarnings, const BarberEarnings()),
+          (Icons.person_outline, l.navMe, const BarberMe()),
+        ],
+      ),
     );
   }
 }
@@ -268,10 +271,12 @@ class BarberMe extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                const AttendanceCard(),
+                const SizedBox(height: 12),
                 StatGrid(
                   children: [
                     StatTile(label: l.rating, value: '★ ${barber.rating.toStringAsFixed(1)}'),
-                    StatTile(label: l.chair(barber.chair), value: barber.onBreak ? l.onBreak : l.inChair),
+                    StatTile(label: l.chair(barber.chair), value: barber.onBreak ? l.onBreak : l.statusWaiting),
                   ],
                 ),
                 const SizedBox(height: 12),

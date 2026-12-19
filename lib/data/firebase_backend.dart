@@ -5,10 +5,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart' show Uint8List;
 
 import '../domain/growth.dart';
 import '../domain/models.dart';
 import '../domain/scale.dart';
+import '../domain/team.dart';
 import '../domain/voice_action.dart';
 import 'backend.dart';
 
@@ -142,8 +145,19 @@ class FirebaseBackend implements Backend {
       _db.doc('settings/shop').snapshots().map((s) => ShopSettings.fromMap(s.data() ?? const {}));
 
   @override
-  Future<void> setBarberBreak(String barberId, bool onBreak) =>
-      _db.doc('barbers/$barberId').update({'onBreak': onBreak});
+  Future<void> setBarberBreak(String barberId, bool onBreak) async {
+    final me = await _db.doc('users/${_auth.currentUser!.uid}').get();
+    if (me.data()?['barberId'] == barberId) {
+      // Own break goes through the server so it lands in attendance.
+      await _call('presence', {'kind': onBreak ? 'breakStart' : 'breakEnd'});
+    } else {
+      await _db.doc('barbers/$barberId').update({'onBreak': onBreak});
+    }
+  }
+
+  @override
+  Future<void> updatePaymentAccounts(Map<String, String> accounts) =>
+      _db.doc('settings/shop').set(accounts, SetOptions(merge: true));
 
   // Bookings -----------------------------------------------------------------
   @override
@@ -258,8 +272,10 @@ class FirebaseBackend implements Backend {
     bool useFreeCut = false,
     bool useCredit = true,
     String discountReason = '',
+    String paymentRef = '',
   }) async {
     final r = await _call('completeService', {
+      'paymentRef': paymentRef,
       'bookingId': bookingId,
       'serviceIds': serviceIds,
       'method': method.name,
@@ -313,7 +329,8 @@ class FirebaseBackend implements Backend {
       .map((q) => q.docs.map((d) => ApprovalRequest.fromMap(d.id, d.data(), _date)).toList());
 
   @override
-  Future<void> decideApproval(String id, bool approve) => _call('decideApproval', {'id': id, 'approve': approve});
+  Future<void> decideApproval(String id, bool approve, {String note = ''}) =>
+      _call('decideApproval', {'id': id, 'approve': approve, 'note': note});
 
   @override
   Stream<List<ShopAlert>> watchAlerts() => _db
@@ -523,6 +540,54 @@ class FirebaseBackend implements Backend {
   @override
   Future<void> addBranch(String name, {String address = ''}) =>
       _db.collection('branches').add({'name': name, 'address': address, 'createdAt': FieldValue.serverTimestamp()});
+
+  // Round 2: attendance, activity, reviews, photos ---------------------------
+  @override
+  Future<void> presence(String kind) => _call('presence', {'kind': kind});
+
+  @override
+  Stream<List<AttendanceRecord>> watchAttendance(DateTime day, {String? uid}) {
+    Query<Map<String, dynamic>> q = _db.collection('attendance').where('day', isEqualTo: dayKey(day));
+    if (uid != null) q = q.where('uid', isEqualTo: uid);
+    return q.snapshots().map((q) => q.docs.map((d) => AttendanceRecord.fromMap(d.data(), _date)).toList());
+  }
+
+  @override
+  Stream<List<ActivityEvent>> watchActivity(DateTime day) {
+    final from = _startOfDay(day);
+    return _db
+        .collection('activity')
+        .where('at', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
+        .where('at', isLessThan: Timestamp.fromDate(from.add(const Duration(days: 1))))
+        .orderBy('at', descending: true)
+        .snapshots()
+        .map((q) => q.docs.map((d) => ActivityEvent.fromMap(d.id, d.data(), _date)).toList());
+  }
+
+  @override
+  Stream<List<Review>> watchReviews() => _db
+      .collection('ratings')
+      .orderBy('createdAt', descending: true)
+      .limit(50)
+      .snapshots()
+      .map((q) => q.docs.map((d) => Review.fromMap(d.id, d.data(), _date)).toList());
+
+  @override
+  Future<void> setPhoto(List<int>? bytes) async {
+    final uid = _auth.currentUser!.uid;
+    final me = await _db.doc('users/$uid').get();
+    final barberId = me.data()?['barberId'] as String?;
+    String? url;
+    final ref = FirebaseStorage.instance.ref('avatars/$uid.jpg');
+    if (bytes == null) {
+      await ref.delete().catchError((_) {});
+    } else {
+      await ref.putData(Uint8List.fromList(bytes), SettableMetadata(contentType: 'image/jpeg'));
+      url = await ref.getDownloadURL();
+    }
+    await _db.doc('users/$uid').update({'photoUrl': url});
+    if (barberId != null) await _db.doc('barbers/$barberId').update({'photoUrl': url});
+  }
 
   // Voice --------------------------------------------------------------------
   @override

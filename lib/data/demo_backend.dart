@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:uuid/uuid.dart';
 
@@ -8,6 +9,7 @@ import '../domain/models.dart';
 import '../domain/permissions.dart';
 import '../domain/scale.dart';
 import '../domain/scheduling.dart';
+import '../domain/team.dart';
 import '../domain/voice_action.dart';
 import 'backend.dart';
 
@@ -44,6 +46,9 @@ class DemoBackend implements Backend {
   final Map<String, PackageRequest> _packageRequests = {};
   final Map<String, int> _footfall = {};
   final List<Branch> _branches = [const Branch(id: mainBranchId, name: 'USTARA B1')];
+  final List<ActivityEvent> _activity = [];
+  final Map<String, AttendanceRecord> _attendance = {};
+  final List<Review> _reviews = [];
 
   @override
   bool get isDemo => true;
@@ -59,7 +64,79 @@ class DemoBackend implements Backend {
 
   Map<String, Service> get _serviceMap => {for (final s in _services) s.id: s};
 
+  /// A believable morning for the owner's Team screen: who came when, who
+  /// served whom, breaks, and two reviews.
+  void _seedTeamDay(DateTime now, DateTime today, DateTime doneAt) {
+    final partner = _users['p1']!;
+    final ali = _users['b-ali']!;
+    // Barbers without a login in the demo still get a record of their day.
+    const bilal = AppUser(id: 'b-bilal', name: 'Bilal', phone: '+923004444444', role: Role.barber, barberId: 'bilal');
+    const usman = AppUser(id: 'b-usman', name: 'Usman', phone: '+923005555555', role: Role.barber, barberId: 'usman');
+    _users[bilal.id] = bilal;
+    _users[usman.id] = usman;
+    DateTime at(int h, int m) {
+      final t = today.add(Duration(hours: h, minutes: m));
+      return t.isAfter(now) ? now.subtract(const Duration(minutes: 1)) : t;
+    }
+
+    _log(ActivityKind.checkIn, actor: partner, at: at(9, 48));
+    _log(ActivityKind.cashOpen, actor: partner, amount: 5000, at: at(9, 55));
+    _log(ActivityKind.checkIn, actor: ali, at: at(10, 4));
+    _seenAt(usman, at(10, 9));
+    _seenAt(bilal, at(10, 41)); // came in late, did not tap "I'm in"
+    for (final b in _bookings.values.where((x) => x.status == BookingStatus.done && x.start == doneAt).toList()) {
+      final who = _users.values.firstWhere((u) => u.barberId == b.barberId);
+      final started = doneAt.subtract(Duration(minutes: b.minutes + 2));
+      _log(ActivityKind.clientStart, actor: who, booking: b, waitedMinutes: 6, at: started);
+      _log(ActivityKind.clientDone, actor: who, booking: b, minutes: b.minutes + 2, at: doneAt);
+      final bill = _bills.values.firstWhere((x) => x.bookingId == b.id);
+      _log(
+        ActivityKind.payment,
+        actor: partner,
+        booking: b,
+        forBarberId: b.barberId,
+        amount: bill.total,
+        method: bill.method,
+        at: bill.createdAt,
+      );
+    }
+    _log(ActivityKind.breakStart, actor: usman, at: at(13, 15));
+    _log(ActivityKind.breakEnd, actor: usman, at: at(13, 50));
+    for (final b in _bookings.values.where((x) => x.status == BookingStatus.inChair).toList()) {
+      final who = _users.values.firstWhere((u) => u.barberId == b.barberId);
+      _log(ActivityKind.clientStart, actor: who, booking: b, waitedMinutes: 4, at: b.startedAt);
+    }
+    _log(ActivityKind.stock, actor: partner, note: 'Blades -2', at: at(12, 10));
+    _reviews.addAll([
+      Review(
+        id: 'rv1',
+        stars: 5,
+        comment: 'Ali bhai ne bohat acha fade banaya, shop bhi saaf thi.',
+        customerName: 'Saad',
+        createdAt: now.subtract(const Duration(hours: 1)),
+        barberId: 'ali',
+      ),
+      Review(
+        id: 'rv2',
+        stars: 2,
+        comment: 'Waited 25 minutes past my booking',
+        customerName: 'Kamran',
+        createdAt: now.subtract(const Duration(minutes: 30)),
+        barberId: 'usman',
+      ),
+    ]);
+  }
+
   void _seed() {
+    _settings = const ShopSettings(
+      accountTitle: 'USTARA Barber Co. (sample)',
+      jazzCashNumber: '0300 0000001',
+      easypaisaNumber: '0345 0000002',
+      raastId: '0300 0000001',
+      bankName: 'Meezan Bank (sample)',
+      iban: 'PK00 MEZN 0000 0000 0000 0001',
+      cardMachine: 'HBL card machine (sample)',
+    );
     _services.addAll(const [
       Service(id: 'haircut', nameEn: 'Haircut', nameUr: 'ہیئر کٹ', price: 800, minutes: 30),
       Service(id: 'fade', nameEn: 'Fade', nameUr: 'فیڈ', price: 1000, minutes: 40),
@@ -168,7 +245,16 @@ class DemoBackend implements Backend {
       );
     }
     book('Bilal Ahmed', 'ali', ['fade', 'beard'], now.subtract(const Duration(minutes: 10)), BookingStatus.inChair);
-    book('Zain', 'bilal', ['haircut'], now.subtract(const Duration(minutes: 10)), BookingStatus.inChair);
+    book(
+      'Zain',
+      'bilal',
+      ['haircut'],
+      now.subtract(const Duration(minutes: 10)),
+      BookingStatus.inChair,
+      customerId: 'c2',
+    );
+    // Zain has earned a free cut, so the counter shows how it is used.
+    _loyalty['c2'] = const LoyaltyCard(customerId: 'c2', stamps: 0, freeCuts: 1, visits: 10);
     book('Hamza', 'ali', ['fade'], _roundUp(now.add(const Duration(hours: 2))), BookingStatus.booked, customerId: 'c1');
     book(
       'Usama',
@@ -248,7 +334,8 @@ class DemoBackend implements Backend {
       people: 4,
       notes: 'Mehndi evening, need to finish by 6 pm',
     );
-    _footfall[dayKey(now)] = 9;
+    _footfall[dayKey(now)] = 13;
+    _seedTeamDay(now, today, doneAt);
     _payRules['ali'] = const PayRule(monthlySalary: 25000, commissionPercent: 30);
     _payRules['bilal'] = const PayRule(monthlySalary: 22000, commissionPercent: 30);
     _payRules['usman'] = const PayRule(monthlySalary: 20000, commissionPercent: 25);
@@ -282,6 +369,64 @@ class DemoBackend implements Backend {
     if (!ok) throw BackendException('Your role cannot do this');
   }
 
+  /// Mirrors the server: every staff action becomes an activity, and the
+  /// first and last one of the day are the person's arrival and leaving.
+  void _log(
+    ActivityKind kind, {
+    AppUser? actor,
+    Booking? booking,
+    String? forBarberId,
+    String customerName = '',
+    List<String> serviceIds = const [],
+    int amount = 0,
+    PaymentMethod? method,
+    String note = '',
+    int? minutes,
+    int? waitedMinutes,
+    DateTime? at,
+  }) {
+    final who = actor ?? _session;
+    if (who == null || who.role == Role.customer) return;
+    final when = at ?? _now();
+    _activity.add(
+      ActivityEvent(
+        id: _uuid.v4(),
+        at: when,
+        kind: kind,
+        actorId: who.id,
+        actorName: who.name,
+        actorRole: who.role,
+        barberId: who.barberId,
+        forBarberId: forBarberId ?? booking?.barberId,
+        customerName: booking?.customerName ?? customerName,
+        bookingId: booking?.id,
+        serviceIds: booking?.serviceIds ?? serviceIds,
+        amount: amount,
+        method: method,
+        note: note,
+        minutes: minutes,
+        waitedMinutes: waitedMinutes,
+      ),
+    );
+    _seenAt(who, when, checkIn: kind == ActivityKind.checkIn, checkOut: kind == ActivityKind.checkOut);
+  }
+
+  void _seenAt(AppUser who, DateTime when, {bool checkIn = false, bool checkOut = false}) {
+    if (who.role != Role.barber && who.role != Role.partner) return;
+    final key = '${dayKey(when)}_${who.id}';
+    final a = _attendance[key];
+    _attendance[key] = AttendanceRecord(
+      uid: who.id,
+      name: who.name,
+      role: who.role,
+      barberId: who.barberId,
+      firstSeen: a?.firstSeen ?? when,
+      lastSeen: when,
+      checkedIn: a?.checkedIn ?? (checkIn ? when : null),
+      checkedOut: checkOut ? when : null,
+    );
+  }
+
   bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
   // Session ------------------------------------------------------------------
@@ -297,6 +442,7 @@ class DemoBackend implements Backend {
   @override
   Future<void> demoSignIn(Role role) async {
     _session = _users.values.firstWhere((u) => u.role == role);
+    _seenAt(_session!, _now());
     _emit();
   }
 
@@ -328,6 +474,17 @@ class DemoBackend implements Backend {
   Future<void> setBarberBreak(String barberId, bool onBreak) async {
     final i = _barbers.indexWhere((b) => b.id == barberId);
     _barbers[i] = _barbers[i].copyWith(onBreak: onBreak);
+    final who = _users.values.where((u) => u.barberId == barberId).firstOrNull;
+    if (who != null && (who.id == _session?.id || _session?.role != Role.customer)) {
+      _log(onBreak ? ActivityKind.breakStart : ActivityKind.breakEnd, actor: who);
+    }
+    _emit();
+  }
+
+  @override
+  Future<void> updatePaymentAccounts(Map<String, String> accounts) async {
+    _require(_me.role == Role.admin);
+    _settings = _settings.withPaymentAccounts(accounts);
     _emit();
   }
 
@@ -413,6 +570,7 @@ class DemoBackend implements Backend {
       queuedAt: now,
     );
     _bookings[b.id] = b;
+    if (atCounter) _log(ActivityKind.walkIn, booking: b);
     _emit();
     return b;
   }
@@ -433,11 +591,32 @@ class DemoBackend implements Backend {
       final u = _users[b.customerId]!;
       _users[u.id] = AppUser.fromMap(u.id, {...u.toMap(), 'noShows': u.noShows + 1, 'referralCode': u.referralCode});
     }
-    _bookings[bookingId] = b.copyWith(
+    final updated = b.copyWith(
       status: status,
       startedAt: status == BookingStatus.inChair ? _now() : null,
       barberId: status == BookingStatus.inChair && b.barberId == null ? me.barberId : null,
     );
+    _bookings[bookingId] = updated;
+    switch (status) {
+      case BookingStatus.inChair:
+        _log(
+          ActivityKind.clientStart,
+          booking: updated,
+          waitedMinutes: _now().difference(b.queuedAt ?? b.start).inMinutes.clamp(0, 600),
+        );
+      case BookingStatus.done:
+        _log(
+          ActivityKind.clientDone,
+          booking: updated,
+          minutes: b.startedAt == null ? null : _now().difference(b.startedAt!).inMinutes,
+        );
+      case BookingStatus.noShow:
+        _log(ActivityKind.noShow, booking: updated);
+      case BookingStatus.cancelled:
+        _log(ActivityKind.cancel, booking: updated);
+      default:
+        break;
+    }
     _emit();
   }
 
@@ -445,6 +624,7 @@ class DemoBackend implements Backend {
   Future<void> moveBooking(String bookingId, String barberId) async {
     _require(can(_me.role, Permission.manageAllBookings));
     _bookings[bookingId] = _bookings[bookingId]!.copyWith(barberId: barberId);
+    _log(ActivityKind.move, booking: _bookings[bookingId]);
     _emit();
   }
 
@@ -487,6 +667,7 @@ class DemoBackend implements Backend {
     bool useFreeCut = false,
     bool useCredit = true,
     String discountReason = '',
+    String paymentRef = '',
   }) async {
     final me = _me;
     _require(can(me.role, Permission.completeService));
@@ -502,16 +683,21 @@ class DemoBackend implements Backend {
         .map((s) => BillLine(serviceId: s.id, name: s.nameEn, price: s.price))
         .toList();
     var card = _loyalty[booking.customerId] ?? LoyaltyCard(customerId: booking.customerId);
-    final redeem = useFreeCut && card.freeCuts > 0;
-    final freeValue = redeem ? freeCutValue(lines, {'haircut', 'fade', 'kids'}) : 0;
-    final subtotal = lines.fold<int>(0, (s, l) => s + l.price);
     final membership = _memberships[booking.customerId];
-    final cover = membershipCover(lines, membership, _now());
-    final depositCredit = booking.depositPaid ? booking.deposit : 0;
-    final before = discount + freeValue + cover.covered + depositCredit;
-    final int creditUsed = useCredit ? card.credit.clamp(0, (subtotal - before).clamp(0, subtotal)).toInt() : 0;
-    if (cover.cutsUsed > 0) {
-      _memberships[booking.customerId] = membership!.copyWith(cutsLeft: membership.cutsLeft - cover.cutsUsed);
+    final br = billBreakdown(
+      lines: lines,
+      now: _now(),
+      discount: discount,
+      useFreeCut: useFreeCut,
+      card: card,
+      membership: membership,
+      depositPaid: booking.depositPaid ? booking.deposit : 0,
+      useCredit: useCredit,
+    );
+    final redeem = br.freeCut > 0;
+    final creditUsed = br.credit;
+    if (br.membershipCutsUsed > 0) {
+      _memberships[booking.customerId] = membership!.copyWith(cutsLeft: membership.cutsLeft - br.membershipCutsUsed);
     }
     final bill = Bill(
       id: _uuid.v4(),
@@ -520,9 +706,10 @@ class DemoBackend implements Backend {
       customerName: booking.customerName,
       barberId: booking.barberId ?? me.barberId ?? '',
       lines: lines,
-      discount: before + creditUsed,
+      discount: br.totalOff,
       method: method,
-      membershipCovered: cover.covered,
+      membershipCovered: br.membership,
+      paymentRef: paymentRef.trim(),
       createdAt: _now(),
       createdBy: me.id,
       tip: tip,
@@ -554,6 +741,7 @@ class DemoBackend implements Backend {
         '${me.name} gave ${formatRs(discount)} off (limit ${formatRs(_settings.partnerDiscountLimit)})',
       );
     }
+    _log(ActivityKind.payment, booking: booking, forBarberId: bill.barberId, amount: bill.total, method: method);
     _emit();
     return bill;
   }
@@ -587,6 +775,7 @@ class DemoBackend implements Backend {
         ),
       );
     }
+    _log(ActivityKind.voidBill, customerName: bill.customerName, amount: bill.total, note: reason);
     _emit();
   }
 
@@ -596,6 +785,19 @@ class DemoBackend implements Backend {
 
   @override
   Future<void> rateVisit(String bookingId, int stars, String comment) async {
+    final b = _bookings[bookingId];
+    _reviews.insert(
+      0,
+      Review(
+        id: _uuid.v4(),
+        stars: stars,
+        comment: comment,
+        customerName: _me.name,
+        createdAt: _now(),
+        barberId: b?.barberId,
+      ),
+    );
+    _emit();
     if (stars <= 2) {
       _alert(AlertKind.lowRating, '$stars stars from ${_me.name}${comment.isEmpty ? '' : ': "$comment"'}');
       _emit();
@@ -625,6 +827,7 @@ class DemoBackend implements Backend {
   Future<void> openDrawer(int openingCash) async {
     _require(can(_me.role, Permission.cashDrawer) || _me.role == Role.admin);
     _cash[dayKey(_now())] = CashSession(day: dayKey(_now()), openingCash: openingCash);
+    _log(ActivityKind.cashOpen, amount: openingCash);
     _emit();
   }
 
@@ -653,6 +856,7 @@ class DemoBackend implements Backend {
         'Cash ${closed.difference! < 0 ? 'short' : 'over'} by ${formatRs(closed.difference!.abs())} at closing',
       );
     }
+    _log(ActivityKind.cashClose, amount: countedCash, note: 'expected ${formatRs(expected)}');
     _emit();
     return closed;
   }
@@ -663,13 +867,21 @@ class DemoBackend implements Backend {
       _watch(() => _approvals.values.toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
 
   @override
-  Future<void> decideApproval(String id, bool approve) async {
+  Future<void> decideApproval(String id, bool approve, {String note = ''}) async {
     _require(can(_me.role, Permission.approveRequests));
+    if (!approve && note.trim().isEmpty) throw BackendException('Please give a reason');
     final a = _approvals[id]!;
-    _approvals[id] = a.copyWith(status: approve ? ApprovalStatus.approved : ApprovalStatus.rejected);
+    _approvals[id] = a.copyWith(
+      status: approve ? ApprovalStatus.approved : ApprovalStatus.rejected,
+      decisionNote: note.trim(),
+    );
     if (approve && a.type == ApprovalType.deleteBill && a.refId != null && _bills[a.refId] != null) {
       _bills[a.refId!] = Bill.fromMap(a.refId!, {..._bills[a.refId]!.toMap(), 'voided': true}, (o) => o as DateTime?);
     }
+    _log(
+      ActivityKind.approval,
+      note: '${approve ? 'Approved' : 'Rejected'}: ${a.summary}${note.isEmpty ? '' : ' ($note)'}',
+    );
     _emit();
   }
 
@@ -686,6 +898,7 @@ class DemoBackend implements Backend {
   Future<void> reportLowStock(String item) async {
     _require(_me.role != Role.customer);
     _alert(AlertKind.lowStock, '${_me.name}: $item running low');
+    _log(ActivityKind.lowStock, note: item);
     _emit();
   }
 
@@ -701,6 +914,7 @@ class DemoBackend implements Backend {
         createdAt: _now(),
       ),
     );
+    _log(ActivityKind.leaveRequest, note: when);
     _emit();
   }
 
@@ -710,6 +924,7 @@ class DemoBackend implements Backend {
     _require(me.role == Role.partner || me.role == Role.admin);
     final needs = me.role == Role.partner && amount > _settings.partnerPurchaseLimit;
     _expenses.add(Expense(id: _uuid.v4(), amount: amount, note: note, createdAt: _now(), pending: needs));
+    _log(ActivityKind.expense, amount: amount, note: note);
     _emit();
     if (needs) {
       _addApproval(
@@ -731,11 +946,13 @@ class DemoBackend implements Backend {
   Future<void> inviteStaff({required String name, required String phone, required Role role, int chair = 0}) async {
     final me = _me;
     _require(me.role == Role.admin || (me.role == Role.partner && role == Role.barber));
-    if (!RegExp(r'^\+92\d{10}$').hasMatch(phone)) throw BackendException('Phone must look like +923001234567');
+    if (!RegExp(r'^\+92\d{10}$').hasMatch(phone)) throw BackendException('Phone must look like 0300 1234567');
+    if (name.trim().isEmpty) throw BackendException('Name is required');
     String? barberId;
-    if (role == Role.barber) {
+    if (role == Role.barber || role == Role.partner) {
+      // The partner also cuts hair, so both get a chair: the next free number.
       barberId = _uuid.v4();
-      _barbers.add(Barber(id: barberId, name: name, chair: chair));
+      _barbers.add(Barber(id: barberId, name: name, chair: chair > 0 ? chair : nextChair(_barbers)));
     }
     final id = _uuid.v4();
     _users[id] = AppUser(id: id, name: name, phone: phone, role: role, barberId: barberId);
@@ -779,6 +996,7 @@ class DemoBackend implements Backend {
     if (updated.isLow && !item.isLow) {
       _alert(AlertKind.lowStock, '${item.name} is low: ${updated.quantity} ${item.unit} left');
     }
+    _log(ActivityKind.stock, note: '${_stock[itemId]?.name ?? itemId} ${delta > 0 ? '+' : ''}$delta');
     _emit();
   }
 
@@ -815,6 +1033,7 @@ class DemoBackend implements Backend {
         refId: me.barberId,
       ),
     );
+    _log(ActivityKind.advanceRequest, amount: amount, note: reason);
     _emit();
   }
 
@@ -1007,6 +1226,63 @@ class DemoBackend implements Backend {
   /// Test hook: door camera count for today.
   void debugSetFootfall(int count) {
     _footfall[dayKey(_now())] = count;
+    _emit();
+  }
+
+  // Round 2: attendance, activity, reviews, photos ---------------------------
+  @override
+  Future<void> presence(String kind) async {
+    final me = _me;
+    _require(me.role == Role.barber || me.role == Role.partner);
+    switch (kind) {
+      case 'checkIn':
+        _log(ActivityKind.checkIn);
+      case 'checkOut':
+        _log(ActivityKind.checkOut);
+      case 'breakStart' || 'breakEnd':
+        if (me.barberId != null) {
+          await setBarberBreak(me.barberId!, kind == 'breakStart');
+          return;
+        }
+        _log(kind == 'breakStart' ? ActivityKind.breakStart : ActivityKind.breakEnd);
+      case 'seen':
+        _seenAt(me, _now());
+      default:
+        throw BackendException('Unknown');
+    }
+    _emit();
+  }
+
+  @override
+  Stream<List<AttendanceRecord>> watchAttendance(DateTime day, {String? uid}) {
+    _require(_me.role == Role.admin || (uid != null && uid == _me.id));
+    return _watch(
+      () => _attendance.values.where((a) => _sameDay(a.firstSeen, day) && (uid == null || a.uid == uid)).toList(),
+    );
+  }
+
+  @override
+  Stream<List<ActivityEvent>> watchActivity(DateTime day) {
+    _require(_me.role == Role.admin);
+    return _watch(() => _activity.where((e) => _sameDay(e.at, day)).toList()..sort((a, b) => b.at.compareTo(a.at)));
+  }
+
+  @override
+  Stream<List<Review>> watchReviews() {
+    _require(_me.role == Role.admin);
+    return _watch(() => List.unmodifiable(_reviews));
+  }
+
+  @override
+  Future<void> setPhoto(List<int>? bytes) async {
+    final me = _me;
+    final url = bytes == null ? null : 'data:image/jpeg;base64,${base64Encode(bytes)}';
+    _users[me.id] = me.copyWith(photoUrl: url, clearPhoto: url == null);
+    _session = _users[me.id];
+    if (me.barberId != null) {
+      final i = _barbers.indexWhere((b) => b.id == me.barberId);
+      if (i >= 0) _barbers[i] = _barbers[i].copyWith(photoUrl: url, clearPhoto: url == null);
+    }
     _emit();
   }
 

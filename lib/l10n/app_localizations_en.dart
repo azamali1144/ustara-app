@@ -191,8 +191,7 @@ class L10nEn extends L10n {
   String get rateVisit => 'How was your visit?';
 
   @override
-  String get rateLowPrompt =>
-      'Sorry. Tell us what went wrong; it goes straight to the owner.';
+  String get rateLowPrompt => 'Sorry. Tell us what went wrong; it goes straight to the owner.';
 
   @override
   String get rateHighPrompt => 'Thank you! Would you leave us a Google review?';
@@ -408,8 +407,7 @@ class L10nEn extends L10n {
   String get inviteStaff => 'Add staff member';
 
   @override
-  String get inviteHint =>
-      'They get access when they sign in with this phone number.';
+  String get inviteHint => 'They get access when they sign in with this phone number.';
 
   @override
   String get staffAdded => 'Staff member added';
@@ -529,7 +527,7 @@ class L10nEn extends L10n {
   String get paid => 'Paid';
 
   @override
-  String get editPay => 'Pay rule';
+  String get editPay => 'Edit pay';
 
   @override
   String get commissionPercent => 'Commission %';
@@ -584,8 +582,7 @@ class L10nEn extends L10n {
   String get join => 'Join';
 
   @override
-  String get membershipRequested =>
-      'Requested. Pay at the counter to start it.';
+  String get membershipRequested => 'Requested. Pay at the counter to start it.';
 
   @override
   String membershipActive(int n, String date) {
@@ -705,4 +702,338 @@ class L10nEn extends L10n {
   String perPerson(String price) {
     return '$price / person';
   }
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get subtotal => 'Price';
+
+  @override
+  String get freeCut => 'Free cut';
+
+  @override
+  String get freeCutNotYet => 'No free cut yet';
+
+  @override
+  String stampsToFreeCut(int stamps, int target, int left) {
+    return '$stamps of $target stamps · $left more visits to a free cut';
+  }
+
+  @override
+  String get depositPaidLine => 'Advance already paid';
+
+  @override
+  String get transactionId => 'Transaction ID (last digits)';
+
+  @override
+  String get cardSlipNumber => 'Card slip number';
+
+  @override
+  String get paymentRefHelp => 'Check the payment arrived on the shop\'s phone before tapping Take payment.';
+
+  @override
+  String get howJazzCash => 'Customer sends the money from their JazzCash app to:';
+
+  @override
+  String get howEasypaisa => 'Customer sends the money from their Easypaisa app to:';
+
+  @override
+  String get howRaast =>
+      'Customer opens any bank app, chooses Raast, and sends to this Raast ID. It arrives in seconds, free.';
+
+  @override
+  String get howCard => 'Swipe or tap the card on the card machine, then enter the slip number.';
+
+  @override
+  String get noAccountSet => 'The owner has not added this account yet (Owner > Me > Payment accounts).';
+
+  @override
+  String get accountTitle => 'Account title (name on the account)';
+
+  @override
+  String get raastId => 'Raast ID (mobile number linked to the bank account)';
+
+  @override
+  String get bankName => 'Bank name';
+
+  @override
+  String get cardMachine => 'Card machine (bank)';
+
+  @override
+  String get paymentAccounts => 'Payment accounts';
+
+  @override
+  String get paymentAccountsHint => 'JazzCash, Easypaisa, Raast and card details shown at the counter';
+
+  @override
+  String get waitingInQueue => 'Waiting in queue';
+
+  @override
+  String get rejectWhy => 'Why are you saying no?';
+
+  @override
+  String get rejectNoBudget => 'Not in budget this month';
+
+  @override
+  String get rejectTooMuch => 'Amount is too high';
+
+  @override
+  String get rejectTalkFirst => 'Talk to me first';
+
+  @override
+  String get rejectNotNow => 'Not now, ask later';
+
+  @override
+  String get doorCheckTitle => 'Door camera check (today)';
+
+  @override
+  String get doorCheckExplain =>
+      'The door camera counts everyone who walks in. We compare it with paid bills to spot customers who were served but not billed.';
+
+  @override
+  String get doorWalkedIn => 'People who walked in';
+
+  @override
+  String get doorPaid => 'Customers who paid';
+
+  @override
+  String get doorInShop => 'In a chair or waiting now';
+
+  @override
+  String get doorCompanions => 'Friends or kids with them (about 15%)';
+
+  @override
+  String get doorUnexplained => 'Not explained';
+
+  @override
+  String get doorOk => 'Everything adds up.';
+
+  @override
+  String doorWarn(int n) {
+    return '$n people are not explained. Check the camera recording and today\'s bills.';
+  }
+
+  @override
+  String waitingFor(int m) {
+    return 'Waiting $m min';
+  }
+
+  @override
+  String get nobodyTookYet => 'no barber has taken them';
+
+  @override
+  String get payRuleNow => 'Salary + commission';
+
+  @override
+  String get takePhoto => 'Take a photo';
+
+  @override
+  String get choosePhoto => 'Choose from gallery';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get changePhoto => 'Change profile picture';
+
+  @override
+  String get navTeam => 'Team';
+
+  @override
+  String get teamInNow => 'At the shop now';
+
+  @override
+  String get teamWaitingTime => 'Free time waiting for customers';
+
+  @override
+  String get teamExplain =>
+      'Arrival and leaving are recorded automatically from each person\'s phone (first and last use of the app at the shop), even if they forget to tap I\'m in. Tap a person to see everything they did today.';
+
+  @override
+  String get allActivity => 'Everything that happened today';
+
+  @override
+  String get noActivityYet => 'Nothing recorded yet today.';
+
+  @override
+  String minutesShort(int m) {
+    return '$m min';
+  }
+
+  @override
+  String hoursMinutes(int h, int m) {
+    return '$h h $m min';
+  }
+
+  @override
+  String get statusNotIn => 'Not in yet';
+
+  @override
+  String statusLeft(String time) {
+    return 'Left at $time';
+  }
+
+  @override
+  String statusWithClient(String name) {
+    return 'With $name';
+  }
+
+  @override
+  String get statusWaiting => 'Waiting for customers';
+
+  @override
+  String get arrived => 'Arrived';
+
+  @override
+  String get late => 'late';
+
+  @override
+  String get lateNote => 'Came more than 15 minutes after opening.';
+
+  @override
+  String get atShop => 'At shop';
+
+  @override
+  String get withClients => 'With clients';
+
+  @override
+  String get waitingForCustomers => 'Waiting';
+
+  @override
+  String get clients => 'Clients';
+
+  @override
+  String get avgPerClient => 'Per client';
+
+  @override
+  String get actCheckIn => 'Arrived (tapped I\'m in)';
+
+  @override
+  String get actCheckOut => 'Left for the day';
+
+  @override
+  String get actBreakStart => 'Started a break';
+
+  @override
+  String get actBreakEnd => 'Back from break';
+
+  @override
+  String actClientStart(String name, String work) {
+    return 'Started $name: $work';
+  }
+
+  @override
+  String actWaited(int m) {
+    return 'customer waited $m min';
+  }
+
+  @override
+  String actClientDone(String name, String work) {
+    return 'Finished $name: $work';
+  }
+
+  @override
+  String actPayment(String amount, String name, String method) {
+    return 'Took $amount from $name $method';
+  }
+
+  @override
+  String actWalkIn(String name) {
+    return 'Added walk-in $name';
+  }
+
+  @override
+  String actNoShow(String name) {
+    return '$name did not come';
+  }
+
+  @override
+  String actCancel(String name) {
+    return '$name cancelled';
+  }
+
+  @override
+  String actMove(String name, String barber) {
+    return 'Moved $name to $barber';
+  }
+
+  @override
+  String actVoid(String name, String amount, String reason) {
+    return 'Deleted bill of $name $amount: $reason';
+  }
+
+  @override
+  String actLowStock(String item) {
+    return 'Reported low stock: $item';
+  }
+
+  @override
+  String actLeave(String when) {
+    return 'Asked for leave: $when';
+  }
+
+  @override
+  String actAdvance(String amount) {
+    return 'Asked for an advance of $amount';
+  }
+
+  @override
+  String actExpense(String amount, String note) {
+    return 'Spent $amount: $note';
+  }
+
+  @override
+  String actCashOpen(String amount) {
+    return 'Opened the cash drawer with $amount';
+  }
+
+  @override
+  String actCashClose(String amount) {
+    return 'Closed the day, counted $amount';
+  }
+
+  @override
+  String forBarber(String name) {
+    return 'for $name';
+  }
+
+  @override
+  String get navInbox => 'Inbox';
+
+  @override
+  String get attendanceToday => 'Today\'s attendance';
+
+  @override
+  String get notCheckedIn => 'Not marked in yet';
+
+  @override
+  String inSince(String time) {
+    return 'At the shop since $time';
+  }
+
+  @override
+  String leftAt(String time) {
+    return 'Left at $time';
+  }
+
+  @override
+  String get imIn => 'I\'m in';
+
+  @override
+  String get imLeaving => 'I\'m leaving for today';
+
+  @override
+  String get attendanceAuto =>
+      'Your attendance is also recorded automatically when you use the app at the shop. You can also say \'main aa gaya\' to the mic.';
+
+  @override
+  String get reviewHelperExplain =>
+      'Reviews customers leave in the app appear here. Tap one, or paste a Google or Facebook review, and the AI drafts a polite reply you can copy.';
+
+  @override
+  String get customerReviews => 'Customer reviews';
+
+  @override
+  String get noReviewsYet => 'No reviews yet.';
 }

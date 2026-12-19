@@ -62,8 +62,7 @@ import 'app_localizations_ur.dart';
 /// be consistent with the languages listed in the L10n.supportedLocales
 /// property.
 abstract class L10n {
-  L10n(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  L10n(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -82,17 +81,13 @@ abstract class L10n {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+    delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('ur'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('ur')];
 
   /// No description provided for @appName.
   ///
@@ -1075,7 +1070,7 @@ abstract class L10n {
   /// No description provided for @editPay.
   ///
   /// In en, this message translates to:
-  /// **'Pay rule'**
+  /// **'Edit pay'**
   String get editPay;
 
   /// No description provided for @commissionPercent.
@@ -1395,6 +1390,564 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'{price} / person'**
   String perPerson(String price);
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @subtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get subtotal;
+
+  /// No description provided for @freeCut.
+  ///
+  /// In en, this message translates to:
+  /// **'Free cut'**
+  String get freeCut;
+
+  /// No description provided for @freeCutNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No free cut yet'**
+  String get freeCutNotYet;
+
+  /// No description provided for @stampsToFreeCut.
+  ///
+  /// In en, this message translates to:
+  /// **'{stamps} of {target} stamps · {left} more visits to a free cut'**
+  String stampsToFreeCut(int stamps, int target, int left);
+
+  /// No description provided for @depositPaidLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance already paid'**
+  String get depositPaidLine;
+
+  /// No description provided for @transactionId.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction ID (last digits)'**
+  String get transactionId;
+
+  /// No description provided for @cardSlipNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Card slip number'**
+  String get cardSlipNumber;
+
+  /// No description provided for @paymentRefHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the payment arrived on the shop\'s phone before tapping Take payment.'**
+  String get paymentRefHelp;
+
+  /// No description provided for @howJazzCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer sends the money from their JazzCash app to:'**
+  String get howJazzCash;
+
+  /// No description provided for @howEasypaisa.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer sends the money from their Easypaisa app to:'**
+  String get howEasypaisa;
+
+  /// No description provided for @howRaast.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer opens any bank app, chooses Raast, and sends to this Raast ID. It arrives in seconds, free.'**
+  String get howRaast;
+
+  /// No description provided for @howCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe or tap the card on the card machine, then enter the slip number.'**
+  String get howCard;
+
+  /// No description provided for @noAccountSet.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner has not added this account yet (Owner > Me > Payment accounts).'**
+  String get noAccountSet;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account title (name on the account)'**
+  String get accountTitle;
+
+  /// No description provided for @raastId.
+  ///
+  /// In en, this message translates to:
+  /// **'Raast ID (mobile number linked to the bank account)'**
+  String get raastId;
+
+  /// No description provided for @bankName.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank name'**
+  String get bankName;
+
+  /// No description provided for @cardMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'Card machine (bank)'**
+  String get cardMachine;
+
+  /// No description provided for @paymentAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment accounts'**
+  String get paymentAccounts;
+
+  /// No description provided for @paymentAccountsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'JazzCash, Easypaisa, Raast and card details shown at the counter'**
+  String get paymentAccountsHint;
+
+  /// No description provided for @waitingInQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting in queue'**
+  String get waitingInQueue;
+
+  /// No description provided for @rejectWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why are you saying no?'**
+  String get rejectWhy;
+
+  /// No description provided for @rejectNoBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in budget this month'**
+  String get rejectNoBudget;
+
+  /// No description provided for @rejectTooMuch.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount is too high'**
+  String get rejectTooMuch;
+
+  /// No description provided for @rejectTalkFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to me first'**
+  String get rejectTalkFirst;
+
+  /// No description provided for @rejectNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now, ask later'**
+  String get rejectNotNow;
+
+  /// No description provided for @doorCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Door camera check (today)'**
+  String get doorCheckTitle;
+
+  /// No description provided for @doorCheckExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'The door camera counts everyone who walks in. We compare it with paid bills to spot customers who were served but not billed.'**
+  String get doorCheckExplain;
+
+  /// No description provided for @doorWalkedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'People who walked in'**
+  String get doorWalkedIn;
+
+  /// No description provided for @doorPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers who paid'**
+  String get doorPaid;
+
+  /// No description provided for @doorInShop.
+  ///
+  /// In en, this message translates to:
+  /// **'In a chair or waiting now'**
+  String get doorInShop;
+
+  /// No description provided for @doorCompanions.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends or kids with them (about 15%)'**
+  String get doorCompanions;
+
+  /// No description provided for @doorUnexplained.
+  ///
+  /// In en, this message translates to:
+  /// **'Not explained'**
+  String get doorUnexplained;
+
+  /// No description provided for @doorOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything adds up.'**
+  String get doorOk;
+
+  /// No description provided for @doorWarn.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} people are not explained. Check the camera recording and today\'s bills.'**
+  String doorWarn(int n);
+
+  /// No description provided for @waitingFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting {m} min'**
+  String waitingFor(int m);
+
+  /// No description provided for @nobodyTookYet.
+  ///
+  /// In en, this message translates to:
+  /// **'no barber has taken them'**
+  String get nobodyTookYet;
+
+  /// No description provided for @payRuleNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary + commission'**
+  String get payRuleNow;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get takePhoto;
+
+  /// No description provided for @choosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get choosePhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile picture'**
+  String get changePhoto;
+
+  /// No description provided for @navTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get navTeam;
+
+  /// No description provided for @teamInNow.
+  ///
+  /// In en, this message translates to:
+  /// **'At the shop now'**
+  String get teamInNow;
+
+  /// No description provided for @teamWaitingTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Free time waiting for customers'**
+  String get teamWaitingTime;
+
+  /// No description provided for @teamExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrival and leaving are recorded automatically from each person\'s phone (first and last use of the app at the shop), even if they forget to tap I\'m in. Tap a person to see everything they did today.'**
+  String get teamExplain;
+
+  /// No description provided for @allActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything that happened today'**
+  String get allActivity;
+
+  /// No description provided for @noActivityYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded yet today.'**
+  String get noActivityYet;
+
+  /// No description provided for @minutesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{m} min'**
+  String minutesShort(int m);
+
+  /// No description provided for @hoursMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{h} h {m} min'**
+  String hoursMinutes(int h, int m);
+
+  /// No description provided for @statusNotIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in yet'**
+  String get statusNotIn;
+
+  /// No description provided for @statusLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left at {time}'**
+  String statusLeft(String time);
+
+  /// No description provided for @statusWithClient.
+  ///
+  /// In en, this message translates to:
+  /// **'With {name}'**
+  String statusWithClient(String name);
+
+  /// No description provided for @statusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for customers'**
+  String get statusWaiting;
+
+  /// No description provided for @arrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived'**
+  String get arrived;
+
+  /// No description provided for @late.
+  ///
+  /// In en, this message translates to:
+  /// **'late'**
+  String get late;
+
+  /// No description provided for @lateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Came more than 15 minutes after opening.'**
+  String get lateNote;
+
+  /// No description provided for @atShop.
+  ///
+  /// In en, this message translates to:
+  /// **'At shop'**
+  String get atShop;
+
+  /// No description provided for @withClients.
+  ///
+  /// In en, this message translates to:
+  /// **'With clients'**
+  String get withClients;
+
+  /// No description provided for @waitingForCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get waitingForCustomers;
+
+  /// No description provided for @clients.
+  ///
+  /// In en, this message translates to:
+  /// **'Clients'**
+  String get clients;
+
+  /// No description provided for @avgPerClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Per client'**
+  String get avgPerClient;
+
+  /// No description provided for @actCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived (tapped I\'m in)'**
+  String get actCheckIn;
+
+  /// No description provided for @actCheckOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Left for the day'**
+  String get actCheckOut;
+
+  /// No description provided for @actBreakStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Started a break'**
+  String get actBreakStart;
+
+  /// No description provided for @actBreakEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Back from break'**
+  String get actBreakEnd;
+
+  /// No description provided for @actClientStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Started {name}: {work}'**
+  String actClientStart(String name, String work);
+
+  /// No description provided for @actWaited.
+  ///
+  /// In en, this message translates to:
+  /// **'customer waited {m} min'**
+  String actWaited(int m);
+
+  /// No description provided for @actClientDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished {name}: {work}'**
+  String actClientDone(String name, String work);
+
+  /// No description provided for @actPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Took {amount} from {name} {method}'**
+  String actPayment(String amount, String name, String method);
+
+  /// No description provided for @actWalkIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Added walk-in {name}'**
+  String actWalkIn(String name);
+
+  /// No description provided for @actNoShow.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} did not come'**
+  String actNoShow(String name);
+
+  /// No description provided for @actCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} cancelled'**
+  String actCancel(String name);
+
+  /// No description provided for @actMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved {name} to {barber}'**
+  String actMove(String name, String barber);
+
+  /// No description provided for @actVoid.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted bill of {name} {amount}: {reason}'**
+  String actVoid(String name, String amount, String reason);
+
+  /// No description provided for @actLowStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported low stock: {item}'**
+  String actLowStock(String item);
+
+  /// No description provided for @actLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked for leave: {when}'**
+  String actLeave(String when);
+
+  /// No description provided for @actAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked for an advance of {amount}'**
+  String actAdvance(String amount);
+
+  /// No description provided for @actExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Spent {amount}: {note}'**
+  String actExpense(String amount, String note);
+
+  /// No description provided for @actCashOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened the cash drawer with {amount}'**
+  String actCashOpen(String amount);
+
+  /// No description provided for @actCashClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed the day, counted {amount}'**
+  String actCashClose(String amount);
+
+  /// No description provided for @forBarber.
+  ///
+  /// In en, this message translates to:
+  /// **'for {name}'**
+  String forBarber(String name);
+
+  /// No description provided for @navInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbox'**
+  String get navInbox;
+
+  /// No description provided for @attendanceToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s attendance'**
+  String get attendanceToday;
+
+  /// No description provided for @notCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked in yet'**
+  String get notCheckedIn;
+
+  /// No description provided for @inSince.
+  ///
+  /// In en, this message translates to:
+  /// **'At the shop since {time}'**
+  String inSince(String time);
+
+  /// No description provided for @leftAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Left at {time}'**
+  String leftAt(String time);
+
+  /// No description provided for @imIn.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m in'**
+  String get imIn;
+
+  /// No description provided for @imLeaving.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m leaving for today'**
+  String get imLeaving;
+
+  /// No description provided for @attendanceAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Your attendance is also recorded automatically when you use the app at the shop. You can also say \'main aa gaya\' to the mic.'**
+  String get attendanceAuto;
+
+  /// No description provided for @reviewHelperExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews customers leave in the app appear here. Tap one, or paste a Google or Facebook review, and the AI drafts a polite reply you can copy.'**
+  String get reviewHelperExplain;
+
+  /// No description provided for @customerReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer reviews'**
+  String get customerReviews;
+
+  /// No description provided for @noReviewsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet.'**
+  String get noReviewsYet;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {
@@ -1406,8 +1959,7 @@ class _L10nDelegate extends LocalizationsDelegate<L10n> {
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'ur'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'ur'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_L10nDelegate old) => false;

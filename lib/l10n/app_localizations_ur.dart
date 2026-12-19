@@ -191,8 +191,7 @@ class L10nUr extends L10n {
   String get rateVisit => 'آپ کا وزٹ کیسا رہا؟';
 
   @override
-  String get rateLowPrompt =>
-      'معذرت۔ ہمیں بتائیں کیا غلط ہوا؛ یہ سیدھا مالک کو جائے گا۔';
+  String get rateLowPrompt => 'معذرت۔ ہمیں بتائیں کیا غلط ہوا؛ یہ سیدھا مالک کو جائے گا۔';
 
   @override
   String get rateHighPrompt => 'شکریہ! کیا آپ گوگل پر ریویو دیں گے؟';
@@ -408,8 +407,7 @@ class L10nUr extends L10n {
   String get inviteStaff => 'اسٹاف شامل کریں';
 
   @override
-  String get inviteHint =>
-      'وہ اس فون نمبر سے سائن اِن کر کے رسائی حاصل کریں گے۔';
+  String get inviteHint => 'وہ اس فون نمبر سے سائن اِن کر کے رسائی حاصل کریں گے۔';
 
   @override
   String get staffAdded => 'اسٹاف شامل ہو گیا';
@@ -529,7 +527,7 @@ class L10nUr extends L10n {
   String get paid => 'ادا ہو گیا';
 
   @override
-  String get editPay => 'تنخواہ کا اصول';
+  String get editPay => 'تنخواہ بدلیں';
 
   @override
   String get commissionPercent => 'کمیشن %';
@@ -584,8 +582,7 @@ class L10nUr extends L10n {
   String get join => 'شامل ہوں';
 
   @override
-  String get membershipRequested =>
-      'درخواست ہو گئی۔ شروع کرنے کے لیے کاؤنٹر پر ادائیگی کریں۔';
+  String get membershipRequested => 'درخواست ہو گئی۔ شروع کرنے کے لیے کاؤنٹر پر ادائیگی کریں۔';
 
   @override
   String membershipActive(int n, String date) {
@@ -705,4 +702,337 @@ class L10nUr extends L10n {
   String perPerson(String price) {
     return '$price فی کس';
   }
+
+  @override
+  String get back => 'واپس';
+
+  @override
+  String get subtotal => 'قیمت';
+
+  @override
+  String get freeCut => 'مفت کٹ';
+
+  @override
+  String get freeCutNotYet => 'ابھی مفت کٹ نہیں';
+
+  @override
+  String stampsToFreeCut(int stamps, int target, int left) {
+    return '$target میں سے $stamps مہریں · مفت کٹ کے لیے مزید $left وزٹ';
+  }
+
+  @override
+  String get depositPaidLine => 'ایڈوانس پہلے دیا ہوا';
+
+  @override
+  String get transactionId => 'ٹرانزیکشن آئی ڈی (آخری نمبر)';
+
+  @override
+  String get cardSlipNumber => 'کارڈ سلپ نمبر';
+
+  @override
+  String get paymentRefHelp => 'ادائیگی لیں دبانے سے پہلے دکان کے فون پر رقم آنے کی تصدیق کریں۔';
+
+  @override
+  String get howJazzCash => 'گاہک اپنی جاز کیش ایپ سے اس نمبر پر رقم بھیجے:';
+
+  @override
+  String get howEasypaisa => 'گاہک اپنی ایزی پیسہ ایپ سے اس نمبر پر رقم بھیجے:';
+
+  @override
+  String get howRaast => 'گاہک کسی بھی بینک ایپ میں راسٹ چنے اور اس راسٹ آئی ڈی پر بھیجے۔ رقم فوراً اور مفت آتی ہے۔';
+
+  @override
+  String get howCard => 'کارڈ مشین پر کارڈ لگائیں، پھر سلپ نمبر لکھیں۔';
+
+  @override
+  String get noAccountSet => 'مالک نے ابھی یہ اکاؤنٹ شامل نہیں کیا (مالک > میں > ادائیگی اکاؤنٹس)۔';
+
+  @override
+  String get accountTitle => 'اکاؤنٹ ٹائٹل (اکاؤنٹ پر نام)';
+
+  @override
+  String get raastId => 'راسٹ آئی ڈی (بینک اکاؤنٹ سے منسلک موبائل نمبر)';
+
+  @override
+  String get bankName => 'بینک کا نام';
+
+  @override
+  String get cardMachine => 'کارڈ مشین (بینک)';
+
+  @override
+  String get paymentAccounts => 'ادائیگی اکاؤنٹس';
+
+  @override
+  String get paymentAccountsHint => 'کاؤنٹر پر دکھائی جانے والی جاز کیش، ایزی پیسہ، راسٹ اور کارڈ کی تفصیل';
+
+  @override
+  String get waitingInQueue => 'قطار میں انتظار';
+
+  @override
+  String get rejectWhy => 'انکار کی وجہ کیا ہے؟';
+
+  @override
+  String get rejectNoBudget => 'اس مہینے بجٹ نہیں';
+
+  @override
+  String get rejectTooMuch => 'رقم زیادہ ہے';
+
+  @override
+  String get rejectTalkFirst => 'پہلے مجھ سے بات کریں';
+
+  @override
+  String get rejectNotNow => 'ابھی نہیں، بعد میں پوچھیں';
+
+  @override
+  String get doorCheckTitle => 'دروازے کے کیمرے کی جانچ (آج)';
+
+  @override
+  String get doorCheckExplain =>
+      'دروازے کا کیمرہ اندر آنے والے ہر شخص کو گنتا ہے۔ اسے بلوں سے ملا کر دیکھتے ہیں کہ کہیں کسی گاہک کا کام ہوا ہو اور بل نہ بنا ہو۔';
+
+  @override
+  String get doorWalkedIn => 'اندر آنے والے لوگ';
+
+  @override
+  String get doorPaid => 'ادائیگی کرنے والے گاہک';
+
+  @override
+  String get doorInShop => 'ابھی کرسی پر یا انتظار میں';
+
+  @override
+  String get doorCompanions => 'ساتھ آئے دوست یا بچے (تقریباً 15٪)';
+
+  @override
+  String get doorUnexplained => 'جن کا حساب نہیں';
+
+  @override
+  String get doorOk => 'سب حساب ٹھیک ہے۔';
+
+  @override
+  String doorWarn(int n) {
+    return '$n لوگوں کا حساب نہیں ملا۔ کیمرے کی ریکارڈنگ اور آج کے بل دیکھیں۔';
+  }
+
+  @override
+  String waitingFor(int m) {
+    return '$m منٹ سے انتظار';
+  }
+
+  @override
+  String get nobodyTookYet => 'ابھی کسی باربر نے نہیں لیا';
+
+  @override
+  String get payRuleNow => 'تنخواہ + کمیشن';
+
+  @override
+  String get takePhoto => 'تصویر کھینچیں';
+
+  @override
+  String get choosePhoto => 'گیلری سے چنیں';
+
+  @override
+  String get removePhoto => 'تصویر ہٹائیں';
+
+  @override
+  String get changePhoto => 'پروفائل تصویر بدلیں';
+
+  @override
+  String get navTeam => 'ٹیم';
+
+  @override
+  String get teamInNow => 'ابھی دکان پر';
+
+  @override
+  String get teamWaitingTime => 'گاہکوں کے انتظار کا وقت';
+
+  @override
+  String get teamExplain =>
+      'آنے اور جانے کا وقت ہر شخص کے فون سے خود بخود ریکارڈ ہوتا ہے (دکان پر ایپ کا پہلا اور آخری استعمال)، چاہے وہ \'میں آ گیا\' دبانا بھول جائیں۔ کسی پر ٹیپ کریں اور آج کا سارا کام دیکھیں۔';
+
+  @override
+  String get allActivity => 'آج جو کچھ ہوا';
+
+  @override
+  String get noActivityYet => 'آج ابھی کچھ ریکارڈ نہیں ہوا۔';
+
+  @override
+  String minutesShort(int m) {
+    return '$m منٹ';
+  }
+
+  @override
+  String hoursMinutes(int h, int m) {
+    return '$h گھنٹے $m منٹ';
+  }
+
+  @override
+  String get statusNotIn => 'ابھی نہیں آئے';
+
+  @override
+  String statusLeft(String time) {
+    return '$time پر چلے گئے';
+  }
+
+  @override
+  String statusWithClient(String name) {
+    return '$name کے ساتھ';
+  }
+
+  @override
+  String get statusWaiting => 'گاہک کا انتظار';
+
+  @override
+  String get arrived => 'آمد';
+
+  @override
+  String get late => 'دیر سے';
+
+  @override
+  String get lateNote => 'دکان کھلنے کے 15 منٹ سے زیادہ بعد آئے۔';
+
+  @override
+  String get atShop => 'دکان پر';
+
+  @override
+  String get withClients => 'گاہکوں کے ساتھ';
+
+  @override
+  String get waitingForCustomers => 'انتظار';
+
+  @override
+  String get clients => 'گاہک';
+
+  @override
+  String get avgPerClient => 'فی گاہک';
+
+  @override
+  String get actCheckIn => 'پہنچ گئے (\'میں آ گیا\' دبایا)';
+
+  @override
+  String get actCheckOut => 'آج کے لیے چلے گئے';
+
+  @override
+  String get actBreakStart => 'وقفہ شروع کیا';
+
+  @override
+  String get actBreakEnd => 'وقفے سے واپس';
+
+  @override
+  String actClientStart(String name, String work) {
+    return '$name کا کام شروع کیا: $work';
+  }
+
+  @override
+  String actWaited(int m) {
+    return 'گاہک نے $m منٹ انتظار کیا';
+  }
+
+  @override
+  String actClientDone(String name, String work) {
+    return '$name کا کام مکمل: $work';
+  }
+
+  @override
+  String actPayment(String amount, String name, String method) {
+    return '$name سے $amount وصول کیے $method';
+  }
+
+  @override
+  String actWalkIn(String name) {
+    return 'واک اِن $name شامل کیا';
+  }
+
+  @override
+  String actNoShow(String name) {
+    return '$name نہیں آئے';
+  }
+
+  @override
+  String actCancel(String name) {
+    return '$name کی بکنگ منسوخ';
+  }
+
+  @override
+  String actMove(String name, String barber) {
+    return '$name کو $barber کے پاس بھیجا';
+  }
+
+  @override
+  String actVoid(String name, String amount, String reason) {
+    return '$name کا $amount کا بل ہٹایا: $reason';
+  }
+
+  @override
+  String actLowStock(String item) {
+    return 'سامان کم ہونے کی اطلاع: $item';
+  }
+
+  @override
+  String actLeave(String when) {
+    return 'چھٹی مانگی: $when';
+  }
+
+  @override
+  String actAdvance(String amount) {
+    return '$amount ایڈوانس مانگا';
+  }
+
+  @override
+  String actExpense(String amount, String note) {
+    return '$amount خرچ کیے: $note';
+  }
+
+  @override
+  String actCashOpen(String amount) {
+    return '$amount کے ساتھ کیش دراز کھولی';
+  }
+
+  @override
+  String actCashClose(String amount) {
+    return 'دن بند کیا، $amount گنے';
+  }
+
+  @override
+  String forBarber(String name) {
+    return '$name کے لیے';
+  }
+
+  @override
+  String get navInbox => 'ان باکس';
+
+  @override
+  String get attendanceToday => 'آج کی حاضری';
+
+  @override
+  String get notCheckedIn => 'ابھی حاضری نہیں لگی';
+
+  @override
+  String inSince(String time) {
+    return '$time سے دکان پر';
+  }
+
+  @override
+  String leftAt(String time) {
+    return '$time پر چلے گئے';
+  }
+
+  @override
+  String get imIn => 'میں آ گیا';
+
+  @override
+  String get imLeaving => 'میں آج کے لیے جا رہا ہوں';
+
+  @override
+  String get attendanceAuto =>
+      'دکان پر ایپ استعمال کرنے سے حاضری خود بھی لگ جاتی ہے۔ آپ مائیک میں \'میں آ گیا\' بھی کہہ سکتے ہیں۔';
+
+  @override
+  String get reviewHelperExplain =>
+      'گاہک ایپ میں جو ریویو دیتے ہیں وہ یہاں نظر آتے ہیں۔ کسی پر ٹیپ کریں، یا گوگل یا فیس بک کا ریویو پیسٹ کریں، اور AI ایک شائستہ جواب لکھ دے گا جسے آپ کاپی کر سکتے ہیں۔';
+
+  @override
+  String get customerReviews => 'گاہکوں کے ریویو';
+
+  @override
+  String get noReviewsYet => 'ابھی کوئی ریویو نہیں۔';
 }

@@ -17,7 +17,7 @@ service cloud.firestore {
     match /users/{uid} {
       // Barbers cannot see customer phone numbers, so they cannot read profiles.
       allow read: if request.auth.uid == uid || manager();
-      allow update: if request.auth.uid == uid && onlyChanges(['name', 'language', 'promotionsOptIn', 'fcmTokens']);
+      allow update: if request.auth.uid == uid && onlyChanges(['name', 'language', 'promotionsOptIn', 'fcmTokens', 'photoUrl']);
     }
 
     match /services/{id} {
@@ -34,7 +34,8 @@ service cloud.firestore {
       allow read: if signedIn();
       allow update: if isAdmin()
         || (isPartner() && onlyChanges(['onBreak', 'chair']))
-        || (isBarber() && request.auth.token.barberId == id && onlyChanges(['onBreak']));
+        || (isBarber() && request.auth.token.barberId == id && onlyChanges(['onBreak', 'photoUrl']))
+        || (isPartner() && request.auth.token.barberId == id && onlyChanges(['onBreak', 'chair', 'photoUrl']));
       allow create, delete: if isAdmin();
     }
 
@@ -103,6 +104,13 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if isAdmin();
     }
+
+    // Round 2: activity log and attendance (written by the server only)
+    match /activity/{id} { allow read: if isAdmin(); }
+    match /attendance/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    match /reviews/{id} { allow read: if isAdmin(); }
 
     // messageState, outbox, staffInvites: server only.
   }

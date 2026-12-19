@@ -1,5 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/backend.dart';
@@ -124,17 +126,36 @@ Future<bool> runAction(BuildContext context, Future<void> Function() action, {St
 }
 
 class Avatar extends StatelessWidget {
-  const Avatar(this.name, {super.key, this.radius = 22});
+  const Avatar(this.name, {super.key, this.radius = 22, this.photoUrl});
   final String name;
   final double radius;
 
+  /// A web address, or a data: URI in demo mode. Falls back to the initial.
+  final String? photoUrl;
+
+  static ImageProvider? imageFor(String? url) {
+    if (url == null || url.isEmpty) return null;
+    if (url.startsWith('data:')) {
+      final comma = url.indexOf(',');
+      return comma < 0 ? null : MemoryImage(base64Decode(url.substring(comma + 1)));
+    }
+    return NetworkImage(url);
+  }
+
   @override
-  Widget build(BuildContext context) => CircleAvatar(
-    radius: radius,
-    backgroundColor: UstaraColors.darkBrass,
-    foregroundColor: UstaraColors.ivory,
-    child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: TextStyle(fontSize: radius * 0.8)),
-  );
+  Widget build(BuildContext context) {
+    final image = imageFor(photoUrl);
+    return CircleAvatar(
+      radius: radius,
+      backgroundColor: UstaraColors.darkBrass,
+      foregroundColor: UstaraColors.ivory,
+      backgroundImage: image,
+      onBackgroundImageError: image == null ? null : (_, _) {},
+      child: image != null
+          ? null
+          : Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: TextStyle(fontSize: radius * 0.8)),
+    );
+  }
 }
 
 /// Bottom-tab scaffold shared by every role.
@@ -195,4 +216,26 @@ String paymentLabel(BuildContext context, PaymentMethod m) {
     PaymentMethod.raast => l.payRaast,
     PaymentMethod.card => l.payCard,
   };
+}
+
+/// Phone number box: no country code to type, numbers always left to right.
+class PhoneField extends StatelessWidget {
+  const PhoneField({super.key, required this.controller, this.label, this.fieldKey});
+  final TextEditingController controller;
+  final String? label;
+  final Key? fieldKey;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    key: fieldKey,
+    controller: controller,
+    keyboardType: TextInputType.phone,
+    textDirection: TextDirection.ltr,
+    decoration: InputDecoration(
+      labelText: label ?? context.l10n.phoneNumber,
+      hintText: '0300 1234567',
+      hintTextDirection: TextDirection.ltr,
+      prefixIcon: const Icon(Icons.phone_outlined),
+    ),
+  );
 }

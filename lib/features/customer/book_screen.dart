@@ -89,7 +89,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
             for (final b in barbers)
               ChoiceChip(
                 selected: _barberId == b.id,
-                avatar: Avatar(b.name, radius: 10),
+                avatar: Avatar(b.name, radius: 10, photoUrl: b.photoUrl),
                 label: Text('${b.name} ★${b.rating.toStringAsFixed(1)}'),
                 onSelected: (_) => setState(() {
                   _barberId = b.id;

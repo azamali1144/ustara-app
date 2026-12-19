@@ -1,4 +1,5 @@
 import 'models.dart';
+import 'billing.dart';
 
 /// Stage 3 rules: memberships, deposits, packages, people counting and
 /// "Ask the shop" statistics. Pure functions, mirrored in functions/src/scale.ts.
@@ -185,19 +186,27 @@ int suggestedQuote(ServicePackage p, int people) {
 /// People who came in (door camera) against bills made. A big gap means
 /// walk-outs or cuts that were not billed.
 class FootfallCheck {
-  const FootfallCheck({required this.visitors, required this.bills, required this.expectedCompanions});
+  const FootfallCheck({required this.visitors, required this.bills, required this.expectedCompanions, this.inShop = 0});
   final int visitors;
   final int bills;
 
   /// Allowance for friends and family who come along but are not served.
   final int expectedCompanions;
 
-  int get gap => visitors - bills - expectedCompanions;
+  /// Customers in a chair or waiting right now: in, but not billed yet.
+  final int inShop;
+
+  int get gap => (visitors - bills - inShop - expectedCompanions).clamp(0, visitors);
   bool get worthChecking => gap >= 5;
 }
 
-FootfallCheck footfall({required int visitors, required int bills, double companionRate = 0.15}) =>
-    FootfallCheck(visitors: visitors, bills: bills, expectedCompanions: (visitors * companionRate).round());
+FootfallCheck footfall({required int visitors, required int bills, int inShop = 0, double companionRate = 0.15}) =>
+    FootfallCheck(
+      visitors: visitors,
+      bills: bills,
+      inShop: inShop,
+      expectedCompanions: (visitors * companionRate).round(),
+    );
 
 class Branch {
   const Branch({required this.id, required this.name, this.address = ''});
@@ -310,4 +319,57 @@ String answerFromStats(String question, ShopStats s, {String Function(int)? rs})
     return t == null ? 'No cuts yet.' : '${t.key} did the most cuts: ${t.value}.';
   }
   return 'Sales ${money(s.sales)} from ${s.cuts} cuts; ${s.newCustomers} new customers.';
+}
+
+/// Everything taken off a bill, in the order the server applies it: discount,
+/// free cut, membership, paid deposit, then referral credit.
+class BillBreakdown {
+  const BillBreakdown({
+    required this.subtotal,
+    required this.discount,
+    required this.freeCut,
+    required this.membership,
+    required this.membershipCutsUsed,
+    required this.deposit,
+    required this.credit,
+  });
+  final int subtotal;
+  final int discount;
+  final int freeCut;
+  final int membership;
+  final int membershipCutsUsed;
+  final int deposit;
+  final int credit;
+
+  int get totalOff => (discount + freeCut + membership + deposit + credit).clamp(0, subtotal);
+  int get total => subtotal - totalOff;
+}
+
+BillBreakdown billBreakdown({
+  required List<BillLine> lines,
+  required DateTime now,
+  int discount = 0,
+  bool useFreeCut = false,
+  LoyaltyCard? card,
+  Membership? membership,
+  int depositPaid = 0,
+  bool useCredit = true,
+}) {
+  final subtotal = lines.fold<int>(0, (s, l) => s + l.price);
+  final cover = membershipCover(lines, membership, now);
+  // A free cut is not needed when the membership already covers the haircut.
+  final redeem = useFreeCut && (card?.freeCuts ?? 0) > 0 && cover.cutsUsed == 0;
+  final free = redeem ? freeCutValue(lines, haircutServiceIds) : 0;
+  final before = discount + free + cover.covered + depositPaid;
+  final left = (subtotal - before).clamp(0, subtotal);
+  final credit = useCredit ? (card?.credit ?? 0).clamp(0, left) : 0;
+  return BillBreakdown(
+    subtotal: subtotal,
+    discount: discount,
+    freeCut: free,
+    membership: cover.covered,
+    membershipCutsUsed: cover.cutsUsed,
+    deposit: depositPaid,
+    credit: credit,
+  );
 }

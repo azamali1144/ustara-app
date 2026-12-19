@@ -233,17 +233,56 @@ class FootfallTile extends ConsumerWidget {
     final bills = (ref.watch(todayBillsProvider).value ?? const <Bill>[])
         .where((b) => !b.voided && b.barberId.isNotEmpty)
         .length;
-    final check = footfall(visitors: visitors, bills: bills);
+    final inShop = (ref.watch(todayBookingsProvider).value ?? const <Booking>[])
+        .where((b) => b.status == BookingStatus.inChair || b.status == BookingStatus.queued)
+        .length;
+    final check = footfall(visitors: visitors, bills: bills, inShop: inShop);
+    Widget row(String label, String value, {Color? color, bool bold = false}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(label, style: TextStyle(color: color)),
+          ),
+          Text(
+            value,
+            style: TextStyle(fontSize: 18, fontWeight: bold ? FontWeight.w800 : FontWeight.w600, color: color),
+          ),
+        ],
+      ),
+    );
+    final warn = check.worthChecking;
     return Card(
-      child: ListTile(
-        leading: Icon(
-          Icons.sensor_door_outlined,
-          color: check.worthChecking ? UstaraColors.warn : UstaraColors.ivoryMuted,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.sensor_door_outlined, color: UstaraColors.brass),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(l.doorCheckTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(l.doorCheckExplain, style: const TextStyle(color: UstaraColors.ivoryMuted, fontSize: 13)),
+            const SizedBox(height: 8),
+            row(l.doorWalkedIn, '$visitors'),
+            row(l.doorPaid, '- $bills'),
+            row(l.doorInShop, '- $inShop'),
+            row(l.doorCompanions, '- ${check.expectedCompanions}'),
+            const Divider(),
+            row(l.doorUnexplained, '${check.gap}', color: warn ? UstaraColors.warn : UstaraColors.ok, bold: true),
+            const SizedBox(height: 6),
+            Text(
+              warn ? l.doorWarn(check.gap) : l.doorOk,
+              style: TextStyle(color: warn ? UstaraColors.warn : UstaraColors.ok),
+            ),
+          ],
         ),
-        title: Text('${l.cameIn}: $visitors · ${l.cuts}: $bills'),
-        subtitle: check.worthChecking
-            ? Text(l.footfallGap(check.gap), style: const TextStyle(color: UstaraColors.warn))
-            : null,
       ),
     );
   }

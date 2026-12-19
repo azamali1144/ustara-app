@@ -107,3 +107,7 @@ int estimateWaitMinutes({
   chairs.sort();
   return chairs.first;
 }
+
+/// Chair for a newly added barber: one after the highest chair in use.
+int nextChair(Iterable<Barber> barbers) =>
+    barbers.where((b) => b.active).fold<int>(0, (m, b) => b.chair > m ? b.chair : m) + 1;

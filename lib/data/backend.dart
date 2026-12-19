@@ -1,6 +1,7 @@
 import '../domain/growth.dart';
 import '../domain/models.dart';
 import '../domain/scale.dart';
+import '../domain/team.dart';
 import '../domain/voice_action.dart';
 
 /// Everything the screens need from the server. Two implementations:
@@ -22,6 +23,9 @@ abstract class Backend {
   Stream<List<Barber>> watchBarbers();
   Stream<ShopSettings> watchSettings();
   Future<void> setBarberBreak(String barberId, bool onBreak);
+
+  /// Owner only: JazzCash, Easypaisa, Raast and card details shown at the counter.
+  Future<void> updatePaymentAccounts(Map<String, String> accounts);
 
   // Bookings and queue
   Stream<List<Booking>> watchBookingsForDay(DateTime day);
@@ -64,6 +68,7 @@ abstract class Backend {
     bool useFreeCut = false,
     bool useCredit = true,
     String discountReason = '',
+    String paymentRef = '',
   });
   Future<void> voidBill(String billId, String reason);
 
@@ -77,7 +82,9 @@ abstract class Backend {
 
   // Approvals and alerts
   Stream<List<ApprovalRequest>> watchApprovals();
-  Future<void> decideApproval(String id, bool approve);
+
+  /// A rejection needs a [note] saying why; the requester sees it.
+  Future<void> decideApproval(String id, bool approve, {String note = ''});
   Stream<List<ShopAlert>> watchAlerts();
 
   // Requests from staff
@@ -138,6 +145,21 @@ abstract class Backend {
 
   Stream<List<Branch>> watchBranches();
   Future<void> addBranch(String name, {String address = ''});
+
+  // Round 2: attendance and the owner's activity log
+  /// Barber or partner: checkIn, checkOut, breakStart, breakEnd, or seen (sent
+  /// quietly when the app opens, so arrival is recorded without a tap).
+  Future<void> presence(String kind);
+
+  /// Everyone's attendance (owner), or one person's with [uid].
+  Stream<List<AttendanceRecord>> watchAttendance(DateTime day, {String? uid});
+  Stream<List<ActivityEvent>> watchActivity(DateTime day);
+
+  /// Customer ratings with comments, newest first (owner).
+  Stream<List<Review>> watchReviews();
+
+  /// Profile picture: [bytes] is a small JPEG. Null removes it.
+  Future<void> setPhoto(List<int>? bytes);
 
   // Voice
   Future<VoiceAction> interpretVoice({String? audioPath, String? text, required String language});
