@@ -600,7 +600,16 @@ class ShopSettings {
     this.bankName = '',
     this.iban = '',
     this.cardMachine = '',
+    this.holidays = const [],
   });
+
+  /// Days the shop is closed (Eid, holidays), as "YYYY-MM-DD". No bookings.
+  final List<String> holidays;
+
+  bool closedOn(DateTime day) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return holidays.contains('${day.year}-${two(day.month)}-${two(day.day)}');
+  }
 
   final int openHour;
   final int closeHour;
@@ -670,6 +679,7 @@ class ShopSettings {
     'referralReward': referralReward,
     'depositAmount': depositAmount,
     'noShowsForDeposit': noShowsForDeposit,
+    'holidays': holidays,
     ...paymentAccountsMap(),
   };
 
@@ -698,6 +708,7 @@ class ShopSettings {
       bankName: (m['bankName'] as String?) ?? '',
       iban: (m['iban'] as String?) ?? '',
       cardMachine: (m['cardMachine'] as String?) ?? '',
+      holidays: ((m['holidays'] as List?) ?? const []).map((e) => '$e').toList(),
     );
   }
 }

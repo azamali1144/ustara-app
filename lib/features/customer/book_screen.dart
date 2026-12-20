@@ -23,10 +23,15 @@ class _BookScreenState extends ConsumerState<BookScreen> {
   int _dayOffset = 0;
   DateTime? _slot;
   final _family = TextEditingController();
+  final _offer = TextEditingController();
+
+  /// What the checked offer code gives, e.g. "Eid offer: 20% off".
+  String? _offerText;
 
   @override
   void dispose() {
     _family.dispose();
+    _offer.dispose();
     super.dispose();
   }
 
@@ -41,7 +46,8 @@ class _BookScreenState extends ConsumerState<BookScreen> {
     final dayBookings = ref.watch(bookingsForDayProvider(day)).value ?? const <Booking>[];
     final serviceMap = {for (final s in services) s.id: s};
     final minutes = totalMinutes(_services, serviceMap);
-    final slots = _services.isEmpty
+    final closed = settings.closedOn(day);
+    final slots = _services.isEmpty || closed
         ? const <DateTime>[]
         : freeSlots(
             day: day,
@@ -126,7 +132,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        if (_services.isNotEmpty && slots.isEmpty) EmptyNote(l.noSlots),
+        if (closed) EmptyNote(l.shopClosedDay) else if (_services.isNotEmpty && slots.isEmpty) EmptyNote(l.noSlots),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -144,6 +150,41 @@ class _BookScreenState extends ConsumerState<BookScreen> {
           controller: _family,
           decoration: InputDecoration(labelText: l.forFamily),
         ),
+        const SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: TextField(
+                key: const Key('offer-field'),
+                controller: _offer,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(labelText: l.offerCodeField),
+                onChanged: (_) => setState(() => _offerText = null),
+              ),
+            ),
+            const SizedBox(width: 8),
+            OutlinedButton(
+              key: const Key('offer-apply'),
+              onPressed: _offer.text.trim().isEmpty
+                  ? null
+                  : () async {
+                      String? text;
+                      final ok = await runAction(
+                        context,
+                        () async => text = await ref.read(backendProvider).checkOffer(_offer.text.trim()),
+                      );
+                      if (ok && mounted) setState(() => _offerText = text);
+                    },
+              child: Text(l.applyCode),
+            ),
+          ],
+        ),
+        if (_offerText != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text('✓ $_offerText', style: TextStyle(color: UstaraColors.brass)),
+          ),
         const SizedBox(height: 16),
         if (_services.isNotEmpty)
           Text(
@@ -166,6 +207,7 @@ class _BookScreenState extends ConsumerState<BookScreen> {
                           start: slot,
                           barberId: _barberId,
                           forFamilyMember: _family.text.trim().isEmpty ? null : _family.text.trim(),
+                          offerCode: _offerText == null ? null : _offer.text.trim(),
                         ),
                     success: l.bookingConfirmed(formatTime(context, slot)),
                   );
@@ -174,6 +216,8 @@ class _BookScreenState extends ConsumerState<BookScreen> {
                       _slot = null;
                       _services.clear();
                       _family.clear();
+                      _offer.clear();
+                      _offerText = null;
                     });
                   }
                 },

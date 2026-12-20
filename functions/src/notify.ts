@@ -31,6 +31,8 @@ export interface OutgoingMessage {
   /** WhatsApp template name and its body parameters, if this kind uses WhatsApp. */
   whatsapp?: { template: string; params: string[] };
   data?: Record<string, string>;
+  /** Owner's campaign with "also by SMS" ticked. */
+  allowSms?: boolean;
 }
 
 async function pushTo(uid: string, title: string, body: string, data?: Record<string, string>): Promise<boolean> {
@@ -91,7 +93,7 @@ export async function messageCustomer(uid: string, msg: OutgoingMessage, now = D
     sent = await whatsappTo(user.get("phone"), msg.whatsapp.template, msg.whatsapp.params, user.get("language") ?? "en");
   }
   if (!sent || msg.kind === "bookingConfirmed") sent = (await pushTo(uid, msg.title, msg.body, msg.data)) || sent;
-  if (!sent && smsKinds().has(msg.kind)) sent = await sendSms(user.get("phone") ?? "", `USTARA: ${msg.title}. ${msg.body}`);
+  if (!sent && (smsKinds().has(msg.kind) || msg.allowSms)) sent = await sendSms(user.get("phone") ?? "", `USTARA: ${msg.title}. ${msg.body}`);
   await stateRef.set(recordSent(msg.kind, state, now), { merge: true });
   return sent ? "sent" : "no channel";
 }

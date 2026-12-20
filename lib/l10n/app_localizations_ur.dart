@@ -1597,4 +1597,229 @@ class L10nUr extends L10n {
 
   @override
   String get resendCode => 'نیا کوڈ بھیجیں';
+
+  @override
+  String get crTitle => 'کنٹرول روم';
+
+  @override
+  String get crSubtitle =>
+      'قیمتیں، اوقات، آفرز، پیغامات، ایکسل، تبدیلیوں کا ریکارڈ';
+
+  @override
+  String get servicesPrices => 'سروسز اور قیمتیں';
+
+  @override
+  String get servicesPricesSub =>
+      'سروس شامل کریں، بدلیں یا چھپائیں۔ ویب سائٹ خود اپ ڈیٹ ہو جاتی ہے۔';
+
+  @override
+  String get addService => 'سروس شامل کریں';
+
+  @override
+  String get serviceNameEn => 'نام (انگریزی)';
+
+  @override
+  String get serviceNameUr => 'نام (اردو)';
+
+  @override
+  String get priceRs => 'قیمت (روپے)';
+
+  @override
+  String get minutesLabel => 'منٹ';
+
+  @override
+  String get shownToCustomers => 'گاہکوں کو دکھائیں';
+
+  @override
+  String get hiddenLabel => 'چھپی ہوئی';
+
+  @override
+  String get hoursLimits => 'اوقات، چھٹیاں اور حدیں';
+
+  @override
+  String get hoursLimitsSub =>
+      'کھلنے کے اوقات، عید اور چھٹیاں، پارٹنر کی حدیں، اسٹیمپ، ایڈوانس';
+
+  @override
+  String get opensAt => 'کھلنے کا وقت';
+
+  @override
+  String get closesAt => 'بند ہونے کا وقت';
+
+  @override
+  String get holidaysTitle => 'بند دن';
+
+  @override
+  String get holidaysHint => 'ان دنوں بکنگ نہیں ہو گی۔';
+
+  @override
+  String get addClosedDay => 'بند دن شامل کریں';
+
+  @override
+  String get noClosedDays => 'کوئی بند دن نہیں';
+
+  @override
+  String get limitsTitle => 'حدیں اور اصول';
+
+  @override
+  String get limitPartnerDiscount => 'پارٹنر رعایت کی حد (روپے)';
+
+  @override
+  String get limitPartnerAdvance => 'پارٹنر ایڈوانس کی حد (روپے)';
+
+  @override
+  String get limitPartnerPurchase => 'پارٹنر خریداری کی حد (روپے)';
+
+  @override
+  String get limitCashAlert => 'کیش فرق الرٹ (روپے)';
+
+  @override
+  String get limitStamps => 'مفت کٹ کے لیے وزٹس';
+
+  @override
+  String get limitCancelHours => 'منسوخی کی مہلت (گھنٹے پہلے)';
+
+  @override
+  String get limitReferral => 'ریفرل انعام (روپے)';
+
+  @override
+  String get limitDeposit => 'نو شو ایڈوانس (روپے)';
+
+  @override
+  String get limitNoShows => 'ایڈوانس سے پہلے چھوٹی بکنگز';
+
+  @override
+  String get limitChairs => 'کرسیاں';
+
+  @override
+  String get offersTitle => 'آفر کوڈز';
+
+  @override
+  String get offersSub => 'بکنگ کرتے وقت گاہک کے لیے رعایتی کوڈ';
+
+  @override
+  String get newOffer => 'نیا آفر کوڈ';
+
+  @override
+  String get offerCode => 'کوڈ';
+
+  @override
+  String get offerName => 'نام، مثلاً عید آفر';
+
+  @override
+  String get percentOff => '% رعایت';
+
+  @override
+  String get rupeesOff => 'روپے رعایت';
+
+  @override
+  String get offerValue => 'کتنی';
+
+  @override
+  String get offerEnds => 'ختم';
+
+  @override
+  String get noEndDate => 'کوئی آخری تاریخ نہیں';
+
+  @override
+  String get maxUses => 'زیادہ سے زیادہ استعمال (0 = کوئی حد نہیں)';
+
+  @override
+  String get activeLabel => 'چالو';
+
+  @override
+  String get offerCodeField => 'آفر کوڈ (اختیاری)';
+
+  @override
+  String get applyCode => 'لگائیں';
+
+  @override
+  String get campaignTitle => 'پیغام بھیجیں';
+
+  @override
+  String get campaignSub =>
+      'گاہکوں کے گروپ کو ایک پیغام، مہینے میں 2 پروموشن کی حد کے اندر';
+
+  @override
+  String get audienceLapsed => 'کافی دن سے نہیں آئے';
+
+  @override
+  String get audienceAll => 'تمام گاہک';
+
+  @override
+  String get audienceMembers => 'ممبرز';
+
+  @override
+  String get audienceNew => 'نئے گاہک';
+
+  @override
+  String get daysLabel => 'دن';
+
+  @override
+  String get messageTitle => 'عنوان';
+
+  @override
+  String get messageBody => 'پیغام';
+
+  @override
+  String get alsoSms => 'جن کے پاس ایپ نہیں انہیں شاپ فون سے ایس ایم ایس بھی';
+
+  @override
+  String get sendNow => 'ابھی بھیجیں';
+
+  @override
+  String get exportTitle => 'ایکسل ایکسپورٹ';
+
+  @override
+  String get exportSub => 'سیلز، گاہک، بکنگز، اخراجات اور حاضری اسپریڈشیٹ میں';
+
+  @override
+  String get exportSales => 'سیلز';
+
+  @override
+  String get exportCustomers => 'گاہک';
+
+  @override
+  String get exportBookings => 'بکنگز';
+
+  @override
+  String get exportExpenses => 'اخراجات';
+
+  @override
+  String get exportAttendance => 'حاضری';
+
+  @override
+  String get dateRange => 'تاریخیں';
+
+  @override
+  String get downloadFile => 'ڈاؤن لوڈ';
+
+  @override
+  String get exportCopied =>
+      'کاپی ہو گیا۔ ایکسل فائل ڈاؤن لوڈ کرنے کے لیے کمپیوٹر پر ویب پورٹل کھولیں۔';
+
+  @override
+  String get auditTitle => 'تبدیلیوں کا ریکارڈ';
+
+  @override
+  String get auditSub => 'کس نے کون سی سیٹنگ کب بدلی';
+
+  @override
+  String get auditEmpty => 'ابھی کوئی تبدیلی نہیں';
+
+  @override
+  String get addToCalendar => 'گوگل کیلنڈر میں شامل کریں';
+
+  @override
+  String get shopClosedDay => 'اس دن دکان بند ہے';
+
+  @override
+  String offerUses(int uses) {
+    return '$uses بار استعمال';
+  }
+
+  @override
+  String campaignDone(int sent, int matched, int skipped, int none) {
+    return '$matched میں سے $sent کو بھیجا گیا۔ $skipped کو اسپام سے بچاؤ کے اصولوں نے روکا، $none کے پاس ایپ یا فون نہیں۔';
+  }
 }

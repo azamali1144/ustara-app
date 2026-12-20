@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/app_config.dart';
+import '../domain/control_room.dart';
 import '../domain/insights.dart';
 import '../domain/models.dart';
 import '../domain/team.dart';
@@ -22,6 +23,11 @@ final barbersProvider = StreamProvider<List<Barber>>((ref) {
   return ref.watch(backendProvider).watchBarbers().map((l) => l.where((b) => b.branchId == branch).toList());
 });
 final settingsProvider = StreamProvider<ShopSettings>((ref) => ref.watch(backendProvider).watchSettings());
+
+/// Owner control room.
+final allServicesProvider = StreamProvider<List<Service>>((ref) => ref.watch(backendProvider).watchAllServices());
+final offersProvider = StreamProvider<List<Offer>>((ref) => ref.watch(backendProvider).watchOffers());
+final auditProvider = StreamProvider<List<AuditEntry>>((ref) => ref.watch(backendProvider).watchAudit());
 
 DateTime _today(Ref ref) {
   final n = ref.watch(clockProvider)();

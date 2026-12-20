@@ -1,4 +1,5 @@
 import '../domain/app_config.dart';
+import '../domain/control_room.dart';
 import '../domain/growth.dart';
 import '../domain/insights.dart';
 import '../domain/models.dart';
@@ -53,6 +54,7 @@ abstract class Backend {
     String? barberId,
     String? forFamilyMember,
     String notes = '',
+    String? offerCode,
   });
 
   /// Joins today's walk-in queue (customer) or registers a walk-in at the
@@ -185,6 +187,31 @@ abstract class Backend {
 
   /// Owner: a photo for the website gallery. Returns its address.
   Future<String> uploadSitePhoto(List<int> bytes);
+
+  // Owner control room (shop setup, offers, campaigns, exports, audit).
+  /// Every service, hidden ones too.
+  Stream<List<Service>> watchAllServices();
+
+  /// Adds (empty id) or changes a service; also updates the website.
+  Future<void> saveService(Service service);
+  Future<void> saveShopSettings(Map<String, int> changes);
+  Future<void> saveHolidays(List<String> dates);
+  Stream<List<Offer>> watchOffers();
+  Future<void> saveOffer(Offer offer);
+
+  /// Customer: checks a code before booking; returns what it gives, e.g. "20% off".
+  Future<String> checkOffer(String code);
+  Future<CampaignResult> sendCampaign({
+    required Audience audience,
+    required int days,
+    required String title,
+    required String body,
+    bool sms = false,
+  });
+
+  /// A spreadsheet (CSV, opens in Excel) for the range: file name and text.
+  Future<({String name, String csv})> exportCsv(ExportKind kind, DateTime from, DateTime to);
+  Stream<List<AuditEntry>> watchAudit();
 
   /// Barbers and partners with their logins, for "Act as".
   Stream<List<AppUser>> watchStaff();

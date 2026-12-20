@@ -479,6 +479,78 @@ const l10nDefaults = <String, Map<String, String>>{
     'codeSentEmail': 'We sent the code to your email {email}.',
     'sendCodeByEmail': 'No SMS? Send the code to my email',
     'resendCode': 'Send a new code',
+    'crTitle': 'Control room',
+    'crSubtitle': 'Prices, hours, offers, messages, Excel export, change log',
+    'servicesPrices': 'Services and prices',
+    'servicesPricesSub': 'Add, change or hide a service. The website updates by itself.',
+    'addService': 'Add service',
+    'serviceNameEn': 'Name (English)',
+    'serviceNameUr': 'Name (Urdu)',
+    'priceRs': 'Price (Rs)',
+    'minutesLabel': 'Minutes',
+    'shownToCustomers': 'Shown to customers',
+    'hiddenLabel': 'Hidden',
+    'hoursLimits': 'Hours, holidays and limits',
+    'hoursLimitsSub': 'Opening hours, Eid and holiday closures, partner limits, stamps, deposit',
+    'opensAt': 'Opens at',
+    'closesAt': 'Closes at',
+    'holidaysTitle': 'Closed days',
+    'holidaysHint': 'Bookings are blocked on these days.',
+    'addClosedDay': 'Add closed day',
+    'noClosedDays': 'No closed days',
+    'limitsTitle': 'Limits and rules',
+    'limitPartnerDiscount': 'Partner discount limit (Rs)',
+    'limitPartnerAdvance': 'Partner advance limit (Rs)',
+    'limitPartnerPurchase': 'Partner purchase limit (Rs)',
+    'limitCashAlert': 'Cash difference alert (Rs)',
+    'limitStamps': 'Visits for a free cut',
+    'limitCancelHours': 'Cancel up to (hours before)',
+    'limitReferral': 'Referral reward (Rs)',
+    'limitDeposit': 'No-show deposit (Rs)',
+    'limitNoShows': 'Missed bookings before a deposit',
+    'limitChairs': 'Chairs',
+    'offersTitle': 'Offer codes',
+    'offersSub': 'Discount codes customers type when booking',
+    'newOffer': 'New offer code',
+    'offerCode': 'Code',
+    'offerName': 'Name, e.g. Eid offer',
+    'percentOff': '% off',
+    'rupeesOff': 'Rs off',
+    'offerValue': 'How much',
+    'offerEnds': 'Ends',
+    'noEndDate': 'No end date',
+    'maxUses': 'Max uses (0 = no limit)',
+    'activeLabel': 'On',
+    'offerCodeField': 'Offer code (optional)',
+    'applyCode': 'Apply',
+    'campaignTitle': 'Send a message',
+    'campaignSub': 'One message to a group of customers, within the 2-a-month promotion limit',
+    'audienceLapsed': 'Not seen lately',
+    'audienceAll': 'All customers',
+    'audienceMembers': 'Members',
+    'audienceNew': 'New customers',
+    'daysLabel': 'Days',
+    'messageTitle': 'Title',
+    'messageBody': 'Message',
+    'alsoSms': 'Also by SMS from the shop phone to people without the app',
+    'sendNow': 'Send now',
+    'exportTitle': 'Excel export',
+    'exportSub': 'Sales, customers, bookings, expenses and attendance as a spreadsheet',
+    'exportSales': 'Sales',
+    'exportCustomers': 'Customers',
+    'exportBookings': 'Bookings',
+    'exportExpenses': 'Expenses',
+    'exportAttendance': 'Attendance',
+    'dateRange': 'Dates',
+    'downloadFile': 'Download',
+    'exportCopied': 'Copied. Open the web portal on a computer to download Excel files.',
+    'auditTitle': 'Change log',
+    'auditSub': 'Who changed which setting, and when',
+    'auditEmpty': 'No changes yet',
+    'addToCalendar': 'Add to Google Calendar',
+    'shopClosedDay': 'The shop is closed this day',
+    'offerUses': '{uses} used',
+    'campaignDone': 'Sent to {sent} of {matched}. {skipped} held back by the no-spam rules, {none} have no app or phone.',
   },
   'ur': {
     'appName': 'استرا',
@@ -954,6 +1026,78 @@ const l10nDefaults = <String, Map<String, String>>{
     'codeSentEmail': 'کوڈ آپ کی ای میل {email} پر بھیج دیا گیا ہے۔',
     'sendCodeByEmail': 'ایس ایم ایس نہیں آیا؟ کوڈ میری ای میل پر بھیجیں',
     'resendCode': 'نیا کوڈ بھیجیں',
+    'crTitle': 'کنٹرول روم',
+    'crSubtitle': 'قیمتیں، اوقات، آفرز، پیغامات، ایکسل، تبدیلیوں کا ریکارڈ',
+    'servicesPrices': 'سروسز اور قیمتیں',
+    'servicesPricesSub': 'سروس شامل کریں، بدلیں یا چھپائیں۔ ویب سائٹ خود اپ ڈیٹ ہو جاتی ہے۔',
+    'addService': 'سروس شامل کریں',
+    'serviceNameEn': 'نام (انگریزی)',
+    'serviceNameUr': 'نام (اردو)',
+    'priceRs': 'قیمت (روپے)',
+    'minutesLabel': 'منٹ',
+    'shownToCustomers': 'گاہکوں کو دکھائیں',
+    'hiddenLabel': 'چھپی ہوئی',
+    'hoursLimits': 'اوقات، چھٹیاں اور حدیں',
+    'hoursLimitsSub': 'کھلنے کے اوقات، عید اور چھٹیاں، پارٹنر کی حدیں، اسٹیمپ، ایڈوانس',
+    'opensAt': 'کھلنے کا وقت',
+    'closesAt': 'بند ہونے کا وقت',
+    'holidaysTitle': 'بند دن',
+    'holidaysHint': 'ان دنوں بکنگ نہیں ہو گی۔',
+    'addClosedDay': 'بند دن شامل کریں',
+    'noClosedDays': 'کوئی بند دن نہیں',
+    'limitsTitle': 'حدیں اور اصول',
+    'limitPartnerDiscount': 'پارٹنر رعایت کی حد (روپے)',
+    'limitPartnerAdvance': 'پارٹنر ایڈوانس کی حد (روپے)',
+    'limitPartnerPurchase': 'پارٹنر خریداری کی حد (روپے)',
+    'limitCashAlert': 'کیش فرق الرٹ (روپے)',
+    'limitStamps': 'مفت کٹ کے لیے وزٹس',
+    'limitCancelHours': 'منسوخی کی مہلت (گھنٹے پہلے)',
+    'limitReferral': 'ریفرل انعام (روپے)',
+    'limitDeposit': 'نو شو ایڈوانس (روپے)',
+    'limitNoShows': 'ایڈوانس سے پہلے چھوٹی بکنگز',
+    'limitChairs': 'کرسیاں',
+    'offersTitle': 'آفر کوڈز',
+    'offersSub': 'بکنگ کرتے وقت گاہک کے لیے رعایتی کوڈ',
+    'newOffer': 'نیا آفر کوڈ',
+    'offerCode': 'کوڈ',
+    'offerName': 'نام، مثلاً عید آفر',
+    'percentOff': '% رعایت',
+    'rupeesOff': 'روپے رعایت',
+    'offerValue': 'کتنی',
+    'offerEnds': 'ختم',
+    'noEndDate': 'کوئی آخری تاریخ نہیں',
+    'maxUses': 'زیادہ سے زیادہ استعمال (0 = کوئی حد نہیں)',
+    'activeLabel': 'چالو',
+    'offerCodeField': 'آفر کوڈ (اختیاری)',
+    'applyCode': 'لگائیں',
+    'campaignTitle': 'پیغام بھیجیں',
+    'campaignSub': 'گاہکوں کے گروپ کو ایک پیغام، مہینے میں 2 پروموشن کی حد کے اندر',
+    'audienceLapsed': 'کافی دن سے نہیں آئے',
+    'audienceAll': 'تمام گاہک',
+    'audienceMembers': 'ممبرز',
+    'audienceNew': 'نئے گاہک',
+    'daysLabel': 'دن',
+    'messageTitle': 'عنوان',
+    'messageBody': 'پیغام',
+    'alsoSms': 'جن کے پاس ایپ نہیں انہیں شاپ فون سے ایس ایم ایس بھی',
+    'sendNow': 'ابھی بھیجیں',
+    'exportTitle': 'ایکسل ایکسپورٹ',
+    'exportSub': 'سیلز، گاہک، بکنگز، اخراجات اور حاضری اسپریڈشیٹ میں',
+    'exportSales': 'سیلز',
+    'exportCustomers': 'گاہک',
+    'exportBookings': 'بکنگز',
+    'exportExpenses': 'اخراجات',
+    'exportAttendance': 'حاضری',
+    'dateRange': 'تاریخیں',
+    'downloadFile': 'ڈاؤن لوڈ',
+    'exportCopied': 'کاپی ہو گیا۔ ایکسل فائل ڈاؤن لوڈ کرنے کے لیے کمپیوٹر پر ویب پورٹل کھولیں۔',
+    'auditTitle': 'تبدیلیوں کا ریکارڈ',
+    'auditSub': 'کس نے کون سی سیٹنگ کب بدلی',
+    'auditEmpty': 'ابھی کوئی تبدیلی نہیں',
+    'addToCalendar': 'گوگل کیلنڈر میں شامل کریں',
+    'shopClosedDay': 'اس دن دکان بند ہے',
+    'offerUses': '{uses} بار استعمال',
+    'campaignDone': '{matched} میں سے {sent} کو بھیجا گیا۔ {skipped} کو اسپام سے بچاؤ کے اصولوں نے روکا، {none} کے پاس ایپ یا فون نہیں۔',
   },
 };
 
@@ -1765,6 +1909,146 @@ class L10nWithOverrides extends L10n {
   @override
   String get resendCode => overrides['resendCode'] ?? base.resendCode;
   @override
+  String get crTitle => overrides['crTitle'] ?? base.crTitle;
+  @override
+  String get crSubtitle => overrides['crSubtitle'] ?? base.crSubtitle;
+  @override
+  String get servicesPrices => overrides['servicesPrices'] ?? base.servicesPrices;
+  @override
+  String get servicesPricesSub => overrides['servicesPricesSub'] ?? base.servicesPricesSub;
+  @override
+  String get addService => overrides['addService'] ?? base.addService;
+  @override
+  String get serviceNameEn => overrides['serviceNameEn'] ?? base.serviceNameEn;
+  @override
+  String get serviceNameUr => overrides['serviceNameUr'] ?? base.serviceNameUr;
+  @override
+  String get priceRs => overrides['priceRs'] ?? base.priceRs;
+  @override
+  String get minutesLabel => overrides['minutesLabel'] ?? base.minutesLabel;
+  @override
+  String get shownToCustomers => overrides['shownToCustomers'] ?? base.shownToCustomers;
+  @override
+  String get hiddenLabel => overrides['hiddenLabel'] ?? base.hiddenLabel;
+  @override
+  String get hoursLimits => overrides['hoursLimits'] ?? base.hoursLimits;
+  @override
+  String get hoursLimitsSub => overrides['hoursLimitsSub'] ?? base.hoursLimitsSub;
+  @override
+  String get opensAt => overrides['opensAt'] ?? base.opensAt;
+  @override
+  String get closesAt => overrides['closesAt'] ?? base.closesAt;
+  @override
+  String get holidaysTitle => overrides['holidaysTitle'] ?? base.holidaysTitle;
+  @override
+  String get holidaysHint => overrides['holidaysHint'] ?? base.holidaysHint;
+  @override
+  String get addClosedDay => overrides['addClosedDay'] ?? base.addClosedDay;
+  @override
+  String get noClosedDays => overrides['noClosedDays'] ?? base.noClosedDays;
+  @override
+  String get limitsTitle => overrides['limitsTitle'] ?? base.limitsTitle;
+  @override
+  String get limitPartnerDiscount => overrides['limitPartnerDiscount'] ?? base.limitPartnerDiscount;
+  @override
+  String get limitPartnerAdvance => overrides['limitPartnerAdvance'] ?? base.limitPartnerAdvance;
+  @override
+  String get limitPartnerPurchase => overrides['limitPartnerPurchase'] ?? base.limitPartnerPurchase;
+  @override
+  String get limitCashAlert => overrides['limitCashAlert'] ?? base.limitCashAlert;
+  @override
+  String get limitStamps => overrides['limitStamps'] ?? base.limitStamps;
+  @override
+  String get limitCancelHours => overrides['limitCancelHours'] ?? base.limitCancelHours;
+  @override
+  String get limitReferral => overrides['limitReferral'] ?? base.limitReferral;
+  @override
+  String get limitDeposit => overrides['limitDeposit'] ?? base.limitDeposit;
+  @override
+  String get limitNoShows => overrides['limitNoShows'] ?? base.limitNoShows;
+  @override
+  String get limitChairs => overrides['limitChairs'] ?? base.limitChairs;
+  @override
+  String get offersTitle => overrides['offersTitle'] ?? base.offersTitle;
+  @override
+  String get offersSub => overrides['offersSub'] ?? base.offersSub;
+  @override
+  String get newOffer => overrides['newOffer'] ?? base.newOffer;
+  @override
+  String get offerCode => overrides['offerCode'] ?? base.offerCode;
+  @override
+  String get offerName => overrides['offerName'] ?? base.offerName;
+  @override
+  String get percentOff => overrides['percentOff'] ?? base.percentOff;
+  @override
+  String get rupeesOff => overrides['rupeesOff'] ?? base.rupeesOff;
+  @override
+  String get offerValue => overrides['offerValue'] ?? base.offerValue;
+  @override
+  String get offerEnds => overrides['offerEnds'] ?? base.offerEnds;
+  @override
+  String get noEndDate => overrides['noEndDate'] ?? base.noEndDate;
+  @override
+  String get maxUses => overrides['maxUses'] ?? base.maxUses;
+  @override
+  String get activeLabel => overrides['activeLabel'] ?? base.activeLabel;
+  @override
+  String get offerCodeField => overrides['offerCodeField'] ?? base.offerCodeField;
+  @override
+  String get applyCode => overrides['applyCode'] ?? base.applyCode;
+  @override
+  String get campaignTitle => overrides['campaignTitle'] ?? base.campaignTitle;
+  @override
+  String get campaignSub => overrides['campaignSub'] ?? base.campaignSub;
+  @override
+  String get audienceLapsed => overrides['audienceLapsed'] ?? base.audienceLapsed;
+  @override
+  String get audienceAll => overrides['audienceAll'] ?? base.audienceAll;
+  @override
+  String get audienceMembers => overrides['audienceMembers'] ?? base.audienceMembers;
+  @override
+  String get audienceNew => overrides['audienceNew'] ?? base.audienceNew;
+  @override
+  String get daysLabel => overrides['daysLabel'] ?? base.daysLabel;
+  @override
+  String get messageTitle => overrides['messageTitle'] ?? base.messageTitle;
+  @override
+  String get messageBody => overrides['messageBody'] ?? base.messageBody;
+  @override
+  String get alsoSms => overrides['alsoSms'] ?? base.alsoSms;
+  @override
+  String get sendNow => overrides['sendNow'] ?? base.sendNow;
+  @override
+  String get exportTitle => overrides['exportTitle'] ?? base.exportTitle;
+  @override
+  String get exportSub => overrides['exportSub'] ?? base.exportSub;
+  @override
+  String get exportSales => overrides['exportSales'] ?? base.exportSales;
+  @override
+  String get exportCustomers => overrides['exportCustomers'] ?? base.exportCustomers;
+  @override
+  String get exportBookings => overrides['exportBookings'] ?? base.exportBookings;
+  @override
+  String get exportExpenses => overrides['exportExpenses'] ?? base.exportExpenses;
+  @override
+  String get exportAttendance => overrides['exportAttendance'] ?? base.exportAttendance;
+  @override
+  String get dateRange => overrides['dateRange'] ?? base.dateRange;
+  @override
+  String get downloadFile => overrides['downloadFile'] ?? base.downloadFile;
+  @override
+  String get exportCopied => overrides['exportCopied'] ?? base.exportCopied;
+  @override
+  String get auditTitle => overrides['auditTitle'] ?? base.auditTitle;
+  @override
+  String get auditSub => overrides['auditSub'] ?? base.auditSub;
+  @override
+  String get auditEmpty => overrides['auditEmpty'] ?? base.auditEmpty;
+  @override
+  String get addToCalendar => overrides['addToCalendar'] ?? base.addToCalendar;
+  @override
+  String get shopClosedDay => overrides['shopClosedDay'] ?? base.shopClosedDay;
+  @override
   String hello(String name) {
     final t = overrides['hello'];
     return t == null ? base.hello(name) : _fill(t, {'name': name});
@@ -2133,5 +2417,15 @@ class L10nWithOverrides extends L10n {
   String codeSentEmail(String email) {
     final t = overrides['codeSentEmail'];
     return t == null ? base.codeSentEmail(email) : _fill(t, {'email': email});
+  }
+  @override
+  String offerUses(int uses) {
+    final t = overrides['offerUses'];
+    return t == null ? base.offerUses(uses) : _fill(t, {'uses': uses});
+  }
+  @override
+  String campaignDone(int sent, int matched, int skipped, int none) {
+    final t = overrides['campaignDone'];
+    return t == null ? base.campaignDone(sent, matched, skipped, none) : _fill(t, {'sent': sent, 'matched': matched, 'skipped': skipped, 'none': none});
   }
 }

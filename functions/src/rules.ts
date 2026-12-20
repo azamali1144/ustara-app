@@ -18,6 +18,8 @@ export interface Settings {
   barberEditWindowMinutes: number;
   depositAmount?: number;
   noShowsForDeposit?: number;
+  /** Closed days, Pakistan dates "YYYY-MM-DD" (Eid, holidays). */
+  holidays?: string[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {

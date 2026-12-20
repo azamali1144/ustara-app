@@ -14,6 +14,8 @@ import { saveImage } from "./images";
 import { seedIfEmpty } from "./seed";
 import { ensureDatabaseSetup } from "./setup";
 import { refreshPublicSite } from "./web";
+import { loadOffer } from "./owner";
+import { isHoliday, offerDiscount, offerUsable } from "./ownerRules";
 
 import { logActivity } from "./activity";
 import { INTENT_ROLES, interpret } from "./ai";
@@ -245,7 +247,11 @@ export const createBooking = onCall({ secrets: MSG_SECRETS }, async (req) => {
   const minutes = services.reduce((s, x) => s + x.minutes, 0) || 30;
   const s = await settings();
   if (!withinOpeningHours(start, minutes, s)) throw new HttpsError("invalid-argument", "Outside opening hours");
+  if (isHoliday(start, s.holidays)) throw new HttpsError("invalid-argument", "The shop is closed that day");
   const barbers = await activeBarbers();
+  // Offer code typed by the customer; checked again when the bill is made.
+  const offerCode = str(req.data?.offerCode, 20) ? (await loadOffer(str(req.data?.offerCode, 20))) : null;
+  if (str(req.data?.offerCode, 20) && (!offerCode || !offerUsable(offerCode, Date.now()).ok)) throw new HttpsError("failed-precondition", "That offer code can't be used");
   const wanted = str(req.data?.barberId, 60) || null;
   const family = str(req.data?.forFamilyMember, 60) || null;
   // Customers who missed 2 bookings pay a small advance to hold the next one.
@@ -273,6 +279,7 @@ export const createBooking = onCall({ secrets: MSG_SECRETS }, async (req) => {
       source: req.data?.channel === "web" ? "web" : "app",
       notes: str(req.data?.notes, 300),
       forFamilyMember: family,
+      offerCode: offerCode?.code ?? null,
       createdAt: Timestamp.now(),
     });
   });
@@ -440,6 +447,7 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
   let servedBy: string | null = null;
   let total = 0;
   let card = { stamps: 0, freeCuts: 0, visits: 0 };
+  let offerOff = 0;
   await db.runTransaction(async (t) => {
     const b = await t.get(bookingRef);
     if (!b.exists) throw new HttpsError("not-found", "Booking not found");
@@ -471,10 +479,14 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
     );
     // A paid deposit was already counted as its own bill, so take it off here.
     const depositPaid: number = b.get("depositPaid") ? (b.get("deposit") ?? 0) : 0;
+    // Offer code from the booking: applied automatically, inside the owner's rules.
+    const offer = b.get("offerCode") ? await loadOffer(String(b.get("offerCode")), t) : null;
+    const offerOk = !!offer && offerUsable(offer, Date.now()).ok;
     const redeem = req.data?.useFreeCut === true && card.freeCuts > 0 && cover.cutsUsed === 0;
     const freeValue = redeem ? freeCutValue(lines) : 0;
     const subtotal = lines.reduce((sum, x) => sum + x.price, 0);
-    const before = discount + freeValue + cover.covered + depositPaid;
+    offerOff = offerOk ? offerDiscount(offer!, Math.max(0, subtotal - cover.covered - freeValue)) : 0;
+    const before = discount + offerOff + freeValue + cover.covered + depositPaid;
     const creditUsed = req.data?.useCredit === false ? 0 : creditToUse(credit, subtotal, before);
     const totalDiscount = Math.min(subtotal, before + creditUsed);
     total = subtotal - totalDiscount;
@@ -494,6 +506,8 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
       creditUsed,
       membershipCovered: cover.covered,
       depositApplied: depositPaid,
+      offerCode: offerOk ? offer!.code : null,
+      offerDiscount: offerOff,
       discountApproval: decision === "needsApproval" ? "pending" : null,
       discountReason: str(req.data?.discountReason, 200),
       paymentRef: str(req.data?.paymentRef, 60),
@@ -503,6 +517,7 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
     });
     t.update(bookingRef, { status: "done", billId: billRef.id, finishedAt: b.get("finishedAt") ?? Timestamp.now() });
     if (cover.cutsUsed > 0) t.update(memberRef, { cutsLeft: FieldValue.increment(-cover.cutsUsed) });
+    if (offerOk && offerOff > 0) t.update(db.doc(`offers/${offer!.code}`), { uses: FieldValue.increment(1) });
     card = addVisit(card, s.stampsForFreeCut, redeem);
     t.set(loyaltyRef, { ...card, credit: credit - creditUsed, lastVisitAt: Timestamp.now() }, { merge: true });
   });
@@ -806,5 +821,6 @@ export const messageJobs = onSchedule({ schedule: "every 15 minutes", timeZone: 
 export { applyReferral, draftReviewReply, rebookingNudges, stockUpdate, whatsappWebhook } from "./stage2";
 export { dailyReportEmail, publicSiteTick, refreshSite, sendReportNow } from "./web";
 export { authStart, authVerify } from "./auth";
+export { checkOffer, exportCsv, saveConfig, saveOffer, sendCampaign, shopSetup } from "./owner";
 export { uploadImage, image } from "./images";
 export { askShop, markDepositPaid, membership, packageRequest, peopleCount } from "./stage3";

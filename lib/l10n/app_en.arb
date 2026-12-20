@@ -1071,5 +1071,100 @@
     }
   },
   "sendCodeByEmail": "No SMS? Send the code to my email",
-  "resendCode": "Send a new code"
+  "resendCode": "Send a new code",
+  "crTitle": "Control room",
+  "crSubtitle": "Prices, hours, offers, messages, Excel export, change log",
+  "servicesPrices": "Services and prices",
+  "servicesPricesSub": "Add, change or hide a service. The website updates by itself.",
+  "addService": "Add service",
+  "serviceNameEn": "Name (English)",
+  "serviceNameUr": "Name (Urdu)",
+  "priceRs": "Price (Rs)",
+  "minutesLabel": "Minutes",
+  "shownToCustomers": "Shown to customers",
+  "hiddenLabel": "Hidden",
+  "hoursLimits": "Hours, holidays and limits",
+  "hoursLimitsSub": "Opening hours, Eid and holiday closures, partner limits, stamps, deposit",
+  "opensAt": "Opens at",
+  "closesAt": "Closes at",
+  "holidaysTitle": "Closed days",
+  "holidaysHint": "Bookings are blocked on these days.",
+  "addClosedDay": "Add closed day",
+  "noClosedDays": "No closed days",
+  "limitsTitle": "Limits and rules",
+  "limitPartnerDiscount": "Partner discount limit (Rs)",
+  "limitPartnerAdvance": "Partner advance limit (Rs)",
+  "limitPartnerPurchase": "Partner purchase limit (Rs)",
+  "limitCashAlert": "Cash difference alert (Rs)",
+  "limitStamps": "Visits for a free cut",
+  "limitCancelHours": "Cancel up to (hours before)",
+  "limitReferral": "Referral reward (Rs)",
+  "limitDeposit": "No-show deposit (Rs)",
+  "limitNoShows": "Missed bookings before a deposit",
+  "limitChairs": "Chairs",
+  "offersTitle": "Offer codes",
+  "offersSub": "Discount codes customers type when booking",
+  "newOffer": "New offer code",
+  "offerCode": "Code",
+  "offerName": "Name, e.g. Eid offer",
+  "percentOff": "% off",
+  "rupeesOff": "Rs off",
+  "offerValue": "How much",
+  "offerEnds": "Ends",
+  "noEndDate": "No end date",
+  "maxUses": "Max uses (0 = no limit)",
+  "activeLabel": "On",
+  "offerCodeField": "Offer code (optional)",
+  "applyCode": "Apply",
+  "campaignTitle": "Send a message",
+  "campaignSub": "One message to a group of customers, within the 2-a-month promotion limit",
+  "audienceLapsed": "Not seen lately",
+  "audienceAll": "All customers",
+  "audienceMembers": "Members",
+  "audienceNew": "New customers",
+  "daysLabel": "Days",
+  "messageTitle": "Title",
+  "messageBody": "Message",
+  "alsoSms": "Also by SMS from the shop phone to people without the app",
+  "sendNow": "Send now",
+  "exportTitle": "Excel export",
+  "exportSub": "Sales, customers, bookings, expenses and attendance as a spreadsheet",
+  "exportSales": "Sales",
+  "exportCustomers": "Customers",
+  "exportBookings": "Bookings",
+  "exportExpenses": "Expenses",
+  "exportAttendance": "Attendance",
+  "dateRange": "Dates",
+  "downloadFile": "Download",
+  "exportCopied": "Copied. Open the web portal on a computer to download Excel files.",
+  "auditTitle": "Change log",
+  "auditSub": "Who changed which setting, and when",
+  "auditEmpty": "No changes yet",
+  "addToCalendar": "Add to Google Calendar",
+  "shopClosedDay": "The shop is closed this day",
+  "offerUses": "{uses} used",
+  "@offerUses": {
+    "placeholders": {
+      "uses": {
+        "type": "int"
+      }
+    }
+  },
+  "campaignDone": "Sent to {sent} of {matched}. {skipped} held back by the no-spam rules, {none} have no app or phone.",
+  "@campaignDone": {
+    "placeholders": {
+      "sent": {
+        "type": "int"
+      },
+      "matched": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "none": {
+        "type": "int"
+      }
+    }
+  }
 }

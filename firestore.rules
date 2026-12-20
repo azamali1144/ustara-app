@@ -129,6 +129,10 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
     match /reviews/{id} { allow read: if isAdmin(); }
+    // Owner control room: offer codes, campaigns, audit trail (server writes).
+    match /offers/{id} { allow read: if isAdmin(); }
+    match /campaigns/{id} { allow read: if isAdmin(); }
+    match /audit/{id} { allow read: if isAdmin(); }
 
     // messageState, outbox, staffInvites: server only.
   }

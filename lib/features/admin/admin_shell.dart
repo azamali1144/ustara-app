@@ -13,6 +13,7 @@ import 'backoffice.dart';
 import 'owner_profile.dart';
 import 'insights_screen.dart';
 import '../common/widgets.dart';
+import 'control_room.dart';
 import '../customer/customer_shell.dart' show ProfileScreen;
 import '../growth/owner_tools.dart';
 import 'payment_accounts.dart';
@@ -303,6 +304,8 @@ class AdminMe extends StatelessWidget {
       const BackofficeCard(),
       const SizedBox(height: 12),
       const PayrollCard(),
+      const SizedBox(height: 12),
+      const ControlRoomCard(),
       const SizedBox(height: 12),
       const PaymentAccountsCard(),
       const SizedBox(height: 12),
