@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import '../domain/app_config.dart';
 import '../domain/billing.dart';
+import '../domain/control_room.dart';
 import '../domain/growth.dart';
 import '../domain/insights.dart';
 import '../domain/models.dart';
@@ -579,7 +580,7 @@ class DemoBackend implements Backend {
   Stream<AppUser?> watchSession() => _watch(() => _acting ?? _session);
 
   @override
-  Future<void> requestOtp(String phone) async {}
+  Future<String?> requestOtp(String phone, {bool byEmail = false}) async => byEmail ? 'o***@gmail.com' : null;
 
   @override
   Future<void> verifyOtp(String code, {String? name}) async => demoSignIn(Role.customer);
@@ -627,7 +628,7 @@ class DemoBackend implements Backend {
 
   // Catalogue ----------------------------------------------------------------
   @override
-  Stream<List<Service>> watchServices() => _watch(() => List.unmodifiable(_services));
+  Stream<List<Service>> watchServices() => _watch(() => List.unmodifiable(_services.where((s) => s.active)));
 
   @override
   Stream<List<Barber>> watchBarbers() => _watch(() => List.unmodifiable(_barbers));
@@ -672,9 +673,12 @@ class DemoBackend implements Backend {
     String? barberId,
     String? forFamilyMember,
     String notes = '',
+    String? offerCode,
   }) async {
     final me = _me;
     _require(me.role == Role.customer || can(me.role, Permission.manageAllBookings));
+    if (offerCode != null && offerCode.isNotEmpty) await checkOffer(offerCode);
+    if (_settings.closedOn(start)) throw BackendException('The shop is closed that day');
     final minutes = totalMinutes(serviceIds, _serviceMap);
     final dayBookings = _bookings.values.where((b) => _sameDay(b.start, start)).toList();
     final chosen = barberId ?? fastestBarber(start: start, minutes: minutes, barbers: _barbers, bookings: dayBookings);
@@ -1508,9 +1512,147 @@ class DemoBackend implements Backend {
   @override
   Future<void> saveConfig(AppConfig config) async {
     _require(_session?.role == Role.admin);
+    _audit('backoffice', ['settings']);
     _config = config;
     _emit();
   }
+
+  // Owner control room ------------------------------------------------------
+  final Map<String, Offer> _offers = {
+    'LAUNCH20': const Offer(code: 'LAUNCH20', title: 'Launch offer', value: 20, maxUses: 100, uses: 12),
+  };
+  final List<AuditEntry> _auditLog = [];
+
+  void _audit(String what, List<String> fields) {
+    _auditLog.insert(0, AuditEntry(what: what, fields: fields, byName: _session?.name ?? '', at: _now()));
+  }
+
+  @override
+  Stream<List<Service>> watchAllServices() => _watch(() => List<Service>.unmodifiable(_services));
+
+  @override
+  Future<void> saveService(Service service) async {
+    _require(_session?.role == Role.admin);
+    if (service.nameEn.trim().isEmpty) throw BackendException('Service name is required');
+    final id = service.id.isNotEmpty ? service.id : service.nameEn.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '_');
+    final saved = Service(
+      id: id,
+      nameEn: service.nameEn,
+      nameUr: service.nameUr.isEmpty ? service.nameEn : service.nameUr,
+      price: service.price,
+      minutes: service.minutes,
+      active: service.active,
+    );
+    final i = _services.indexWhere((s) => s.id == id);
+    i >= 0 ? _services[i] = saved : _services.add(saved);
+    _audit('service $id', ['nameEn', 'price', 'minutes', 'active']);
+    _emit();
+  }
+
+  @override
+  Future<void> saveShopSettings(Map<String, int> changes) async {
+    _require(_session?.role == Role.admin);
+    final next = {..._settings.toMap(), ...changes};
+    if ((next['closeHour']! as int) <= (next['openHour']! as int)) {
+      throw BackendException('Closing time must be after opening time');
+    }
+    _settings = ShopSettings.fromMap(next);
+    _audit('shop settings', changes.keys.toList());
+    _emit();
+  }
+
+  @override
+  Future<void> saveHolidays(List<String> dates) async {
+    _require(_session?.role == Role.admin);
+    _settings = ShopSettings.fromMap({
+      ..._settings.toMap(),
+      'holidays': ([...dates]..sort()),
+    });
+    _audit('holidays', ['holidays']);
+    _emit();
+  }
+
+  @override
+  Stream<List<Offer>> watchOffers() => _watch(() => _offers.values.toList()..sort((a, b) => a.code.compareTo(b.code)));
+
+  @override
+  Future<void> saveOffer(Offer offer) async {
+    _require(_session?.role == Role.admin);
+    final code = cleanOfferCode(offer.code);
+    if (code.length < 3) throw BackendException('Code needs 3 to 20 letters or numbers');
+    _offers[code] = Offer(
+      code: code,
+      title: offer.title.isEmpty ? code : offer.title,
+      kind: offer.kind,
+      value: offer.value,
+      endsAt: offer.endsAt,
+      maxUses: offer.maxUses,
+      uses: _offers[code]?.uses ?? 0,
+      active: offer.active,
+    );
+    _audit('offer $code', ['value', 'active']);
+    _emit();
+  }
+
+  @override
+  Future<String> checkOffer(String code) async {
+    final o = _offers[cleanOfferCode(code)];
+    if (o == null) throw BackendException('That code was not found');
+    if (!o.usableAt(_now())) throw BackendException("That code can't be used now");
+    return '${o.title}: ${o.kind == OfferKind.percent ? '${o.value}% off' : 'Rs ${o.value} off'}';
+  }
+
+  @override
+  Future<CampaignResult> sendCampaign({
+    required Audience audience,
+    required int days,
+    required String title,
+    required String body,
+    bool sms = false,
+  }) async {
+    _require(_session?.role == Role.admin);
+    if (title.trim().isEmpty || body.trim().isEmpty) throw BackendException('Write a title and a message');
+    final customers = _users.values.where((u) => u.role == Role.customer).length;
+    return CampaignResult(
+      matched: customers,
+      sent: (customers * 0.6).round(),
+      skipped: customers - (customers * 0.6).round(),
+      noChannel: 0,
+    );
+  }
+
+  @override
+  Future<({String name, String csv})> exportCsv(ExportKind kind, DateTime from, DateTime to) async {
+    _require(_session?.role == Role.admin);
+    String cell(Object? v) {
+      final t = '${v ?? ''}';
+      return t.contains(RegExp('[",\n]')) ? '"${t.replaceAll('"', '""')}"' : t;
+    }
+
+    final rows = <List<Object?>>[];
+    if (kind == ExportKind.sales) {
+      rows.add(['Date', 'Customer', 'Barber', 'Services', 'Paid', 'Payment']);
+      for (final b in _bills.values.where((b) => !b.createdAt.isBefore(from) && b.createdAt.isBefore(to))) {
+        rows.add([
+          b.createdAt.toIso8601String().substring(0, 16),
+          b.customerName,
+          _barbers.where((x) => x.id == b.barberId).firstOrNull?.name,
+          b.lines.map((l) => l.name).join(' + '),
+          b.total,
+          b.method.name,
+        ]);
+      }
+    } else {
+      rows.add(['Name', 'Phone', 'Role']);
+      for (final u in _users.values) {
+        rows.add([u.name, u.phone, u.role.name]);
+      }
+    }
+    return (name: 'ustara-${kind.name}.csv', csv: '\ufeff${rows.map((r) => r.map(cell).join(',')).join('\r\n')}\r\n');
+  }
+
+  @override
+  Stream<List<AuditEntry>> watchAudit() => _watch(() => List<AuditEntry>.unmodifiable(_auditLog));
 
   @override
   Future<String> uploadLogo(List<int> bytes) async {

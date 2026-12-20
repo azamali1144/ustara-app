@@ -6,10 +6,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:firebase_storage/firebase_storage.dart';
-import 'package:flutter/foundation.dart' show Uint8List, kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+import '../config.dart' as build;
 
 import '../domain/app_config.dart';
+import '../domain/control_room.dart';
 import '../domain/growth.dart';
 import '../domain/insights.dart';
 import '../domain/models.dart';
@@ -18,20 +20,21 @@ import '../domain/team.dart';
 import '../domain/voice_action.dart';
 import 'backend.dart';
 
-/// Firebase implementation. Reads use live Firestore streams; anything that
-/// moves money, stamps or limits goes through a Cloud Function so the server
-/// checks the caller's role (see functions/src).
+/// Firebase implementation, on Firebase's free Spark plan only. Reads use
+/// live Firestore streams; anything that moves money, stamps or limits goes
+/// to the USTARA server (functions/, hosted free on Netlify) so the server
+/// checks the caller's role. Sign-in codes and photos also go through that
+/// server, because Firebase SMS and Storage need the paid plan.
 class FirebaseBackend implements Backend {
   FirebaseBackend({FirebaseAuth? auth, FirebaseFirestore? db, FirebaseFunctions? functions})
     : _auth = auth ?? FirebaseAuth.instance,
       _db = db ?? FirebaseFirestore.instance,
-      _fn = functions ?? FirebaseFunctions.instanceFor(region: 'asia-south1');
+      _fn = functions ?? FirebaseFunctions.instance;
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
   final FirebaseFunctions _fn;
-  String? _verificationId;
-  ConfirmationResult? _webConfirm;
+  String? _otpPhone;
 
   @override
   bool get isDemo => false;
@@ -47,7 +50,12 @@ class FirebaseBackend implements Backend {
     try {
       // While the owner acts for someone, the server does the work for them.
       final body = _acting == null ? data : {...data, 'onBehalfOf': _acting!.id};
-      final r = await _fn.httpsCallable(name).call<Object?>(body);
+      final r = await _fn
+          .httpsCallableFromUrl(
+            '${build.AppConfig.apiUrl}/api/$name',
+            options: HttpsCallableOptions(timeout: const Duration(seconds: 70)),
+          )
+          .call<Object?>(body);
       return (r.data as Map?)?.cast<String, Object?>() ?? const {};
     } on FirebaseFunctionsException catch (e) {
       throw BackendException(e.message ?? e.code);
@@ -96,35 +104,20 @@ class FirebaseBackend implements Backend {
   });
 
   @override
-  Future<void> requestOtp(String phone) async {
-    if (kIsWeb) {
-      // Browsers use an invisible reCAPTCHA check instead of SMS auto-read.
-      try {
-        _webConfirm = await _auth.signInWithPhoneNumber(phone);
-      } on FirebaseAuthException catch (e) {
-        throw BackendException(e.message ?? e.code);
-      }
-      return;
-    }
-    final done = <Object?>[];
-    await _auth.verifyPhoneNumber(
-      phoneNumber: phone,
-      verificationCompleted: (cred) async => _auth.signInWithCredential(cred),
-      verificationFailed: (e) => done.add(BackendException(e.message ?? e.code)),
-      codeSent: (id, _) => _verificationId = id,
-      codeAutoRetrievalTimeout: (id) => _verificationId = id,
-    );
-    if (done.isNotEmpty) throw done.first!;
+  Future<String?> requestOtp(String phone, {bool byEmail = false}) async {
+    final r = await _call('authStart', {'phone': phone, if (byEmail) 'by': 'email'});
+    _otpPhone = phone;
+    return r['sentBy'] == 'email' ? (r['email'] as String? ?? '') : null;
   }
 
   @override
   Future<void> verifyOtp(String code, {String? name}) async {
-    if (kIsWeb) {
-      final c = _webConfirm ?? (throw BackendException('Request a code first'));
-      await c.confirm(code);
-    } else {
-      final id = _verificationId ?? (throw BackendException('Request a code first'));
-      await _auth.signInWithCredential(PhoneAuthProvider.credential(verificationId: id, smsCode: code));
+    final phone = _otpPhone ?? (throw BackendException('Request a code first'));
+    final r = await _call('authVerify', {'phone': phone, 'code': code});
+    try {
+      await _auth.signInWithCustomToken(r['token'] as String);
+    } on FirebaseAuthException catch (e) {
+      throw BackendException(e.message ?? e.code);
     }
     // Creates the profile on first sign-in and links staff invites by phone.
     await _call('onboard', {'name': name, if (kIsWeb) 'channel': 'web'});
@@ -255,8 +248,10 @@ class FirebaseBackend implements Backend {
     String? barberId,
     String? forFamilyMember,
     String notes = '',
+    String? offerCode,
   }) async {
     final r = await _call('createBooking', {
+      if (offerCode != null && offerCode.isNotEmpty) 'offerCode': offerCode,
       if (kIsWeb) 'channel': 'web',
       'serviceIds': serviceIds,
       'start': start.toUtc().toIso8601String(),
@@ -641,15 +636,28 @@ class FirebaseBackend implements Backend {
     final me = await _db.doc('users/$uid').get();
     final barberId = me.data()?['barberId'] as String?;
     String? url;
-    final ref = FirebaseStorage.instance.ref('avatars/$uid.jpg');
-    if (bytes == null) {
-      await ref.delete().catchError((_) {});
-    } else {
-      await ref.putData(Uint8List.fromList(bytes), SettableMetadata(contentType: 'image/jpeg'));
-      url = await ref.getDownloadURL();
-    }
+    if (bytes != null) url = await _upload('avatar', bytes);
     await _db.doc('users/$uid').update({'photoUrl': url});
-    if (barberId != null) await _db.doc('barbers/$barberId').update({'photoUrl': url});
+    if (barberId != null) {
+      await _db.doc('barbers/$barberId').update({'photoUrl': url});
+      await refreshWebsite();
+    }
+  }
+
+  /// Saves a picture on the USTARA server (free; Firebase Storage needs the
+  /// paid plan) and returns its web address.
+  Future<String> _upload(String kind, List<int> bytes) async {
+    final r = await _call('uploadImage', {'kind': kind, 'base64': base64Encode(bytes)});
+    return r['url'] as String;
+  }
+
+  /// Copies prices, barbers and reviews to the public website now.
+  Future<void> refreshWebsite() async {
+    try {
+      await _call('refreshSite', const {});
+    } catch (_) {
+      // The server also refreshes every 15 minutes.
+    }
   }
 
   // Backoffice ---------------------------------------------------------------
@@ -658,21 +666,97 @@ class FirebaseBackend implements Backend {
       _db.doc('config/app').snapshots().map((d) => AppConfig.fromMap(d.data())).handleError((_) {});
 
   @override
-  Future<void> saveConfig(AppConfig config) => _db.doc('config/app').set(config.toMap());
+  Future<void> saveConfig(AppConfig config) async {
+    // Through the server so every change lands in the audit trail.
+    await _call('saveConfig', {'config': config.toMap()});
+  }
+
+  // Owner control room ------------------------------------------------------
+  @override
+  Stream<List<Service>> watchAllServices() => _db
+      .collection('services')
+      .snapshots()
+      .map(
+        (q) => q.docs.map((d) => Service.fromMap(d.id, d.data())).toList()..sort((a, b) => a.price.compareTo(b.price)),
+      );
 
   @override
-  Future<String> uploadLogo(List<int> bytes) async {
-    final ref = FirebaseStorage.instance.ref('branding/logo_${DateTime.now().millisecondsSinceEpoch}.png');
-    await ref.putData(Uint8List.fromList(bytes), SettableMetadata(contentType: 'image/png'));
-    return ref.getDownloadURL();
+  Future<void> saveService(Service service) async {
+    await _call('shopSetup', {'action': 'service', if (service.id.isNotEmpty) 'id': service.id, ...service.toMap()});
   }
 
   @override
-  Future<String> uploadSitePhoto(List<int> bytes) async {
-    final ref = FirebaseStorage.instance.ref('branding/gallery/${DateTime.now().millisecondsSinceEpoch}.jpg');
-    await ref.putData(Uint8List.fromList(bytes), SettableMetadata(contentType: 'image/jpeg'));
-    return ref.getDownloadURL();
+  Future<void> saveShopSettings(Map<String, int> changes) async {
+    await _call('shopSetup', {'action': 'settings', 'changes': changes});
   }
+
+  @override
+  Future<void> saveHolidays(List<String> dates) async {
+    await _call('shopSetup', {'action': 'holidays', 'dates': dates});
+  }
+
+  @override
+  Stream<List<Offer>> watchOffers() => _db
+      .collection('offers')
+      .snapshots()
+      .map(
+        (q) =>
+            q.docs.map((d) => Offer.fromMap(d.id, d.data(), _date)).toList()..sort((a, b) => a.code.compareTo(b.code)),
+      );
+
+  @override
+  Future<void> saveOffer(Offer offer) async {
+    await _call('saveOffer', {
+      'code': offer.code,
+      'title': offer.title,
+      'kind': offer.kind.name,
+      'value': offer.value,
+      'endsAt': offer.endsAt?.toUtc().toIso8601String(),
+      'maxUses': offer.maxUses,
+      'active': offer.active,
+    });
+  }
+
+  @override
+  Future<String> checkOffer(String code) async {
+    final r = await _call('checkOffer', {'code': code});
+    return '${r['title'] ?? ''}: ${r['text'] ?? ''}';
+  }
+
+  @override
+  Future<CampaignResult> sendCampaign({
+    required Audience audience,
+    required int days,
+    required String title,
+    required String body,
+    bool sms = false,
+  }) async => CampaignResult.fromMap(
+    await _call('sendCampaign', {'audience': audience.wire, 'days': days, 'title': title, 'body': body, 'sms': sms}),
+  );
+
+  @override
+  Future<({String name, String csv})> exportCsv(ExportKind kind, DateTime from, DateTime to) async {
+    final r = await _call('exportCsv', {
+      'kind': kind.name,
+      'from': from.toUtc().toIso8601String(),
+      'to': to.toUtc().toIso8601String(),
+    });
+    return (name: r['name'] as String? ?? 'ustara.csv', csv: r['csv'] as String? ?? '');
+  }
+
+  @override
+  Stream<List<AuditEntry>> watchAudit() => _db
+      .collection('audit')
+      .orderBy('at', descending: true)
+      .limit(200)
+      .snapshots()
+      .map((q) => q.docs.map((d) => AuditEntry.fromMap(d.data(), _date)).toList());
+
+  @override
+  Future<String> uploadLogo(List<int> bytes) => _upload('logo', bytes);
+
+  @override
+  Future<String> uploadSitePhoto(List<int> bytes) => _upload('gallery', bytes);
 
   @override
   Stream<List<AppUser>> watchStaff() => _db

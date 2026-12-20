@@ -1,8 +1,8 @@
 rules_version = '2';
 
 // Clients only read, plus a few profile fields. Every write that touches
-// money, stamps, bookings, limits or roles goes through Cloud Functions,
-// which check the caller's role (custom claim "role").
+// money, stamps, bookings, limits or roles goes through the USTARA server,
+// which checks the caller's role (custom claim "role").
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -129,6 +129,10 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
     match /reviews/{id} { allow read: if isAdmin(); }
+    // Owner control room: offer codes, campaigns, audit trail (server writes).
+    match /offers/{id} { allow read: if isAdmin(); }
+    match /campaigns/{id} { allow read: if isAdmin(); }
+    match /audit/{id} { allow read: if isAdmin(); }
 
     // messageState, outbox, staffInvites: server only.
   }

@@ -2907,6 +2907,462 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Offer'**
   String get siteOffer;
+
+  /// No description provided for @codeSentSms.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code by SMS to {phone}.'**
+  String codeSentSms(String phone);
+
+  /// No description provided for @codeSentEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent the code to your email {email}.'**
+  String codeSentEmail(String email);
+
+  /// No description provided for @sendCodeByEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'No SMS? Send the code to my email'**
+  String get sendCodeByEmail;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get resendCode;
+
+  /// No description provided for @crTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Control room'**
+  String get crTitle;
+
+  /// No description provided for @crSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices, hours, offers, messages, Excel export, change log'**
+  String get crSubtitle;
+
+  /// No description provided for @servicesPrices.
+  ///
+  /// In en, this message translates to:
+  /// **'Services and prices'**
+  String get servicesPrices;
+
+  /// No description provided for @servicesPricesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Add, change or hide a service. The website updates by itself.'**
+  String get servicesPricesSub;
+
+  /// No description provided for @addService.
+  ///
+  /// In en, this message translates to:
+  /// **'Add service'**
+  String get addService;
+
+  /// No description provided for @serviceNameEn.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (English)'**
+  String get serviceNameEn;
+
+  /// No description provided for @serviceNameUr.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (Urdu)'**
+  String get serviceNameUr;
+
+  /// No description provided for @priceRs.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (Rs)'**
+  String get priceRs;
+
+  /// No description provided for @minutesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes'**
+  String get minutesLabel;
+
+  /// No description provided for @shownToCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to customers'**
+  String get shownToCustomers;
+
+  /// No description provided for @hiddenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get hiddenLabel;
+
+  /// No description provided for @hoursLimits.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours, holidays and limits'**
+  String get hoursLimits;
+
+  /// No description provided for @hoursLimitsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening hours, Eid and holiday closures, partner limits, stamps, deposit'**
+  String get hoursLimitsSub;
+
+  /// No description provided for @opensAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens at'**
+  String get opensAt;
+
+  /// No description provided for @closesAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes at'**
+  String get closesAt;
+
+  /// No description provided for @holidaysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed days'**
+  String get holidaysTitle;
+
+  /// No description provided for @holidaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings are blocked on these days.'**
+  String get holidaysHint;
+
+  /// No description provided for @addClosedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Add closed day'**
+  String get addClosedDay;
+
+  /// No description provided for @noClosedDays.
+  ///
+  /// In en, this message translates to:
+  /// **'No closed days'**
+  String get noClosedDays;
+
+  /// No description provided for @limitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits and rules'**
+  String get limitsTitle;
+
+  /// No description provided for @limitPartnerDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner discount limit (Rs)'**
+  String get limitPartnerDiscount;
+
+  /// No description provided for @limitPartnerAdvance.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner advance limit (Rs)'**
+  String get limitPartnerAdvance;
+
+  /// No description provided for @limitPartnerPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Partner purchase limit (Rs)'**
+  String get limitPartnerPurchase;
+
+  /// No description provided for @limitCashAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash difference alert (Rs)'**
+  String get limitCashAlert;
+
+  /// No description provided for @limitStamps.
+  ///
+  /// In en, this message translates to:
+  /// **'Visits for a free cut'**
+  String get limitStamps;
+
+  /// No description provided for @limitCancelHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel up to (hours before)'**
+  String get limitCancelHours;
+
+  /// No description provided for @limitReferral.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral reward (Rs)'**
+  String get limitReferral;
+
+  /// No description provided for @limitDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'No-show deposit (Rs)'**
+  String get limitDeposit;
+
+  /// No description provided for @limitNoShows.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed bookings before a deposit'**
+  String get limitNoShows;
+
+  /// No description provided for @limitChairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Chairs'**
+  String get limitChairs;
+
+  /// No description provided for @offersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer codes'**
+  String get offersTitle;
+
+  /// No description provided for @offersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount codes customers type when booking'**
+  String get offersSub;
+
+  /// No description provided for @newOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'New offer code'**
+  String get newOffer;
+
+  /// No description provided for @offerCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get offerCode;
+
+  /// No description provided for @offerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, e.g. Eid offer'**
+  String get offerName;
+
+  /// No description provided for @percentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'% off'**
+  String get percentOff;
+
+  /// No description provided for @rupeesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Rs off'**
+  String get rupeesOff;
+
+  /// No description provided for @offerValue.
+  ///
+  /// In en, this message translates to:
+  /// **'How much'**
+  String get offerValue;
+
+  /// No description provided for @offerEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get offerEnds;
+
+  /// No description provided for @noEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get noEndDate;
+
+  /// No description provided for @maxUses.
+  ///
+  /// In en, this message translates to:
+  /// **'Max uses (0 = no limit)'**
+  String get maxUses;
+
+  /// No description provided for @activeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get activeLabel;
+
+  /// No description provided for @offerCodeField.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer code (optional)'**
+  String get offerCodeField;
+
+  /// No description provided for @applyCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get applyCode;
+
+  /// No description provided for @campaignTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a message'**
+  String get campaignTitle;
+
+  /// No description provided for @campaignSub.
+  ///
+  /// In en, this message translates to:
+  /// **'One message to a group of customers, within the 2-a-month promotion limit'**
+  String get campaignSub;
+
+  /// No description provided for @audienceLapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not seen lately'**
+  String get audienceLapsed;
+
+  /// No description provided for @audienceAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All customers'**
+  String get audienceAll;
+
+  /// No description provided for @audienceMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get audienceMembers;
+
+  /// No description provided for @audienceNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New customers'**
+  String get audienceNew;
+
+  /// No description provided for @daysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get daysLabel;
+
+  /// No description provided for @messageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get messageTitle;
+
+  /// No description provided for @messageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get messageBody;
+
+  /// No description provided for @alsoSms.
+  ///
+  /// In en, this message translates to:
+  /// **'Also by SMS from the shop phone to people without the app'**
+  String get alsoSms;
+
+  /// No description provided for @sendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Send now'**
+  String get sendNow;
+
+  /// No description provided for @exportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel export'**
+  String get exportTitle;
+
+  /// No description provided for @exportSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales, customers, bookings, expenses and attendance as a spreadsheet'**
+  String get exportSub;
+
+  /// No description provided for @exportSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get exportSales;
+
+  /// No description provided for @exportCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get exportCustomers;
+
+  /// No description provided for @exportBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings'**
+  String get exportBookings;
+
+  /// No description provided for @exportExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get exportExpenses;
+
+  /// No description provided for @exportAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get exportAttendance;
+
+  /// No description provided for @dateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get dateRange;
+
+  /// No description provided for @downloadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get downloadFile;
+
+  /// No description provided for @exportCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied. Open the web portal on a computer to download Excel files.'**
+  String get exportCopied;
+
+  /// No description provided for @auditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change log'**
+  String get auditTitle;
+
+  /// No description provided for @auditSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Who changed which setting, and when'**
+  String get auditSub;
+
+  /// No description provided for @auditEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes yet'**
+  String get auditEmpty;
+
+  /// No description provided for @addToCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Google Calendar'**
+  String get addToCalendar;
+
+  /// No description provided for @shopClosedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop is closed this day'**
+  String get shopClosedDay;
+
+  /// No description provided for @offerUses.
+  ///
+  /// In en, this message translates to:
+  /// **'{uses} used'**
+  String offerUses(int uses);
+
+  /// No description provided for @campaignDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {sent} of {matched}. {skipped} held back by the no-spam rules, {none} have no app or phone.'**
+  String campaignDone(int sent, int matched, int skipped, int none);
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

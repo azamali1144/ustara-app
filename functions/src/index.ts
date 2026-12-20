@@ -1,16 +1,21 @@
 /**
- * USTARA Cloud Functions. Anything that moves money, stamps, limits or
- * roles happens here, after checking the caller's role from their token.
- * Region asia-south1 (Mumbai) is the closest to Pakistan.
+ * USTARA server. Anything that moves money, stamps, limits or roles happens
+ * here, after checking the caller's role from their token. Runs free on
+ * Netlify Functions (see netlify/ and docs/SETUP.md); the database and
+ * sign-in stay on Firebase's free Spark plan.
  */
-import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore, Timestamp, Transaction } from "firebase-admin/firestore";
-import { getStorage } from "firebase-admin/storage";
-import { setGlobalOptions } from "firebase-functions/v2";
-import { CallableRequest, HttpsError, onCall } from "firebase-functions/v2/https";
-import { onSchedule } from "firebase-functions/v2/scheduler";
-import { defineSecret, defineString } from "firebase-functions/params";
+import { CallableRequest, HttpsError, onCall } from "./platform/https";
+import { onSchedule } from "./platform/scheduler";
+import { defineSecret, defineString } from "./platform/params";
+import { initAdmin } from "./platform/admin";
+import { saveImage } from "./images";
+import { seedIfEmpty } from "./seed";
+import { ensureDatabaseSetup } from "./setup";
+import { refreshPublicSite } from "./web";
+import { loadOffer } from "./owner";
+import { isHoliday, offerDiscount, offerUsable } from "./ownerRules";
 
 import { logActivity } from "./activity";
 import { INTENT_ROLES, interpret } from "./ai";
@@ -35,8 +40,7 @@ import {
   dailySummaryText,
 } from "./rules";
 
-initializeApp();
-setGlobalOptions({ region: "asia-south1", maxInstances: 5 });
+initAdmin();
 
 const db = getFirestore();
 const OWNER_PHONE = defineString("OWNER_PHONE", { description: "Owner's phone in +92 format; signs in as admin" });
@@ -173,6 +177,11 @@ export const onboard = onCall(async (req) => {
     { merge: true },
   );
   await getAuth().setCustomUserClaims(uid, { role, barberId });
+  // First owner sign-in sets up the shop (prices, hours, plans) and the website.
+  if (role === "admin") {
+    await ensureDatabaseSetup().catch((e) => console.error("Database rules not published", e));
+    if (await seedIfEmpty()) await refreshPublicSite().catch(() => undefined);
+  }
   return { role };
 });
 
@@ -238,7 +247,11 @@ export const createBooking = onCall({ secrets: MSG_SECRETS }, async (req) => {
   const minutes = services.reduce((s, x) => s + x.minutes, 0) || 30;
   const s = await settings();
   if (!withinOpeningHours(start, minutes, s)) throw new HttpsError("invalid-argument", "Outside opening hours");
+  if (isHoliday(start, s.holidays)) throw new HttpsError("invalid-argument", "The shop is closed that day");
   const barbers = await activeBarbers();
+  // Offer code typed by the customer; checked again when the bill is made.
+  const offerCode = str(req.data?.offerCode, 20) ? (await loadOffer(str(req.data?.offerCode, 20))) : null;
+  if (str(req.data?.offerCode, 20) && (!offerCode || !offerUsable(offerCode, Date.now()).ok)) throw new HttpsError("failed-precondition", "That offer code can't be used");
   const wanted = str(req.data?.barberId, 60) || null;
   const family = str(req.data?.forFamilyMember, 60) || null;
   // Customers who missed 2 bookings pay a small advance to hold the next one.
@@ -266,6 +279,7 @@ export const createBooking = onCall({ secrets: MSG_SECRETS }, async (req) => {
       source: req.data?.channel === "web" ? "web" : "app",
       notes: str(req.data?.notes, 300),
       forFamilyMember: family,
+      offerCode: offerCode?.code ?? null,
       createdAt: Timestamp.now(),
     });
   });
@@ -370,8 +384,28 @@ export const setBookingStatus = onCall(async (req) => {
   }
   const kind = { inChair: "clientStart", done: "clientDone", noShow: "noShow", cancelled: "cancel" }[status];
   if (kind && me.role !== "customer") await logActivity(me, kind, info);
+  if (status !== "done") await alertNextInLine().catch((e) => console.warn("queue alert failed", e));
   return {};
 });
+
+/**
+ * "Nearly your turn": once someone takes a chair or leaves the line, the next
+ * two people waiting get one message each (push, or a free SMS from the shop
+ * phone when they have no app).
+ */
+async function alertNextInLine(): Promise<void> {
+  const { start } = pkDayRange(Date.now());
+  const line = await db.collection("bookings").where("status", "==", "queued").where("start", ">=", Timestamp.fromMillis(start)).get();
+  const next = line.docs
+    .sort((a, b) => ((a.get("queuedAt") ?? a.get("start")) as Timestamp).toMillis() - ((b.get("queuedAt") ?? b.get("start")) as Timestamp).toMillis())
+    .slice(0, 2);
+  for (const b of next) {
+    const uid = String(b.get("customerId") ?? "");
+    if (b.get("queueAlerted") || !uid || uid.startsWith("walkin-")) continue;
+    await b.ref.update({ queueAlerted: true });
+    await messageCustomer(uid, { kind: "queueAlert", title: "Nearly your turn", body: "You're next in line at USTARA. Please come to the shop now." });
+  }
+}
 
 export const moveBooking = onCall(async (req) => {
   const me = await caller(req, ["partner", "admin"]);
@@ -413,6 +447,7 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
   let servedBy: string | null = null;
   let total = 0;
   let card = { stamps: 0, freeCuts: 0, visits: 0 };
+  let offerOff = 0;
   await db.runTransaction(async (t) => {
     const b = await t.get(bookingRef);
     if (!b.exists) throw new HttpsError("not-found", "Booking not found");
@@ -444,10 +479,14 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
     );
     // A paid deposit was already counted as its own bill, so take it off here.
     const depositPaid: number = b.get("depositPaid") ? (b.get("deposit") ?? 0) : 0;
+    // Offer code from the booking: applied automatically, inside the owner's rules.
+    const offer = b.get("offerCode") ? await loadOffer(String(b.get("offerCode")), t) : null;
+    const offerOk = !!offer && offerUsable(offer, Date.now()).ok;
     const redeem = req.data?.useFreeCut === true && card.freeCuts > 0 && cover.cutsUsed === 0;
     const freeValue = redeem ? freeCutValue(lines) : 0;
     const subtotal = lines.reduce((sum, x) => sum + x.price, 0);
-    const before = discount + freeValue + cover.covered + depositPaid;
+    offerOff = offerOk ? offerDiscount(offer!, Math.max(0, subtotal - cover.covered - freeValue)) : 0;
+    const before = discount + offerOff + freeValue + cover.covered + depositPaid;
     const creditUsed = req.data?.useCredit === false ? 0 : creditToUse(credit, subtotal, before);
     const totalDiscount = Math.min(subtotal, before + creditUsed);
     total = subtotal - totalDiscount;
@@ -467,6 +506,8 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
       creditUsed,
       membershipCovered: cover.covered,
       depositApplied: depositPaid,
+      offerCode: offerOk ? offer!.code : null,
+      offerDiscount: offerOff,
       discountApproval: decision === "needsApproval" ? "pending" : null,
       discountReason: str(req.data?.discountReason, 200),
       paymentRef: str(req.data?.paymentRef, 60),
@@ -476,6 +517,7 @@ export const completeService = onCall({ secrets: MSG_SECRETS }, async (req) => {
     });
     t.update(bookingRef, { status: "done", billId: billRef.id, finishedAt: b.get("finishedAt") ?? Timestamp.now() });
     if (cover.cutsUsed > 0) t.update(memberRef, { cutsLeft: FieldValue.increment(-cover.cutsUsed) });
+    if (offerOk && offerOff > 0) t.update(db.doc(`offers/${offer!.code}`), { uses: FieldValue.increment(1) });
     card = addVisit(card, s.stampsForFreeCut, redeem);
     t.set(loyaltyRef, { ...card, credit: credit - creditUsed, lastVisitAt: Timestamp.now() }, { merge: true });
   });
@@ -600,8 +642,8 @@ export const closeDrawer = onCall(async (req) => {
   let photoPath: string | null = null;
   const photo = str(req.data?.photoBase64, 8_000_000);
   if (photo) {
-    photoPath = `cash/${key}.jpg`;
-    await getStorage().bucket().file(photoPath).save(Buffer.from(photo, "base64"), { contentType: "image/jpeg" });
+    // Kept in the free database, visible to the owner only.
+    photoPath = await saveImage(Buffer.from(photo, "base64"), { kind: "cash", contentType: "image/jpeg", isPublic: false, by: me.uid });
   }
   await ref.update({ countedCash: counted, expectedCash: expected, closedAt: Timestamp.now(), closedBy: me.name, photoPath });
   const diff = counted - expected;
@@ -741,6 +783,8 @@ export const dailySummary = onSchedule({ schedule: "30 22 * * *", timeZone: "Asi
 /** Every 15 minutes: booking reminders, rating requests, held messages. */
 export const messageJobs = onSchedule({ schedule: "every 15 minutes", timeZone: "Asia/Karachi", secrets: MSG_SECRETS }, async () => {
   const now = Date.now();
+  // New database rules or indexes from the latest update, if any.
+  await ensureDatabaseSetup().catch((e) => console.error("Database rules not published", e));
   // Reminder 2 hours before.
   const soon = await db
     .collection("bookings")
@@ -775,5 +819,8 @@ export const messageJobs = onSchedule({ schedule: "every 15 minutes", timeZone: 
 
 
 export { applyReferral, draftReviewReply, rebookingNudges, stockUpdate, whatsappWebhook } from "./stage2";
-export { dailyReportEmail, publicSiteBarbers, publicSiteServices, publicSiteSettings, publicSiteTick, sendReportNow } from "./web";
+export { dailyReportEmail, publicSiteTick, refreshSite, sendReportNow } from "./web";
+export { authStart, authVerify } from "./auth";
+export { checkOffer, exportCsv, saveConfig, saveOffer, sendCampaign, shopSetup } from "./owner";
+export { uploadImage, image } from "./images";
 export { askShop, markDepositPaid, membership, packageRequest, peopleCount } from "./stage3";

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../config.dart';
+import '../../data/backend.dart';
 import '../../data/providers.dart';
 import '../../domain/models.dart';
 import '../../theme/ustara_theme.dart';
@@ -22,6 +23,21 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _name = TextEditingController();
   final _code = TextEditingController();
   bool _codeSent = false;
+  /// Masked email when the code went by email, otherwise null (SMS).
+  String? _sentToEmail;
+
+  String get _phoneValue => normalizePkPhone(_phone.text) ?? _phone.text;
+
+  Future<void> _send(Backend backend, {bool byEmail = false}) async {
+    String? email;
+    final ok = await runAction(context, () async => email = await backend.requestOtp(_phoneValue, byEmail: byEmail));
+    if (ok && mounted) {
+      setState(() {
+        _codeSent = true;
+        _sentToEmail = email;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -107,9 +123,16 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               PhoneField(controller: _phone),
               const SizedBox(height: 12),
               if (_codeSent) ...[
+                Text(
+                  _sentToEmail == null ? l.codeSentSms(_phoneValue) : l.codeSentEmail(_sentToEmail!),
+                  style: TextStyle(color: UstaraColors.ivoryMuted),
+                ),
+                const SizedBox(height: 8),
                 TextField(
+                  key: const Key('otp-code'),
                   controller: _code,
                   keyboardType: TextInputType.number,
+                  autofillHints: const [AutofillHints.oneTimeCode],
                   maxLength: 6,
                   decoration: InputDecoration(labelText: l.enterCode),
                 ),
@@ -120,15 +143,19 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   }),
                   child: Text(l.verify),
                 ),
+                const SizedBox(height: 8),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  children: [
+                    TextButton(onPressed: () => _send(backend), child: Text(l.resendCode)),
+                    if (_sentToEmail == null)
+                      TextButton(onPressed: () => _send(backend, byEmail: true), child: Text(l.sendCodeByEmail)),
+                  ],
+                ),
               ] else
                 FilledButton(
-                  onPressed: () async {
-                    final ok = await runAction(
-                      context,
-                      () => backend.requestOtp(normalizePkPhone(_phone.text) ?? _phone.text),
-                    );
-                    if (ok) setState(() => _codeSent = true);
-                  },
+                  key: const Key('send-code'),
+                  onPressed: () => _send(backend),
                   child: Text(l.sendCode),
                 ),
             ],

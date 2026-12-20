@@ -83,7 +83,7 @@ See [docs/SETUP.md](docs/SETUP.md) for the Firebase, AI and WhatsApp setup, and 
 - `lib/data/` – `DemoBackend` (in memory) and `FirebaseBackend`
 - `lib/features/` – screens per role
 - `lib/l10n/` – English and Urdu text
-- `functions/` – Cloud Functions (TypeScript): role-checked actions, message policy, AI, scheduled jobs
+- `functions/` – the server (TypeScript, runs free on Netlify Functions): role-checked actions, SMS sign-in codes, photos, message policy, AI, scheduled jobs
 - `firestore.rules`, `storage.rules` – read access per role; clients cannot write money or roles
 
 ## Developing

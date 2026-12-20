@@ -1586,4 +1586,247 @@ class L10nEn extends L10n {
 
   @override
   String get siteOffer => 'Offer';
+
+  @override
+  String codeSentSms(String phone) {
+    return 'We sent a 6-digit code by SMS to $phone.';
+  }
+
+  @override
+  String codeSentEmail(String email) {
+    return 'We sent the code to your email $email.';
+  }
+
+  @override
+  String get sendCodeByEmail => 'No SMS? Send the code to my email';
+
+  @override
+  String get resendCode => 'Send a new code';
+
+  @override
+  String get crTitle => 'Control room';
+
+  @override
+  String get crSubtitle =>
+      'Prices, hours, offers, messages, Excel export, change log';
+
+  @override
+  String get servicesPrices => 'Services and prices';
+
+  @override
+  String get servicesPricesSub =>
+      'Add, change or hide a service. The website updates by itself.';
+
+  @override
+  String get addService => 'Add service';
+
+  @override
+  String get serviceNameEn => 'Name (English)';
+
+  @override
+  String get serviceNameUr => 'Name (Urdu)';
+
+  @override
+  String get priceRs => 'Price (Rs)';
+
+  @override
+  String get minutesLabel => 'Minutes';
+
+  @override
+  String get shownToCustomers => 'Shown to customers';
+
+  @override
+  String get hiddenLabel => 'Hidden';
+
+  @override
+  String get hoursLimits => 'Hours, holidays and limits';
+
+  @override
+  String get hoursLimitsSub =>
+      'Opening hours, Eid and holiday closures, partner limits, stamps, deposit';
+
+  @override
+  String get opensAt => 'Opens at';
+
+  @override
+  String get closesAt => 'Closes at';
+
+  @override
+  String get holidaysTitle => 'Closed days';
+
+  @override
+  String get holidaysHint => 'Bookings are blocked on these days.';
+
+  @override
+  String get addClosedDay => 'Add closed day';
+
+  @override
+  String get noClosedDays => 'No closed days';
+
+  @override
+  String get limitsTitle => 'Limits and rules';
+
+  @override
+  String get limitPartnerDiscount => 'Partner discount limit (Rs)';
+
+  @override
+  String get limitPartnerAdvance => 'Partner advance limit (Rs)';
+
+  @override
+  String get limitPartnerPurchase => 'Partner purchase limit (Rs)';
+
+  @override
+  String get limitCashAlert => 'Cash difference alert (Rs)';
+
+  @override
+  String get limitStamps => 'Visits for a free cut';
+
+  @override
+  String get limitCancelHours => 'Cancel up to (hours before)';
+
+  @override
+  String get limitReferral => 'Referral reward (Rs)';
+
+  @override
+  String get limitDeposit => 'No-show deposit (Rs)';
+
+  @override
+  String get limitNoShows => 'Missed bookings before a deposit';
+
+  @override
+  String get limitChairs => 'Chairs';
+
+  @override
+  String get offersTitle => 'Offer codes';
+
+  @override
+  String get offersSub => 'Discount codes customers type when booking';
+
+  @override
+  String get newOffer => 'New offer code';
+
+  @override
+  String get offerCode => 'Code';
+
+  @override
+  String get offerName => 'Name, e.g. Eid offer';
+
+  @override
+  String get percentOff => '% off';
+
+  @override
+  String get rupeesOff => 'Rs off';
+
+  @override
+  String get offerValue => 'How much';
+
+  @override
+  String get offerEnds => 'Ends';
+
+  @override
+  String get noEndDate => 'No end date';
+
+  @override
+  String get maxUses => 'Max uses (0 = no limit)';
+
+  @override
+  String get activeLabel => 'On';
+
+  @override
+  String get offerCodeField => 'Offer code (optional)';
+
+  @override
+  String get applyCode => 'Apply';
+
+  @override
+  String get campaignTitle => 'Send a message';
+
+  @override
+  String get campaignSub =>
+      'One message to a group of customers, within the 2-a-month promotion limit';
+
+  @override
+  String get audienceLapsed => 'Not seen lately';
+
+  @override
+  String get audienceAll => 'All customers';
+
+  @override
+  String get audienceMembers => 'Members';
+
+  @override
+  String get audienceNew => 'New customers';
+
+  @override
+  String get daysLabel => 'Days';
+
+  @override
+  String get messageTitle => 'Title';
+
+  @override
+  String get messageBody => 'Message';
+
+  @override
+  String get alsoSms =>
+      'Also by SMS from the shop phone to people without the app';
+
+  @override
+  String get sendNow => 'Send now';
+
+  @override
+  String get exportTitle => 'Excel export';
+
+  @override
+  String get exportSub =>
+      'Sales, customers, bookings, expenses and attendance as a spreadsheet';
+
+  @override
+  String get exportSales => 'Sales';
+
+  @override
+  String get exportCustomers => 'Customers';
+
+  @override
+  String get exportBookings => 'Bookings';
+
+  @override
+  String get exportExpenses => 'Expenses';
+
+  @override
+  String get exportAttendance => 'Attendance';
+
+  @override
+  String get dateRange => 'Dates';
+
+  @override
+  String get downloadFile => 'Download';
+
+  @override
+  String get exportCopied =>
+      'Copied. Open the web portal on a computer to download Excel files.';
+
+  @override
+  String get auditTitle => 'Change log';
+
+  @override
+  String get auditSub => 'Who changed which setting, and when';
+
+  @override
+  String get auditEmpty => 'No changes yet';
+
+  @override
+  String get addToCalendar => 'Add to Google Calendar';
+
+  @override
+  String get shopClosedDay => 'The shop is closed this day';
+
+  @override
+  String offerUses(int uses) {
+    return '$uses used';
+  }
+
+  @override
+  String campaignDone(int sent, int matched, int skipped, int none) {
+    return 'Sent to $sent of $matched. $skipped held back by the no-spam rules, $none have no app or phone.';
+  }
 }

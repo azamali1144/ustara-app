@@ -2,7 +2,7 @@ import 'models.dart';
 
 /// Actions that are limited by role. Mirrors the permissions table in the
 /// feature plan. The server enforces the same rules in firestore.rules and in
-/// the Cloud Functions; the app uses this to hide what a role cannot do.
+/// the server (functions/); the app uses this to hide what a role cannot do.
 enum Permission {
   bookOwn,
   manageAllBookings,

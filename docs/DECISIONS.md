@@ -20,7 +20,7 @@ Other choices made while building:
 - **Barber "Done"** marks the service finished and the bill is taken at the counter. A barber can also complete and record payment in one voice note.
 - **Free cut** covers the most expensive haircut on the bill (haircut, fade or kids cut); extras are paid.
 - **Friday prayer quiet time** 12:30 to 2:30 pm, plus no messages 10 pm to 10 am.
-- **Server region** asia-south1 (Mumbai), the closest Firebase region to Pakistan.
+- **Free plan only** (20 Dec 2026, owner will not pay for Firebase): database in asia-south1 (Mumbai) on Firebase Spark; server on Netlify Functions free; sign-in codes by SMS from the shop phone (SMS Gateway for Android) or the owner's email; photos stored in the database.
 
 ## Stage 2 defaults
 

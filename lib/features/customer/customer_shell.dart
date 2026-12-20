@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/providers.dart';
 import '../../domain/billing.dart';
+import '../../domain/control_room.dart';
 import '../../domain/models.dart';
 import '../../domain/voice_action.dart';
 import '../../domain/scheduling.dart';
@@ -193,12 +195,32 @@ class UpcomingTile extends ConsumerWidget {
             ].join(' · '),
           ),
           trailing: b.status == BookingStatus.booked || b.status == BookingStatus.queued
-              ? TextButton(
-                  onPressed: () => runAction(
-                    context,
-                    () => ref.read(backendProvider).setBookingStatus(b.id, BookingStatus.cancelled),
-                  ),
-                  child: Text(context.l10n.cancel),
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (b.status == BookingStatus.booked)
+                      IconButton(
+                        tooltip: context.l10n.addToCalendar,
+                        icon: const Icon(Icons.edit_calendar_outlined),
+                        onPressed: () => launchUrl(
+                          googleCalendarLink(
+                            title: 'USTARA: ${b.serviceIds.map((s) => services[s]?.nameEn ?? s).join(' + ')}',
+                            start: b.start,
+                            end: b.end,
+                            details: barbers[b.barberId]?.name ?? '',
+                            location: 'USTARA Barber Co.',
+                          ),
+                          mode: LaunchMode.externalApplication,
+                        ),
+                      ),
+                    TextButton(
+                      onPressed: () => runAction(
+                        context,
+                        () => ref.read(backendProvider).setBookingStatus(b.id, BookingStatus.cancelled),
+                      ),
+                      child: Text(context.l10n.cancel),
+                    ),
+                  ],
                 )
               : null,
         ),

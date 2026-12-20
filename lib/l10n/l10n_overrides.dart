@@ -410,8 +410,7 @@ const l10nDefaults = <String, Map<String, String>>{
     'boTitle': 'Backoffice',
     'boSubtitle': 'Act for anyone, turn features on or off, voice phrases, brand, theme and texts',
     'boActAs': 'Act as someone',
-    'boActAsHelp':
-        'Open the app exactly as they see it and do anything for them. It is saved for them and marked as done by you.',
+    'boActAsHelp': 'Open the app exactly as they see it and do anything for them. It is saved for them and marked as done by you.',
     'boSearchCustomer': 'Search customer by name or phone',
     'boFeatures': 'Features on or off',
     'boFeaturesHelp': 'Turn off what a mode does not need. It disappears from their screens.',
@@ -432,8 +431,7 @@ const l10nDefaults = <String, Map<String, String>>{
     'themeCrimson': 'Clay red',
     'themeIvory': 'Light ivory',
     'boTexts': 'Headings and texts',
-    'boTextsHelp':
-        'Change any heading or description in English and Urdu. Leave a box empty to keep the built-in text.',
+    'boTextsHelp': 'Change any heading or description in English and Urdu. Leave a box empty to keep the built-in text.',
     'boSearchTexts': 'Search all texts',
     'boEnglish': 'English',
     'boUrdu': 'Urdu',
@@ -443,8 +441,7 @@ const l10nDefaults = <String, Map<String, String>>{
     'iWebBookings': 'Website bookings',
     'srcWeb': 'Signed up on the website',
     'webStaffTitle': 'Please use the phone app',
-    'webStaffBody':
-        'The web portal is for customers and the owner. Barbers and the partner work from the USTARA phone app.',
+    'webStaffBody': 'The web portal is for customers and the owner. Barbers and the partner work from the USTARA phone app.',
     'downloadAndroid': 'Download the Android app',
     'webPortalNote': 'Barbers and the partner sign in on the phone app.',
     'myProfile': 'My profile',
@@ -478,6 +475,82 @@ const l10nDefaults = <String, Map<String, String>>{
     'siteSection': 'Shop',
     'siteLinks': 'Contact and links',
     'siteOffer': 'Offer',
+    'codeSentSms': 'We sent a 6-digit code by SMS to {phone}.',
+    'codeSentEmail': 'We sent the code to your email {email}.',
+    'sendCodeByEmail': 'No SMS? Send the code to my email',
+    'resendCode': 'Send a new code',
+    'crTitle': 'Control room',
+    'crSubtitle': 'Prices, hours, offers, messages, Excel export, change log',
+    'servicesPrices': 'Services and prices',
+    'servicesPricesSub': 'Add, change or hide a service. The website updates by itself.',
+    'addService': 'Add service',
+    'serviceNameEn': 'Name (English)',
+    'serviceNameUr': 'Name (Urdu)',
+    'priceRs': 'Price (Rs)',
+    'minutesLabel': 'Minutes',
+    'shownToCustomers': 'Shown to customers',
+    'hiddenLabel': 'Hidden',
+    'hoursLimits': 'Hours, holidays and limits',
+    'hoursLimitsSub': 'Opening hours, Eid and holiday closures, partner limits, stamps, deposit',
+    'opensAt': 'Opens at',
+    'closesAt': 'Closes at',
+    'holidaysTitle': 'Closed days',
+    'holidaysHint': 'Bookings are blocked on these days.',
+    'addClosedDay': 'Add closed day',
+    'noClosedDays': 'No closed days',
+    'limitsTitle': 'Limits and rules',
+    'limitPartnerDiscount': 'Partner discount limit (Rs)',
+    'limitPartnerAdvance': 'Partner advance limit (Rs)',
+    'limitPartnerPurchase': 'Partner purchase limit (Rs)',
+    'limitCashAlert': 'Cash difference alert (Rs)',
+    'limitStamps': 'Visits for a free cut',
+    'limitCancelHours': 'Cancel up to (hours before)',
+    'limitReferral': 'Referral reward (Rs)',
+    'limitDeposit': 'No-show deposit (Rs)',
+    'limitNoShows': 'Missed bookings before a deposit',
+    'limitChairs': 'Chairs',
+    'offersTitle': 'Offer codes',
+    'offersSub': 'Discount codes customers type when booking',
+    'newOffer': 'New offer code',
+    'offerCode': 'Code',
+    'offerName': 'Name, e.g. Eid offer',
+    'percentOff': '% off',
+    'rupeesOff': 'Rs off',
+    'offerValue': 'How much',
+    'offerEnds': 'Ends',
+    'noEndDate': 'No end date',
+    'maxUses': 'Max uses (0 = no limit)',
+    'activeLabel': 'On',
+    'offerCodeField': 'Offer code (optional)',
+    'applyCode': 'Apply',
+    'campaignTitle': 'Send a message',
+    'campaignSub': 'One message to a group of customers, within the 2-a-month promotion limit',
+    'audienceLapsed': 'Not seen lately',
+    'audienceAll': 'All customers',
+    'audienceMembers': 'Members',
+    'audienceNew': 'New customers',
+    'daysLabel': 'Days',
+    'messageTitle': 'Title',
+    'messageBody': 'Message',
+    'alsoSms': 'Also by SMS from the shop phone to people without the app',
+    'sendNow': 'Send now',
+    'exportTitle': 'Excel export',
+    'exportSub': 'Sales, customers, bookings, expenses and attendance as a spreadsheet',
+    'exportSales': 'Sales',
+    'exportCustomers': 'Customers',
+    'exportBookings': 'Bookings',
+    'exportExpenses': 'Expenses',
+    'exportAttendance': 'Attendance',
+    'dateRange': 'Dates',
+    'downloadFile': 'Download',
+    'exportCopied': 'Copied. Open the web portal on a computer to download Excel files.',
+    'auditTitle': 'Change log',
+    'auditSub': 'Who changed which setting, and when',
+    'auditEmpty': 'No changes yet',
+    'addToCalendar': 'Add to Google Calendar',
+    'shopClosedDay': 'The shop is closed this day',
+    'offerUses': '{uses} used',
+    'campaignDone': 'Sent to {sent} of {matched}. {skipped} held back by the no-spam rules, {none} have no app or phone.',
   },
   'ur': {
     'appName': 'استرا',
@@ -786,8 +859,7 @@ const l10nDefaults = <String, Map<String, String>>{
     'leftAt': '{time} پر چلے گئے',
     'imIn': 'میں آ گیا',
     'imLeaving': 'میں آج کے لیے جا رہا ہوں',
-    'attendanceAuto':
-        'دکان پر ایپ استعمال کرنے سے حاضری خود بھی لگ جاتی ہے۔ آپ مائیک میں \'میں آ گیا\' بھی کہہ سکتے ہیں۔',
+    'attendanceAuto': 'دکان پر ایپ استعمال کرنے سے حاضری خود بھی لگ جاتی ہے۔ آپ مائیک میں \'میں آ گیا\' بھی کہہ سکتے ہیں۔',
     'reviewHelperExplain': 'گاہک ایپ میں جو ریویو دیتے ہیں وہ یہاں نظر آتے ہیں۔ کسی پر ٹیپ کریں، یا گوگل یا فیس بک کا ریویو پیسٹ کریں، اور AI ایک شائستہ جواب لکھ دے گا جسے آپ کاپی کر سکتے ہیں۔',
     'customerReviews': 'گاہکوں کے ریویو',
     'noReviewsYet': 'ابھی کوئی ریویو نہیں۔',
@@ -950,6 +1022,82 @@ const l10nDefaults = <String, Map<String, String>>{
     'siteSection': 'دکان',
     'siteLinks': 'رابطہ اور لنکس',
     'siteOffer': 'آفر',
+    'codeSentSms': 'ہم نے {phone} پر ایس ایم ایس کے ذریعے 6 ہندسوں کا کوڈ بھیجا ہے۔',
+    'codeSentEmail': 'کوڈ آپ کی ای میل {email} پر بھیج دیا گیا ہے۔',
+    'sendCodeByEmail': 'ایس ایم ایس نہیں آیا؟ کوڈ میری ای میل پر بھیجیں',
+    'resendCode': 'نیا کوڈ بھیجیں',
+    'crTitle': 'کنٹرول روم',
+    'crSubtitle': 'قیمتیں، اوقات، آفرز، پیغامات، ایکسل، تبدیلیوں کا ریکارڈ',
+    'servicesPrices': 'سروسز اور قیمتیں',
+    'servicesPricesSub': 'سروس شامل کریں، بدلیں یا چھپائیں۔ ویب سائٹ خود اپ ڈیٹ ہو جاتی ہے۔',
+    'addService': 'سروس شامل کریں',
+    'serviceNameEn': 'نام (انگریزی)',
+    'serviceNameUr': 'نام (اردو)',
+    'priceRs': 'قیمت (روپے)',
+    'minutesLabel': 'منٹ',
+    'shownToCustomers': 'گاہکوں کو دکھائیں',
+    'hiddenLabel': 'چھپی ہوئی',
+    'hoursLimits': 'اوقات، چھٹیاں اور حدیں',
+    'hoursLimitsSub': 'کھلنے کے اوقات، عید اور چھٹیاں، پارٹنر کی حدیں، اسٹیمپ، ایڈوانس',
+    'opensAt': 'کھلنے کا وقت',
+    'closesAt': 'بند ہونے کا وقت',
+    'holidaysTitle': 'بند دن',
+    'holidaysHint': 'ان دنوں بکنگ نہیں ہو گی۔',
+    'addClosedDay': 'بند دن شامل کریں',
+    'noClosedDays': 'کوئی بند دن نہیں',
+    'limitsTitle': 'حدیں اور اصول',
+    'limitPartnerDiscount': 'پارٹنر رعایت کی حد (روپے)',
+    'limitPartnerAdvance': 'پارٹنر ایڈوانس کی حد (روپے)',
+    'limitPartnerPurchase': 'پارٹنر خریداری کی حد (روپے)',
+    'limitCashAlert': 'کیش فرق الرٹ (روپے)',
+    'limitStamps': 'مفت کٹ کے لیے وزٹس',
+    'limitCancelHours': 'منسوخی کی مہلت (گھنٹے پہلے)',
+    'limitReferral': 'ریفرل انعام (روپے)',
+    'limitDeposit': 'نو شو ایڈوانس (روپے)',
+    'limitNoShows': 'ایڈوانس سے پہلے چھوٹی بکنگز',
+    'limitChairs': 'کرسیاں',
+    'offersTitle': 'آفر کوڈز',
+    'offersSub': 'بکنگ کرتے وقت گاہک کے لیے رعایتی کوڈ',
+    'newOffer': 'نیا آفر کوڈ',
+    'offerCode': 'کوڈ',
+    'offerName': 'نام، مثلاً عید آفر',
+    'percentOff': '% رعایت',
+    'rupeesOff': 'روپے رعایت',
+    'offerValue': 'کتنی',
+    'offerEnds': 'ختم',
+    'noEndDate': 'کوئی آخری تاریخ نہیں',
+    'maxUses': 'زیادہ سے زیادہ استعمال (0 = کوئی حد نہیں)',
+    'activeLabel': 'چالو',
+    'offerCodeField': 'آفر کوڈ (اختیاری)',
+    'applyCode': 'لگائیں',
+    'campaignTitle': 'پیغام بھیجیں',
+    'campaignSub': 'گاہکوں کے گروپ کو ایک پیغام، مہینے میں 2 پروموشن کی حد کے اندر',
+    'audienceLapsed': 'کافی دن سے نہیں آئے',
+    'audienceAll': 'تمام گاہک',
+    'audienceMembers': 'ممبرز',
+    'audienceNew': 'نئے گاہک',
+    'daysLabel': 'دن',
+    'messageTitle': 'عنوان',
+    'messageBody': 'پیغام',
+    'alsoSms': 'جن کے پاس ایپ نہیں انہیں شاپ فون سے ایس ایم ایس بھی',
+    'sendNow': 'ابھی بھیجیں',
+    'exportTitle': 'ایکسل ایکسپورٹ',
+    'exportSub': 'سیلز، گاہک، بکنگز، اخراجات اور حاضری اسپریڈشیٹ میں',
+    'exportSales': 'سیلز',
+    'exportCustomers': 'گاہک',
+    'exportBookings': 'بکنگز',
+    'exportExpenses': 'اخراجات',
+    'exportAttendance': 'حاضری',
+    'dateRange': 'تاریخیں',
+    'downloadFile': 'ڈاؤن لوڈ',
+    'exportCopied': 'کاپی ہو گیا۔ ایکسل فائل ڈاؤن لوڈ کرنے کے لیے کمپیوٹر پر ویب پورٹل کھولیں۔',
+    'auditTitle': 'تبدیلیوں کا ریکارڈ',
+    'auditSub': 'کس نے کون سی سیٹنگ کب بدلی',
+    'auditEmpty': 'ابھی کوئی تبدیلی نہیں',
+    'addToCalendar': 'گوگل کیلنڈر میں شامل کریں',
+    'shopClosedDay': 'اس دن دکان بند ہے',
+    'offerUses': '{uses} بار استعمال',
+    'campaignDone': '{matched} میں سے {sent} کو بھیجا گیا۔ {skipped} کو اسپام سے بچاؤ کے اصولوں نے روکا، {none} کے پاس ایپ یا فون نہیں۔',
   },
 };
 
@@ -1757,446 +1905,527 @@ class L10nWithOverrides extends L10n {
   @override
   String get siteOffer => overrides['siteOffer'] ?? base.siteOffer;
   @override
+  String get sendCodeByEmail => overrides['sendCodeByEmail'] ?? base.sendCodeByEmail;
+  @override
+  String get resendCode => overrides['resendCode'] ?? base.resendCode;
+  @override
+  String get crTitle => overrides['crTitle'] ?? base.crTitle;
+  @override
+  String get crSubtitle => overrides['crSubtitle'] ?? base.crSubtitle;
+  @override
+  String get servicesPrices => overrides['servicesPrices'] ?? base.servicesPrices;
+  @override
+  String get servicesPricesSub => overrides['servicesPricesSub'] ?? base.servicesPricesSub;
+  @override
+  String get addService => overrides['addService'] ?? base.addService;
+  @override
+  String get serviceNameEn => overrides['serviceNameEn'] ?? base.serviceNameEn;
+  @override
+  String get serviceNameUr => overrides['serviceNameUr'] ?? base.serviceNameUr;
+  @override
+  String get priceRs => overrides['priceRs'] ?? base.priceRs;
+  @override
+  String get minutesLabel => overrides['minutesLabel'] ?? base.minutesLabel;
+  @override
+  String get shownToCustomers => overrides['shownToCustomers'] ?? base.shownToCustomers;
+  @override
+  String get hiddenLabel => overrides['hiddenLabel'] ?? base.hiddenLabel;
+  @override
+  String get hoursLimits => overrides['hoursLimits'] ?? base.hoursLimits;
+  @override
+  String get hoursLimitsSub => overrides['hoursLimitsSub'] ?? base.hoursLimitsSub;
+  @override
+  String get opensAt => overrides['opensAt'] ?? base.opensAt;
+  @override
+  String get closesAt => overrides['closesAt'] ?? base.closesAt;
+  @override
+  String get holidaysTitle => overrides['holidaysTitle'] ?? base.holidaysTitle;
+  @override
+  String get holidaysHint => overrides['holidaysHint'] ?? base.holidaysHint;
+  @override
+  String get addClosedDay => overrides['addClosedDay'] ?? base.addClosedDay;
+  @override
+  String get noClosedDays => overrides['noClosedDays'] ?? base.noClosedDays;
+  @override
+  String get limitsTitle => overrides['limitsTitle'] ?? base.limitsTitle;
+  @override
+  String get limitPartnerDiscount => overrides['limitPartnerDiscount'] ?? base.limitPartnerDiscount;
+  @override
+  String get limitPartnerAdvance => overrides['limitPartnerAdvance'] ?? base.limitPartnerAdvance;
+  @override
+  String get limitPartnerPurchase => overrides['limitPartnerPurchase'] ?? base.limitPartnerPurchase;
+  @override
+  String get limitCashAlert => overrides['limitCashAlert'] ?? base.limitCashAlert;
+  @override
+  String get limitStamps => overrides['limitStamps'] ?? base.limitStamps;
+  @override
+  String get limitCancelHours => overrides['limitCancelHours'] ?? base.limitCancelHours;
+  @override
+  String get limitReferral => overrides['limitReferral'] ?? base.limitReferral;
+  @override
+  String get limitDeposit => overrides['limitDeposit'] ?? base.limitDeposit;
+  @override
+  String get limitNoShows => overrides['limitNoShows'] ?? base.limitNoShows;
+  @override
+  String get limitChairs => overrides['limitChairs'] ?? base.limitChairs;
+  @override
+  String get offersTitle => overrides['offersTitle'] ?? base.offersTitle;
+  @override
+  String get offersSub => overrides['offersSub'] ?? base.offersSub;
+  @override
+  String get newOffer => overrides['newOffer'] ?? base.newOffer;
+  @override
+  String get offerCode => overrides['offerCode'] ?? base.offerCode;
+  @override
+  String get offerName => overrides['offerName'] ?? base.offerName;
+  @override
+  String get percentOff => overrides['percentOff'] ?? base.percentOff;
+  @override
+  String get rupeesOff => overrides['rupeesOff'] ?? base.rupeesOff;
+  @override
+  String get offerValue => overrides['offerValue'] ?? base.offerValue;
+  @override
+  String get offerEnds => overrides['offerEnds'] ?? base.offerEnds;
+  @override
+  String get noEndDate => overrides['noEndDate'] ?? base.noEndDate;
+  @override
+  String get maxUses => overrides['maxUses'] ?? base.maxUses;
+  @override
+  String get activeLabel => overrides['activeLabel'] ?? base.activeLabel;
+  @override
+  String get offerCodeField => overrides['offerCodeField'] ?? base.offerCodeField;
+  @override
+  String get applyCode => overrides['applyCode'] ?? base.applyCode;
+  @override
+  String get campaignTitle => overrides['campaignTitle'] ?? base.campaignTitle;
+  @override
+  String get campaignSub => overrides['campaignSub'] ?? base.campaignSub;
+  @override
+  String get audienceLapsed => overrides['audienceLapsed'] ?? base.audienceLapsed;
+  @override
+  String get audienceAll => overrides['audienceAll'] ?? base.audienceAll;
+  @override
+  String get audienceMembers => overrides['audienceMembers'] ?? base.audienceMembers;
+  @override
+  String get audienceNew => overrides['audienceNew'] ?? base.audienceNew;
+  @override
+  String get daysLabel => overrides['daysLabel'] ?? base.daysLabel;
+  @override
+  String get messageTitle => overrides['messageTitle'] ?? base.messageTitle;
+  @override
+  String get messageBody => overrides['messageBody'] ?? base.messageBody;
+  @override
+  String get alsoSms => overrides['alsoSms'] ?? base.alsoSms;
+  @override
+  String get sendNow => overrides['sendNow'] ?? base.sendNow;
+  @override
+  String get exportTitle => overrides['exportTitle'] ?? base.exportTitle;
+  @override
+  String get exportSub => overrides['exportSub'] ?? base.exportSub;
+  @override
+  String get exportSales => overrides['exportSales'] ?? base.exportSales;
+  @override
+  String get exportCustomers => overrides['exportCustomers'] ?? base.exportCustomers;
+  @override
+  String get exportBookings => overrides['exportBookings'] ?? base.exportBookings;
+  @override
+  String get exportExpenses => overrides['exportExpenses'] ?? base.exportExpenses;
+  @override
+  String get exportAttendance => overrides['exportAttendance'] ?? base.exportAttendance;
+  @override
+  String get dateRange => overrides['dateRange'] ?? base.dateRange;
+  @override
+  String get downloadFile => overrides['downloadFile'] ?? base.downloadFile;
+  @override
+  String get exportCopied => overrides['exportCopied'] ?? base.exportCopied;
+  @override
+  String get auditTitle => overrides['auditTitle'] ?? base.auditTitle;
+  @override
+  String get auditSub => overrides['auditSub'] ?? base.auditSub;
+  @override
+  String get auditEmpty => overrides['auditEmpty'] ?? base.auditEmpty;
+  @override
+  String get addToCalendar => overrides['addToCalendar'] ?? base.addToCalendar;
+  @override
+  String get shopClosedDay => overrides['shopClosedDay'] ?? base.shopClosedDay;
+  @override
   String hello(String name) {
     final t = overrides['hello'];
     return t == null ? base.hello(name) : _fill(t, {'name': name});
   }
-
   @override
   String bookAgainHint(String services, String barber) {
     final t = overrides['bookAgainHint'];
     return t == null ? base.bookAgainHint(services, barber) : _fill(t, {'services': services, 'barber': barber});
   }
-
   @override
   String nextFreeSlot(String time) {
     final t = overrides['nextFreeSlot'];
     return t == null ? base.nextFreeSlot(time) : _fill(t, {'time': time});
   }
-
   @override
   String minutes(int n) {
     final t = overrides['minutes'];
     return t == null ? base.minutes(n) : _fill(t, {'n': n});
   }
-
   @override
   String inQueue(int n) {
     final t = overrides['inQueue'];
     return t == null ? base.inQueue(n) : _fill(t, {'n': n});
   }
-
   @override
   String bookingConfirmed(String time) {
     final t = overrides['bookingConfirmed'];
     return t == null ? base.bookingConfirmed(time) : _fill(t, {'time': time});
   }
-
   @override
   String stampsLeft(int n) {
     final t = overrides['stampsLeft'];
     return t == null ? base.stampsLeft(n) : _fill(t, {'n': n});
   }
-
   @override
   String freeCutsReady(int n) {
     final t = overrides['freeCutsReady'];
     return t == null ? base.freeCutsReady(n) : _fill(t, {'n': n});
   }
-
   @override
   String chair(int n) {
     final t = overrides['chair'];
     return t == null ? base.chair(n) : _fill(t, {'n': n});
   }
-
   @override
   String busyLeft(int n) {
     final t = overrides['busyLeft'];
     return t == null ? base.busyLeft(n) : _fill(t, {'n': n});
   }
-
   @override
   String drawerClosed(String name) {
     final t = overrides['drawerClosed'];
     return t == null ? base.drawerClosed(name) : _fill(t, {'name': name});
   }
-
   @override
   String visitsToTier(int n) {
     final t = overrides['visitsToTier'];
     return t == null ? base.visitsToTier(n) : _fill(t, {'n': n});
   }
-
   @override
   String referHint(String amount) {
     final t = overrides['referHint'];
     return t == null ? base.referHint(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String creditReady(String amount) {
     final t = overrides['creditReady'];
     return t == null ? base.creditReady(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String perMonth(String amount) {
     final t = overrides['perMonth'];
     return t == null ? base.perMonth(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String planCuts(int n) {
     final t = overrides['planCuts'];
     return t == null ? base.planCuts(n) : _fill(t, {'n': n});
   }
-
   @override
   String membershipActive(int n, String date) {
     final t = overrides['membershipActive'];
     return t == null ? base.membershipActive(n, date) : _fill(t, {'n': n, 'date': date});
   }
-
   @override
   String depositDue(String amount) {
     final t = overrides['depositDue'];
     return t == null ? base.depositDue(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String quoteSent(String amount) {
     final t = overrides['quoteSent'];
     return t == null ? base.quoteSent(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String footfallGap(int n) {
     final t = overrides['footfallGap'];
     return t == null ? base.footfallGap(n) : _fill(t, {'n': n});
   }
-
   @override
   String perPerson(String price) {
     final t = overrides['perPerson'];
     return t == null ? base.perPerson(price) : _fill(t, {'price': price});
   }
-
   @override
   String stampsToFreeCut(int stamps, int target, int left) {
     final t = overrides['stampsToFreeCut'];
-    return t == null
-        ? base.stampsToFreeCut(stamps, target, left)
-        : _fill(t, {'stamps': stamps, 'target': target, 'left': left});
+    return t == null ? base.stampsToFreeCut(stamps, target, left) : _fill(t, {'stamps': stamps, 'target': target, 'left': left});
   }
-
   @override
   String doorWarn(int n) {
     final t = overrides['doorWarn'];
     return t == null ? base.doorWarn(n) : _fill(t, {'n': n});
   }
-
   @override
   String waitingFor(int m) {
     final t = overrides['waitingFor'];
     return t == null ? base.waitingFor(m) : _fill(t, {'m': m});
   }
-
   @override
   String minutesShort(int m) {
     final t = overrides['minutesShort'];
     return t == null ? base.minutesShort(m) : _fill(t, {'m': m});
   }
-
   @override
   String hoursMinutes(int h, int m) {
     final t = overrides['hoursMinutes'];
     return t == null ? base.hoursMinutes(h, m) : _fill(t, {'h': h, 'm': m});
   }
-
   @override
   String statusLeft(String time) {
     final t = overrides['statusLeft'];
     return t == null ? base.statusLeft(time) : _fill(t, {'time': time});
   }
-
   @override
   String statusWithClient(String name) {
     final t = overrides['statusWithClient'];
     return t == null ? base.statusWithClient(name) : _fill(t, {'name': name});
   }
-
   @override
   String actClientStart(String name, String work) {
     final t = overrides['actClientStart'];
     return t == null ? base.actClientStart(name, work) : _fill(t, {'name': name, 'work': work});
   }
-
   @override
   String actWaited(int m) {
     final t = overrides['actWaited'];
     return t == null ? base.actWaited(m) : _fill(t, {'m': m});
   }
-
   @override
   String actClientDone(String name, String work) {
     final t = overrides['actClientDone'];
     return t == null ? base.actClientDone(name, work) : _fill(t, {'name': name, 'work': work});
   }
-
   @override
   String actPayment(String amount, String name, String method) {
     final t = overrides['actPayment'];
-    return t == null
-        ? base.actPayment(amount, name, method)
-        : _fill(t, {'amount': amount, 'name': name, 'method': method});
+    return t == null ? base.actPayment(amount, name, method) : _fill(t, {'amount': amount, 'name': name, 'method': method});
   }
-
   @override
   String actWalkIn(String name) {
     final t = overrides['actWalkIn'];
     return t == null ? base.actWalkIn(name) : _fill(t, {'name': name});
   }
-
   @override
   String actNoShow(String name) {
     final t = overrides['actNoShow'];
     return t == null ? base.actNoShow(name) : _fill(t, {'name': name});
   }
-
   @override
   String actCancel(String name) {
     final t = overrides['actCancel'];
     return t == null ? base.actCancel(name) : _fill(t, {'name': name});
   }
-
   @override
   String actMove(String name, String barber) {
     final t = overrides['actMove'];
     return t == null ? base.actMove(name, barber) : _fill(t, {'name': name, 'barber': barber});
   }
-
   @override
   String actVoid(String name, String amount, String reason) {
     final t = overrides['actVoid'];
-    return t == null
-        ? base.actVoid(name, amount, reason)
-        : _fill(t, {'name': name, 'amount': amount, 'reason': reason});
+    return t == null ? base.actVoid(name, amount, reason) : _fill(t, {'name': name, 'amount': amount, 'reason': reason});
   }
-
   @override
   String actLowStock(String item) {
     final t = overrides['actLowStock'];
     return t == null ? base.actLowStock(item) : _fill(t, {'item': item});
   }
-
   @override
   String actLeave(String when) {
     final t = overrides['actLeave'];
     return t == null ? base.actLeave(when) : _fill(t, {'when': when});
   }
-
   @override
   String actAdvance(String amount) {
     final t = overrides['actAdvance'];
     return t == null ? base.actAdvance(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String actExpense(String amount, String note) {
     final t = overrides['actExpense'];
     return t == null ? base.actExpense(amount, note) : _fill(t, {'amount': amount, 'note': note});
   }
-
   @override
   String actCashOpen(String amount) {
     final t = overrides['actCashOpen'];
     return t == null ? base.actCashOpen(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String actCashClose(String amount) {
     final t = overrides['actCashClose'];
     return t == null ? base.actCashClose(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String forBarber(String name) {
     final t = overrides['forBarber'];
     return t == null ? base.forBarber(name) : _fill(t, {'name': name});
   }
-
   @override
   String inSince(String time) {
     final t = overrides['inSince'];
     return t == null ? base.inSince(time) : _fill(t, {'time': time});
   }
-
   @override
   String leftAt(String time) {
     final t = overrides['leftAt'];
     return t == null ? base.leftAt(time) : _fill(t, {'time': time});
   }
-
   @override
   String vCheckedIn(String time) {
     final t = overrides['vCheckedIn'];
     return t == null ? base.vCheckedIn(time) : _fill(t, {'time': time});
   }
-
   @override
   String vCheckedOut(String time) {
     final t = overrides['vCheckedOut'];
     return t == null ? base.vCheckedOut(time) : _fill(t, {'time': time});
   }
-
   @override
   String vQueue(int count, int minutes) {
     final t = overrides['vQueue'];
     return t == null ? base.vQueue(count, minutes) : _fill(t, {'count': count, 'minutes': minutes});
   }
-
   @override
   String vMyWait(int pos, int minutes) {
     final t = overrides['vMyWait'];
     return t == null ? base.vMyWait(pos, minutes) : _fill(t, {'pos': pos, 'minutes': minutes});
   }
-
   @override
   String vStamps(int stamps, int free) {
     final t = overrides['vStamps'];
     return t == null ? base.vStamps(stamps, free) : _fill(t, {'stamps': stamps, 'free': free});
   }
-
   @override
   String vSales(int count, String amount) {
     final t = overrides['vSales'];
     return t == null ? base.vSales(count, amount) : _fill(t, {'count': count, 'amount': amount});
   }
-
   @override
   String vTeam(int present, int busy, int free, int away) {
     final t = overrides['vTeam'];
-    return t == null
-        ? base.vTeam(present, busy, free, away)
-        : _fill(t, {'present': present, 'busy': busy, 'free': free, 'away': away});
+    return t == null ? base.vTeam(present, busy, free, away) : _fill(t, {'present': present, 'busy': busy, 'free': free, 'away': away});
   }
-
   @override
   String vPending(int count) {
     final t = overrides['vPending'];
     return t == null ? base.vPending(count) : _fill(t, {'count': count});
   }
-
   @override
   String vOpening(String screen) {
     final t = overrides['vOpening'];
     return t == null ? base.vOpening(screen) : _fill(t, {'screen': screen});
   }
-
   @override
   String vCancelLine(String time) {
     final t = overrides['vCancelLine'];
     return t == null ? base.vCancelLine(time) : _fill(t, {'time': time});
   }
-
   @override
   String vWalkInLine(String name) {
     final t = overrides['vWalkInLine'];
     return t == null ? base.vWalkInLine(name) : _fill(t, {'name': name});
   }
-
   @override
   String vAdvanceLine(String amount) {
     final t = overrides['vAdvanceLine'];
     return t == null ? base.vAdvanceLine(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String iServices(int count) {
     final t = overrides['iServices'];
     return t == null ? base.iServices(count) : _fill(t, {'count': count});
   }
-
   @override
   String iTimes(int count) {
     final t = overrides['iTimes'];
     return t == null ? base.iTimes(count) : _fill(t, {'count': count});
   }
-
   @override
   String iBarberLine(int clients, String sales, String avg) {
     final t = overrides['iBarberLine'];
-    return t == null
-        ? base.iBarberLine(clients, sales, avg)
-        : _fill(t, {'clients': clients, 'sales': sales, 'avg': avg});
+    return t == null ? base.iBarberLine(clients, sales, avg) : _fill(t, {'clients': clients, 'sales': sales, 'avg': avg});
   }
-
   @override
   String iTopService(String name) {
     final t = overrides['iTopService'];
     return t == null ? base.iTopService(name) : _fill(t, {'name': name});
   }
-
   @override
   String iNewCustomers(int count) {
     final t = overrides['iNewCustomers'];
     return t == null ? base.iNewCustomers(count) : _fill(t, {'count': count});
   }
-
   @override
   String iTotalCustomers(int count) {
     final t = overrides['iTotalCustomers'];
     return t == null ? base.iTotalCustomers(count) : _fill(t, {'count': count});
   }
-
   @override
   String iNewVsReturning(int total, int returning, int fresh) {
     final t = overrides['iNewVsReturning'];
-    return t == null
-        ? base.iNewVsReturning(total, returning, fresh)
-        : _fill(t, {'total': total, 'returning': returning, 'fresh': fresh});
+    return t == null ? base.iNewVsReturning(total, returning, fresh) : _fill(t, {'total': total, 'returning': returning, 'fresh': fresh});
   }
-
   @override
   String iVisitsSpend(int visits, String spend) {
     final t = overrides['iVisitsSpend'];
     return t == null ? base.iVisitsSpend(visits, spend) : _fill(t, {'visits': visits, 'spend': spend});
   }
-
   @override
   String iLastSeen(int days) {
     final t = overrides['iLastSeen'];
     return t == null ? base.iLastSeen(days) : _fill(t, {'days': days});
   }
-
   @override
   String iMinutes(int m) {
     final t = overrides['iMinutes'];
     return t == null ? base.iMinutes(m) : _fill(t, {'m': m});
   }
-
   @override
   String iFreeCuts(int count) {
     final t = overrides['iFreeCuts'];
     return t == null ? base.iFreeCuts(count) : _fill(t, {'count': count});
   }
-
   @override
   String iVoided(int count) {
     final t = overrides['iVoided'];
     return t == null ? base.iVoided(count) : _fill(t, {'count': count});
   }
-
   @override
   String iRatingLine(String avg, int count) {
     final t = overrides['iRatingLine'];
     return t == null ? base.iRatingLine(avg, count) : _fill(t, {'avg': avg, 'count': count});
   }
-
   @override
   String boActingAs(String name, String role) {
     final t = overrides['boActingAs'];
     return t == null ? base.boActingAs(name, role) : _fill(t, {'name': name, 'role': role});
+  }
+  @override
+  String codeSentSms(String phone) {
+    final t = overrides['codeSentSms'];
+    return t == null ? base.codeSentSms(phone) : _fill(t, {'phone': phone});
+  }
+  @override
+  String codeSentEmail(String email) {
+    final t = overrides['codeSentEmail'];
+    return t == null ? base.codeSentEmail(email) : _fill(t, {'email': email});
+  }
+  @override
+  String offerUses(int uses) {
+    final t = overrides['offerUses'];
+    return t == null ? base.offerUses(uses) : _fill(t, {'uses': uses});
+  }
+  @override
+  String campaignDone(int sent, int matched, int skipped, int none) {
+    final t = overrides['campaignDone'];
+    return t == null ? base.campaignDone(sent, matched, skipped, none) : _fill(t, {'sent': sent, 'matched': matched, 'skipped': skipped, 'none': none});
   }
 }
