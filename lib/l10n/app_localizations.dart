@@ -2907,6 +2907,30 @@ abstract class L10n {
   /// In en, this message translates to:
   /// **'Offer'**
   String get siteOffer;
+
+  /// No description provided for @codeSentSms.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code by SMS to {phone}.'**
+  String codeSentSms(String phone);
+
+  /// No description provided for @codeSentEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent the code to your email {email}.'**
+  String codeSentEmail(String email);
+
+  /// No description provided for @sendCodeByEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'No SMS? Send the code to my email'**
+  String get sendCodeByEmail;
+
+  /// No description provided for @resendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get resendCode;
 }
 
 class _L10nDelegate extends LocalizationsDelegate<L10n> {

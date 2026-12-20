@@ -3,15 +3,26 @@
  * no-spam policy first; messages held by quiet hours wait in "outbox" and
  * are sent by the outbox job.
  *
- * Channels: Firebase push (free) first; WhatsApp Cloud API only for the
- * kinds worth paying for (confirmations, receipts, rebooking nudge), and
- * only when WHATSAPP_TOKEN and WHATSAPP_PHONE_ID are set.
+ * Channels, all free unless you choose otherwise:
+ * - Firebase push (free on the Spark plan) first.
+ * - SMS from the shop's own Android phone (sms.ts) for the few kinds a
+ *   customer is waiting for (SMS_KINDS), when push did not reach them, for
+ *   example customers who use the website and have no app.
+ * - WhatsApp Cloud API only if WHATSAPP_TOKEN and WHATSAPP_PHONE_ID are
+ *   set (Meta charges for template messages, so it is off by default).
  */
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import { getMessaging } from "firebase-admin/messaging";
 import { CustomerMessageState, decide, emptyState, MessageKind, recordSent } from "./messagePolicy";
+import { sendSms } from "./sms";
 
 const WHATSAPP_KINDS: ReadonlySet<MessageKind> = new Set(["bookingConfirmed", "receipt", "rebookingNudge", "birthday"]);
+
+/** Kinds worth a text when push fails. Change with SMS_KINDS="a,b,c" (or "none"). */
+export function smsKinds(env = process.env.SMS_KINDS): ReadonlySet<string> {
+  const list = env === undefined || env.trim() === "" ? "queueAlert,bookingConfirmed,reminder" : env;
+  return new Set(list.split(",").map((x) => x.trim()).filter((x) => x && x !== "none"));
+}
 
 export interface OutgoingMessage {
   kind: MessageKind;
@@ -80,6 +91,7 @@ export async function messageCustomer(uid: string, msg: OutgoingMessage, now = D
     sent = await whatsappTo(user.get("phone"), msg.whatsapp.template, msg.whatsapp.params, user.get("language") ?? "en");
   }
   if (!sent || msg.kind === "bookingConfirmed") sent = (await pushTo(uid, msg.title, msg.body, msg.data)) || sent;
+  if (!sent && smsKinds().has(msg.kind)) sent = await sendSms(user.get("phone") ?? "", `USTARA: ${msg.title}. ${msg.body}`);
   await stateRef.set(recordSent(msg.kind, state, now), { merge: true });
   return sent ? "sent" : "no channel";
 }

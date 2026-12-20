@@ -579,7 +579,7 @@ class DemoBackend implements Backend {
   Stream<AppUser?> watchSession() => _watch(() => _acting ?? _session);
 
   @override
-  Future<void> requestOtp(String phone) async {}
+  Future<String?> requestOtp(String phone, {bool byEmail = false}) async => byEmail ? 'o***@gmail.com' : null;
 
   @override
   Future<void> verifyOtp(String code, {String? name}) async => demoSignIn(Role.customer);

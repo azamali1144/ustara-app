@@ -2,10 +2,9 @@
 // report email (today, last 7 days, this month).
 
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
-import { defineSecret, defineString } from "firebase-functions/params";
-import { onDocumentWritten } from "firebase-functions/v2/firestore";
-import { HttpsError, onCall } from "firebase-functions/v2/https";
-import { onSchedule } from "firebase-functions/v2/scheduler";
+import { defineSecret, defineString } from "./platform/params";
+import { HttpsError, onCall } from "./platform/https";
+import { onSchedule } from "./platform/scheduler";
 import nodemailer from "nodemailer";
 import { buildReport, OwnerReport, ReportData, reportHtml, reportPeriods, reportSubject, reportText } from "./reports";
 import { pkDayRange } from "./rules";
@@ -64,10 +63,18 @@ export async function refreshPublicSite(): Promise<void> {
 const refresh = async () => {
   await refreshPublicSite();
 };
-export const publicSiteServices = onDocumentWritten("services/{id}", refresh);
-export const publicSiteBarbers = onDocumentWritten("barbers/{id}", refresh);
-export const publicSiteSettings = onDocumentWritten("settings/{id}", refresh);
-/** Queue count and new reviews, every 15 minutes while open. */
+/**
+ * "Publish to website now": the app calls this after the owner or partner
+ * changes prices, barbers, settings or the website profile. (Firebase
+ * database triggers need the paid plan, so the app asks instead.)
+ */
+export const refreshSite = onCall(async (req) => {
+  const role = req.auth?.token.role;
+  if (role !== "admin" && role !== "partner") throw new HttpsError("permission-denied", "Owner or partner only");
+  await refreshPublicSite();
+  return { ok: true };
+});
+/** Queue count, new reviews and any missed change, every 15 minutes while open. */
 export const publicSiteTick = onSchedule({ schedule: "*/15 9-23 * * *", timeZone: "Asia/Karachi" }, refresh);
 
 // ---------------------------------------------------------------------------

@@ -468,5 +468,9 @@
   "addPhoto": "تصویر شامل کریں",
   "siteSection": "دکان",
   "siteLinks": "رابطہ اور لنکس",
-  "siteOffer": "آفر"
+  "siteOffer": "آفر",
+  "codeSentSms": "ہم نے {phone} پر ایس ایم ایس کے ذریعے 6 ہندسوں کا کوڈ بھیجا ہے۔",
+  "codeSentEmail": "کوڈ آپ کی ای میل {email} پر بھیج دیا گیا ہے۔",
+  "sendCodeByEmail": "ایس ایم ایس نہیں آیا؟ کوڈ میری ای میل پر بھیجیں",
+  "resendCode": "نیا کوڈ بھیجیں"
 }

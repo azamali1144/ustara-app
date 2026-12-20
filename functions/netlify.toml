@@ -1,0 +1,45 @@
+# USTARA server on Netlify's free plan (no card; if the monthly free credits
+# ever run out the server pauses until next month, it never bills you).
+# Netlify > Add new project > Import from GitHub > ustara-app, Base directory
+# "functions". Everything else comes from this file (docs/SETUP.md).
+[build]
+  command = "npm ci && npm run netlify-build"
+  publish = "public"
+  # Each production deploy costs 15 of the 300 free monthly credits, so only
+  # deploy when the server code in this folder changed.
+  ignore = "[ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  # Made by scripts/bundle.mjs from netlify/src (one self-contained file each).
+  directory = "netlify/functions"
+
+# Timed jobs. Netlify uses UTC; Pakistan is UTC+5 all year.
+[functions."cron-quarter"]
+  schedule = "*/15 * * * *"    # every 15 minutes
+[functions."cron-summary"]
+  schedule = "30 17 * * *"     # 10:30 pm Pakistan
+[functions."cron-report"]
+  schedule = "0 18 * * *"      # 11 pm Pakistan
+[functions."cron-rebook"]
+  schedule = "0 6 * * *"       # 11 am Pakistan
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/img/*"
+  to = "/.netlify/functions/img/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/hook/*"
+  to = "/.netlify/functions/hook/:splat"
+  status = 200
+  force = true

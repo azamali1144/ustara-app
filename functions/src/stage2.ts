@@ -4,9 +4,9 @@
  */
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
-import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
-import { onSchedule } from "firebase-functions/v2/scheduler";
-import { defineSecret } from "firebase-functions/params";
+import { HttpsError, onCall, onRequest } from "./platform/https";
+import { onSchedule } from "./platform/scheduler";
+import { defineSecret } from "./platform/params";
 
 import { AssistantTool, generateText, runAssistant } from "./ai";
 import { rebookNudge } from "./growth";

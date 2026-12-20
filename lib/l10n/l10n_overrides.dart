@@ -410,8 +410,7 @@ const l10nDefaults = <String, Map<String, String>>{
     'boTitle': 'Backoffice',
     'boSubtitle': 'Act for anyone, turn features on or off, voice phrases, brand, theme and texts',
     'boActAs': 'Act as someone',
-    'boActAsHelp':
-        'Open the app exactly as they see it and do anything for them. It is saved for them and marked as done by you.',
+    'boActAsHelp': 'Open the app exactly as they see it and do anything for them. It is saved for them and marked as done by you.',
     'boSearchCustomer': 'Search customer by name or phone',
     'boFeatures': 'Features on or off',
     'boFeaturesHelp': 'Turn off what a mode does not need. It disappears from their screens.',
@@ -432,8 +431,7 @@ const l10nDefaults = <String, Map<String, String>>{
     'themeCrimson': 'Clay red',
     'themeIvory': 'Light ivory',
     'boTexts': 'Headings and texts',
-    'boTextsHelp':
-        'Change any heading or description in English and Urdu. Leave a box empty to keep the built-in text.',
+    'boTextsHelp': 'Change any heading or description in English and Urdu. Leave a box empty to keep the built-in text.',
     'boSearchTexts': 'Search all texts',
     'boEnglish': 'English',
     'boUrdu': 'Urdu',
@@ -443,8 +441,7 @@ const l10nDefaults = <String, Map<String, String>>{
     'iWebBookings': 'Website bookings',
     'srcWeb': 'Signed up on the website',
     'webStaffTitle': 'Please use the phone app',
-    'webStaffBody':
-        'The web portal is for customers and the owner. Barbers and the partner work from the USTARA phone app.',
+    'webStaffBody': 'The web portal is for customers and the owner. Barbers and the partner work from the USTARA phone app.',
     'downloadAndroid': 'Download the Android app',
     'webPortalNote': 'Barbers and the partner sign in on the phone app.',
     'myProfile': 'My profile',
@@ -478,6 +475,10 @@ const l10nDefaults = <String, Map<String, String>>{
     'siteSection': 'Shop',
     'siteLinks': 'Contact and links',
     'siteOffer': 'Offer',
+    'codeSentSms': 'We sent a 6-digit code by SMS to {phone}.',
+    'codeSentEmail': 'We sent the code to your email {email}.',
+    'sendCodeByEmail': 'No SMS? Send the code to my email',
+    'resendCode': 'Send a new code',
   },
   'ur': {
     'appName': 'استرا',
@@ -786,8 +787,7 @@ const l10nDefaults = <String, Map<String, String>>{
     'leftAt': '{time} پر چلے گئے',
     'imIn': 'میں آ گیا',
     'imLeaving': 'میں آج کے لیے جا رہا ہوں',
-    'attendanceAuto':
-        'دکان پر ایپ استعمال کرنے سے حاضری خود بھی لگ جاتی ہے۔ آپ مائیک میں \'میں آ گیا\' بھی کہہ سکتے ہیں۔',
+    'attendanceAuto': 'دکان پر ایپ استعمال کرنے سے حاضری خود بھی لگ جاتی ہے۔ آپ مائیک میں \'میں آ گیا\' بھی کہہ سکتے ہیں۔',
     'reviewHelperExplain': 'گاہک ایپ میں جو ریویو دیتے ہیں وہ یہاں نظر آتے ہیں۔ کسی پر ٹیپ کریں، یا گوگل یا فیس بک کا ریویو پیسٹ کریں، اور AI ایک شائستہ جواب لکھ دے گا جسے آپ کاپی کر سکتے ہیں۔',
     'customerReviews': 'گاہکوں کے ریویو',
     'noReviewsYet': 'ابھی کوئی ریویو نہیں۔',
@@ -950,6 +950,10 @@ const l10nDefaults = <String, Map<String, String>>{
     'siteSection': 'دکان',
     'siteLinks': 'رابطہ اور لنکس',
     'siteOffer': 'آفر',
+    'codeSentSms': 'ہم نے {phone} پر ایس ایم ایس کے ذریعے 6 ہندسوں کا کوڈ بھیجا ہے۔',
+    'codeSentEmail': 'کوڈ آپ کی ای میل {email} پر بھیج دیا گیا ہے۔',
+    'sendCodeByEmail': 'ایس ایم ایس نہیں آیا؟ کوڈ میری ای میل پر بھیجیں',
+    'resendCode': 'نیا کوڈ بھیجیں',
   },
 };
 
@@ -1757,446 +1761,377 @@ class L10nWithOverrides extends L10n {
   @override
   String get siteOffer => overrides['siteOffer'] ?? base.siteOffer;
   @override
+  String get sendCodeByEmail => overrides['sendCodeByEmail'] ?? base.sendCodeByEmail;
+  @override
+  String get resendCode => overrides['resendCode'] ?? base.resendCode;
+  @override
   String hello(String name) {
     final t = overrides['hello'];
     return t == null ? base.hello(name) : _fill(t, {'name': name});
   }
-
   @override
   String bookAgainHint(String services, String barber) {
     final t = overrides['bookAgainHint'];
     return t == null ? base.bookAgainHint(services, barber) : _fill(t, {'services': services, 'barber': barber});
   }
-
   @override
   String nextFreeSlot(String time) {
     final t = overrides['nextFreeSlot'];
     return t == null ? base.nextFreeSlot(time) : _fill(t, {'time': time});
   }
-
   @override
   String minutes(int n) {
     final t = overrides['minutes'];
     return t == null ? base.minutes(n) : _fill(t, {'n': n});
   }
-
   @override
   String inQueue(int n) {
     final t = overrides['inQueue'];
     return t == null ? base.inQueue(n) : _fill(t, {'n': n});
   }
-
   @override
   String bookingConfirmed(String time) {
     final t = overrides['bookingConfirmed'];
     return t == null ? base.bookingConfirmed(time) : _fill(t, {'time': time});
   }
-
   @override
   String stampsLeft(int n) {
     final t = overrides['stampsLeft'];
     return t == null ? base.stampsLeft(n) : _fill(t, {'n': n});
   }
-
   @override
   String freeCutsReady(int n) {
     final t = overrides['freeCutsReady'];
     return t == null ? base.freeCutsReady(n) : _fill(t, {'n': n});
   }
-
   @override
   String chair(int n) {
     final t = overrides['chair'];
     return t == null ? base.chair(n) : _fill(t, {'n': n});
   }
-
   @override
   String busyLeft(int n) {
     final t = overrides['busyLeft'];
     return t == null ? base.busyLeft(n) : _fill(t, {'n': n});
   }
-
   @override
   String drawerClosed(String name) {
     final t = overrides['drawerClosed'];
     return t == null ? base.drawerClosed(name) : _fill(t, {'name': name});
   }
-
   @override
   String visitsToTier(int n) {
     final t = overrides['visitsToTier'];
     return t == null ? base.visitsToTier(n) : _fill(t, {'n': n});
   }
-
   @override
   String referHint(String amount) {
     final t = overrides['referHint'];
     return t == null ? base.referHint(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String creditReady(String amount) {
     final t = overrides['creditReady'];
     return t == null ? base.creditReady(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String perMonth(String amount) {
     final t = overrides['perMonth'];
     return t == null ? base.perMonth(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String planCuts(int n) {
     final t = overrides['planCuts'];
     return t == null ? base.planCuts(n) : _fill(t, {'n': n});
   }
-
   @override
   String membershipActive(int n, String date) {
     final t = overrides['membershipActive'];
     return t == null ? base.membershipActive(n, date) : _fill(t, {'n': n, 'date': date});
   }
-
   @override
   String depositDue(String amount) {
     final t = overrides['depositDue'];
     return t == null ? base.depositDue(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String quoteSent(String amount) {
     final t = overrides['quoteSent'];
     return t == null ? base.quoteSent(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String footfallGap(int n) {
     final t = overrides['footfallGap'];
     return t == null ? base.footfallGap(n) : _fill(t, {'n': n});
   }
-
   @override
   String perPerson(String price) {
     final t = overrides['perPerson'];
     return t == null ? base.perPerson(price) : _fill(t, {'price': price});
   }
-
   @override
   String stampsToFreeCut(int stamps, int target, int left) {
     final t = overrides['stampsToFreeCut'];
-    return t == null
-        ? base.stampsToFreeCut(stamps, target, left)
-        : _fill(t, {'stamps': stamps, 'target': target, 'left': left});
+    return t == null ? base.stampsToFreeCut(stamps, target, left) : _fill(t, {'stamps': stamps, 'target': target, 'left': left});
   }
-
   @override
   String doorWarn(int n) {
     final t = overrides['doorWarn'];
     return t == null ? base.doorWarn(n) : _fill(t, {'n': n});
   }
-
   @override
   String waitingFor(int m) {
     final t = overrides['waitingFor'];
     return t == null ? base.waitingFor(m) : _fill(t, {'m': m});
   }
-
   @override
   String minutesShort(int m) {
     final t = overrides['minutesShort'];
     return t == null ? base.minutesShort(m) : _fill(t, {'m': m});
   }
-
   @override
   String hoursMinutes(int h, int m) {
     final t = overrides['hoursMinutes'];
     return t == null ? base.hoursMinutes(h, m) : _fill(t, {'h': h, 'm': m});
   }
-
   @override
   String statusLeft(String time) {
     final t = overrides['statusLeft'];
     return t == null ? base.statusLeft(time) : _fill(t, {'time': time});
   }
-
   @override
   String statusWithClient(String name) {
     final t = overrides['statusWithClient'];
     return t == null ? base.statusWithClient(name) : _fill(t, {'name': name});
   }
-
   @override
   String actClientStart(String name, String work) {
     final t = overrides['actClientStart'];
     return t == null ? base.actClientStart(name, work) : _fill(t, {'name': name, 'work': work});
   }
-
   @override
   String actWaited(int m) {
     final t = overrides['actWaited'];
     return t == null ? base.actWaited(m) : _fill(t, {'m': m});
   }
-
   @override
   String actClientDone(String name, String work) {
     final t = overrides['actClientDone'];
     return t == null ? base.actClientDone(name, work) : _fill(t, {'name': name, 'work': work});
   }
-
   @override
   String actPayment(String amount, String name, String method) {
     final t = overrides['actPayment'];
-    return t == null
-        ? base.actPayment(amount, name, method)
-        : _fill(t, {'amount': amount, 'name': name, 'method': method});
+    return t == null ? base.actPayment(amount, name, method) : _fill(t, {'amount': amount, 'name': name, 'method': method});
   }
-
   @override
   String actWalkIn(String name) {
     final t = overrides['actWalkIn'];
     return t == null ? base.actWalkIn(name) : _fill(t, {'name': name});
   }
-
   @override
   String actNoShow(String name) {
     final t = overrides['actNoShow'];
     return t == null ? base.actNoShow(name) : _fill(t, {'name': name});
   }
-
   @override
   String actCancel(String name) {
     final t = overrides['actCancel'];
     return t == null ? base.actCancel(name) : _fill(t, {'name': name});
   }
-
   @override
   String actMove(String name, String barber) {
     final t = overrides['actMove'];
     return t == null ? base.actMove(name, barber) : _fill(t, {'name': name, 'barber': barber});
   }
-
   @override
   String actVoid(String name, String amount, String reason) {
     final t = overrides['actVoid'];
-    return t == null
-        ? base.actVoid(name, amount, reason)
-        : _fill(t, {'name': name, 'amount': amount, 'reason': reason});
+    return t == null ? base.actVoid(name, amount, reason) : _fill(t, {'name': name, 'amount': amount, 'reason': reason});
   }
-
   @override
   String actLowStock(String item) {
     final t = overrides['actLowStock'];
     return t == null ? base.actLowStock(item) : _fill(t, {'item': item});
   }
-
   @override
   String actLeave(String when) {
     final t = overrides['actLeave'];
     return t == null ? base.actLeave(when) : _fill(t, {'when': when});
   }
-
   @override
   String actAdvance(String amount) {
     final t = overrides['actAdvance'];
     return t == null ? base.actAdvance(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String actExpense(String amount, String note) {
     final t = overrides['actExpense'];
     return t == null ? base.actExpense(amount, note) : _fill(t, {'amount': amount, 'note': note});
   }
-
   @override
   String actCashOpen(String amount) {
     final t = overrides['actCashOpen'];
     return t == null ? base.actCashOpen(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String actCashClose(String amount) {
     final t = overrides['actCashClose'];
     return t == null ? base.actCashClose(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String forBarber(String name) {
     final t = overrides['forBarber'];
     return t == null ? base.forBarber(name) : _fill(t, {'name': name});
   }
-
   @override
   String inSince(String time) {
     final t = overrides['inSince'];
     return t == null ? base.inSince(time) : _fill(t, {'time': time});
   }
-
   @override
   String leftAt(String time) {
     final t = overrides['leftAt'];
     return t == null ? base.leftAt(time) : _fill(t, {'time': time});
   }
-
   @override
   String vCheckedIn(String time) {
     final t = overrides['vCheckedIn'];
     return t == null ? base.vCheckedIn(time) : _fill(t, {'time': time});
   }
-
   @override
   String vCheckedOut(String time) {
     final t = overrides['vCheckedOut'];
     return t == null ? base.vCheckedOut(time) : _fill(t, {'time': time});
   }
-
   @override
   String vQueue(int count, int minutes) {
     final t = overrides['vQueue'];
     return t == null ? base.vQueue(count, minutes) : _fill(t, {'count': count, 'minutes': minutes});
   }
-
   @override
   String vMyWait(int pos, int minutes) {
     final t = overrides['vMyWait'];
     return t == null ? base.vMyWait(pos, minutes) : _fill(t, {'pos': pos, 'minutes': minutes});
   }
-
   @override
   String vStamps(int stamps, int free) {
     final t = overrides['vStamps'];
     return t == null ? base.vStamps(stamps, free) : _fill(t, {'stamps': stamps, 'free': free});
   }
-
   @override
   String vSales(int count, String amount) {
     final t = overrides['vSales'];
     return t == null ? base.vSales(count, amount) : _fill(t, {'count': count, 'amount': amount});
   }
-
   @override
   String vTeam(int present, int busy, int free, int away) {
     final t = overrides['vTeam'];
-    return t == null
-        ? base.vTeam(present, busy, free, away)
-        : _fill(t, {'present': present, 'busy': busy, 'free': free, 'away': away});
+    return t == null ? base.vTeam(present, busy, free, away) : _fill(t, {'present': present, 'busy': busy, 'free': free, 'away': away});
   }
-
   @override
   String vPending(int count) {
     final t = overrides['vPending'];
     return t == null ? base.vPending(count) : _fill(t, {'count': count});
   }
-
   @override
   String vOpening(String screen) {
     final t = overrides['vOpening'];
     return t == null ? base.vOpening(screen) : _fill(t, {'screen': screen});
   }
-
   @override
   String vCancelLine(String time) {
     final t = overrides['vCancelLine'];
     return t == null ? base.vCancelLine(time) : _fill(t, {'time': time});
   }
-
   @override
   String vWalkInLine(String name) {
     final t = overrides['vWalkInLine'];
     return t == null ? base.vWalkInLine(name) : _fill(t, {'name': name});
   }
-
   @override
   String vAdvanceLine(String amount) {
     final t = overrides['vAdvanceLine'];
     return t == null ? base.vAdvanceLine(amount) : _fill(t, {'amount': amount});
   }
-
   @override
   String iServices(int count) {
     final t = overrides['iServices'];
     return t == null ? base.iServices(count) : _fill(t, {'count': count});
   }
-
   @override
   String iTimes(int count) {
     final t = overrides['iTimes'];
     return t == null ? base.iTimes(count) : _fill(t, {'count': count});
   }
-
   @override
   String iBarberLine(int clients, String sales, String avg) {
     final t = overrides['iBarberLine'];
-    return t == null
-        ? base.iBarberLine(clients, sales, avg)
-        : _fill(t, {'clients': clients, 'sales': sales, 'avg': avg});
+    return t == null ? base.iBarberLine(clients, sales, avg) : _fill(t, {'clients': clients, 'sales': sales, 'avg': avg});
   }
-
   @override
   String iTopService(String name) {
     final t = overrides['iTopService'];
     return t == null ? base.iTopService(name) : _fill(t, {'name': name});
   }
-
   @override
   String iNewCustomers(int count) {
     final t = overrides['iNewCustomers'];
     return t == null ? base.iNewCustomers(count) : _fill(t, {'count': count});
   }
-
   @override
   String iTotalCustomers(int count) {
     final t = overrides['iTotalCustomers'];
     return t == null ? base.iTotalCustomers(count) : _fill(t, {'count': count});
   }
-
   @override
   String iNewVsReturning(int total, int returning, int fresh) {
     final t = overrides['iNewVsReturning'];
-    return t == null
-        ? base.iNewVsReturning(total, returning, fresh)
-        : _fill(t, {'total': total, 'returning': returning, 'fresh': fresh});
+    return t == null ? base.iNewVsReturning(total, returning, fresh) : _fill(t, {'total': total, 'returning': returning, 'fresh': fresh});
   }
-
   @override
   String iVisitsSpend(int visits, String spend) {
     final t = overrides['iVisitsSpend'];
     return t == null ? base.iVisitsSpend(visits, spend) : _fill(t, {'visits': visits, 'spend': spend});
   }
-
   @override
   String iLastSeen(int days) {
     final t = overrides['iLastSeen'];
     return t == null ? base.iLastSeen(days) : _fill(t, {'days': days});
   }
-
   @override
   String iMinutes(int m) {
     final t = overrides['iMinutes'];
     return t == null ? base.iMinutes(m) : _fill(t, {'m': m});
   }
-
   @override
   String iFreeCuts(int count) {
     final t = overrides['iFreeCuts'];
     return t == null ? base.iFreeCuts(count) : _fill(t, {'count': count});
   }
-
   @override
   String iVoided(int count) {
     final t = overrides['iVoided'];
     return t == null ? base.iVoided(count) : _fill(t, {'count': count});
   }
-
   @override
   String iRatingLine(String avg, int count) {
     final t = overrides['iRatingLine'];
     return t == null ? base.iRatingLine(avg, count) : _fill(t, {'avg': avg, 'count': count});
   }
-
   @override
   String boActingAs(String name, String role) {
     final t = overrides['boActingAs'];
     return t == null ? base.boActingAs(name, role) : _fill(t, {'name': name, 'role': role});
+  }
+  @override
+  String codeSentSms(String phone) {
+    final t = overrides['codeSentSms'];
+    return t == null ? base.codeSentSms(phone) : _fill(t, {'phone': phone});
+  }
+  @override
+  String codeSentEmail(String email) {
+    final t = overrides['codeSentEmail'];
+    return t == null ? base.codeSentEmail(email) : _fill(t, {'email': email});
   }
 }

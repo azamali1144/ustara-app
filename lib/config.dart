@@ -15,6 +15,10 @@ class AppConfig {
   static const _webAppId = String.fromEnvironment('FIREBASE_WEB_APP_ID');
   static const _authDomain = String.fromEnvironment('FIREBASE_AUTH_DOMAIN');
 
+  /// The USTARA server (functions/ on Netlify's free plan), for example
+  /// https://ustara-api.netlify.app. Sign-in codes, bookings, bills, photos.
+  static const apiUrl = String.fromEnvironment('API_URL');
+
   /// Android download link shown to barbers and the partner on the web.
   static const apkUrl = 'https://github.com/azamali1144/ustara-app/releases/latest/download/ustara.apk';
   static const _iosBundleId = String.fromEnvironment('FIREBASE_IOS_BUNDLE_ID', defaultValue: 'pk.ustara.ustara');
@@ -26,7 +30,8 @@ class AppConfig {
   /// Force demo mode even when Firebase values are present.
   static const forceDemo = bool.fromEnvironment('USTARA_DEMO');
 
-  static bool get hasFirebase => _apiKey.isNotEmpty && _projectId.isNotEmpty && (!kIsWeb || _webAppId.isNotEmpty);
+  static bool get hasFirebase =>
+      _apiKey.isNotEmpty && _projectId.isNotEmpty && apiUrl.isNotEmpty && (!kIsWeb || _webAppId.isNotEmpty);
   static bool get useDemo => forceDemo || !hasFirebase;
 
   static FirebaseOptions firebaseOptions({required bool ios, bool web = false}) => FirebaseOptions(

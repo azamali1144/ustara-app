@@ -3,8 +3,8 @@
  * packages and the door-camera people counter.
  */
 import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
-import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
-import { defineSecret } from "firebase-functions/params";
+import { HttpsError, onCall, onRequest } from "./platform/https";
+import { defineSecret } from "./platform/params";
 
 import { generateText } from "./ai";
 import { messageCustomer } from "./notify";

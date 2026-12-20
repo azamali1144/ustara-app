@@ -8,13 +8,15 @@ import '../domain/voice_action.dart';
 
 /// Everything the screens need from the server. Two implementations:
 /// [DemoBackend] (in memory, used until Firebase is configured) and
-/// [FirebaseBackend] (Firestore, Auth, Storage and Cloud Functions).
+/// [FirebaseBackend] (Firestore and Auth on the free plan, plus the USTARA server).
 abstract class Backend {
   bool get isDemo;
 
   // Session
   Stream<AppUser?> watchSession();
-  Future<void> requestOtp(String phone);
+  /// Sends a sign-in code by SMS (or by email when [byEmail], for people who
+  /// saved one). Returns the masked email if it went by email, else null.
+  Future<String?> requestOtp(String phone, {bool byEmail = false});
   Future<void> verifyOtp(String code, {String? name});
   Future<void> demoSignIn(Role role);
   Future<void> signOut();

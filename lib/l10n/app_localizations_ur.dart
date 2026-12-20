@@ -1580,4 +1580,21 @@ class L10nUr extends L10n {
 
   @override
   String get siteOffer => 'آفر';
+
+  @override
+  String codeSentSms(String phone) {
+    return 'ہم نے $phone پر ایس ایم ایس کے ذریعے 6 ہندسوں کا کوڈ بھیجا ہے۔';
+  }
+
+  @override
+  String codeSentEmail(String email) {
+    return 'کوڈ آپ کی ای میل $email پر بھیج دیا گیا ہے۔';
+  }
+
+  @override
+  String get sendCodeByEmail =>
+      'ایس ایم ایس نہیں آیا؟ کوڈ میری ای میل پر بھیجیں';
+
+  @override
+  String get resendCode => 'نیا کوڈ بھیجیں';
 }

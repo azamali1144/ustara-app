@@ -1,16 +1,19 @@
 /**
- * USTARA Cloud Functions. Anything that moves money, stamps, limits or
- * roles happens here, after checking the caller's role from their token.
- * Region asia-south1 (Mumbai) is the closest to Pakistan.
+ * USTARA server. Anything that moves money, stamps, limits or roles happens
+ * here, after checking the caller's role from their token. Runs free on
+ * Netlify Functions (see netlify/ and docs/SETUP.md); the database and
+ * sign-in stay on Firebase's free Spark plan.
  */
-import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore, Timestamp, Transaction } from "firebase-admin/firestore";
-import { getStorage } from "firebase-admin/storage";
-import { setGlobalOptions } from "firebase-functions/v2";
-import { CallableRequest, HttpsError, onCall } from "firebase-functions/v2/https";
-import { onSchedule } from "firebase-functions/v2/scheduler";
-import { defineSecret, defineString } from "firebase-functions/params";
+import { CallableRequest, HttpsError, onCall } from "./platform/https";
+import { onSchedule } from "./platform/scheduler";
+import { defineSecret, defineString } from "./platform/params";
+import { initAdmin } from "./platform/admin";
+import { saveImage } from "./images";
+import { seedIfEmpty } from "./seed";
+import { ensureDatabaseSetup } from "./setup";
+import { refreshPublicSite } from "./web";
 
 import { logActivity } from "./activity";
 import { INTENT_ROLES, interpret } from "./ai";
@@ -35,8 +38,7 @@ import {
   dailySummaryText,
 } from "./rules";
 
-initializeApp();
-setGlobalOptions({ region: "asia-south1", maxInstances: 5 });
+initAdmin();
 
 const db = getFirestore();
 const OWNER_PHONE = defineString("OWNER_PHONE", { description: "Owner's phone in +92 format; signs in as admin" });
@@ -173,6 +175,11 @@ export const onboard = onCall(async (req) => {
     { merge: true },
   );
   await getAuth().setCustomUserClaims(uid, { role, barberId });
+  // First owner sign-in sets up the shop (prices, hours, plans) and the website.
+  if (role === "admin") {
+    await ensureDatabaseSetup().catch((e) => console.error("Database rules not published", e));
+    if (await seedIfEmpty()) await refreshPublicSite().catch(() => undefined);
+  }
   return { role };
 });
 
@@ -370,8 +377,28 @@ export const setBookingStatus = onCall(async (req) => {
   }
   const kind = { inChair: "clientStart", done: "clientDone", noShow: "noShow", cancelled: "cancel" }[status];
   if (kind && me.role !== "customer") await logActivity(me, kind, info);
+  if (status !== "done") await alertNextInLine().catch((e) => console.warn("queue alert failed", e));
   return {};
 });
+
+/**
+ * "Nearly your turn": once someone takes a chair or leaves the line, the next
+ * two people waiting get one message each (push, or a free SMS from the shop
+ * phone when they have no app).
+ */
+async function alertNextInLine(): Promise<void> {
+  const { start } = pkDayRange(Date.now());
+  const line = await db.collection("bookings").where("status", "==", "queued").where("start", ">=", Timestamp.fromMillis(start)).get();
+  const next = line.docs
+    .sort((a, b) => ((a.get("queuedAt") ?? a.get("start")) as Timestamp).toMillis() - ((b.get("queuedAt") ?? b.get("start")) as Timestamp).toMillis())
+    .slice(0, 2);
+  for (const b of next) {
+    const uid = String(b.get("customerId") ?? "");
+    if (b.get("queueAlerted") || !uid || uid.startsWith("walkin-")) continue;
+    await b.ref.update({ queueAlerted: true });
+    await messageCustomer(uid, { kind: "queueAlert", title: "Nearly your turn", body: "You're next in line at USTARA. Please come to the shop now." });
+  }
+}
 
 export const moveBooking = onCall(async (req) => {
   const me = await caller(req, ["partner", "admin"]);
@@ -600,8 +627,8 @@ export const closeDrawer = onCall(async (req) => {
   let photoPath: string | null = null;
   const photo = str(req.data?.photoBase64, 8_000_000);
   if (photo) {
-    photoPath = `cash/${key}.jpg`;
-    await getStorage().bucket().file(photoPath).save(Buffer.from(photo, "base64"), { contentType: "image/jpeg" });
+    // Kept in the free database, visible to the owner only.
+    photoPath = await saveImage(Buffer.from(photo, "base64"), { kind: "cash", contentType: "image/jpeg", isPublic: false, by: me.uid });
   }
   await ref.update({ countedCash: counted, expectedCash: expected, closedAt: Timestamp.now(), closedBy: me.name, photoPath });
   const diff = counted - expected;
@@ -741,6 +768,8 @@ export const dailySummary = onSchedule({ schedule: "30 22 * * *", timeZone: "Asi
 /** Every 15 minutes: booking reminders, rating requests, held messages. */
 export const messageJobs = onSchedule({ schedule: "every 15 minutes", timeZone: "Asia/Karachi", secrets: MSG_SECRETS }, async () => {
   const now = Date.now();
+  // New database rules or indexes from the latest update, if any.
+  await ensureDatabaseSetup().catch((e) => console.error("Database rules not published", e));
   // Reminder 2 hours before.
   const soon = await db
     .collection("bookings")
@@ -775,5 +804,7 @@ export const messageJobs = onSchedule({ schedule: "every 15 minutes", timeZone: 
 
 
 export { applyReferral, draftReviewReply, rebookingNudges, stockUpdate, whatsappWebhook } from "./stage2";
-export { dailyReportEmail, publicSiteBarbers, publicSiteServices, publicSiteSettings, publicSiteTick, sendReportNow } from "./web";
+export { dailyReportEmail, publicSiteTick, refreshSite, sendReportNow } from "./web";
+export { authStart, authVerify } from "./auth";
+export { uploadImage, image } from "./images";
 export { askShop, markDepositPaid, membership, packageRequest, peopleCount } from "./stage3";

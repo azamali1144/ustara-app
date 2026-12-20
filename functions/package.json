@@ -1,25 +1,27 @@
 {
   "name": "ustara-functions",
   "private": true,
-  "description": "Server rules for the USTARA app: role checks, billing, stamps, cash drawer, AI voice, messages",
+  "description": "USTARA server: role checks, billing, stamps, cash drawer, AI voice, messages, sign-in codes. Runs free on Netlify Functions.",
   "main": "lib/index.js",
   "engines": {
     "node": "22"
   },
   "scripts": {
-    "build": "tsc -p .",
+    "build": "node scripts/gen-dbconfig.mjs && tsc -p .",
     "test": "npm run build && node --test lib/test/*.test.js",
-    "deploy": "firebase deploy --only functions"
+    "bundle": "node scripts/bundle.mjs",
+    "netlify-build": "npm run build && node scripts/bundle.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.12.0",
     "firebase-admin": "^14.7.0",
-    "firebase-functions": "^7.4.1",
     "nodemailer": "^10.6.8"
   },
   "devDependencies": {
+    "@netlify/functions": "^7.1.1",
     "@types/node": "^22.20.8",
     "@types/nodemailer": "^8.0.2",
+    "esbuild": "^0.28.2",
     "typescript": "^5.9.3"
   }
 }

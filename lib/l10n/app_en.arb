@@ -1053,5 +1053,23 @@
   "addPhoto": "Add photo",
   "siteSection": "Shop",
   "siteLinks": "Contact and links",
-  "siteOffer": "Offer"
+  "siteOffer": "Offer",
+  "codeSentSms": "We sent a 6-digit code by SMS to {phone}.",
+  "@codeSentSms": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "codeSentEmail": "We sent the code to your email {email}.",
+  "@codeSentEmail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "sendCodeByEmail": "No SMS? Send the code to my email",
+  "resendCode": "Send a new code"
 }

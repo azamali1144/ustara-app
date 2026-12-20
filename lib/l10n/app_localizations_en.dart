@@ -1586,4 +1586,20 @@ class L10nEn extends L10n {
 
   @override
   String get siteOffer => 'Offer';
+
+  @override
+  String codeSentSms(String phone) {
+    return 'We sent a 6-digit code by SMS to $phone.';
+  }
+
+  @override
+  String codeSentEmail(String email) {
+    return 'We sent the code to your email $email.';
+  }
+
+  @override
+  String get sendCodeByEmail => 'No SMS? Send the code to my email';
+
+  @override
+  String get resendCode => 'Send a new code';
 }
